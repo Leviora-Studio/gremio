@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
-import Link from "next/link";
+import { BackLink } from "@/components/ui/BackLink";
 import { notFound } from "next/navigation";
 import {
   getPublicBoardData,
@@ -25,10 +25,8 @@ export default async function PublicInventoryBoardPage({
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
       <LiveRefresh src={`/api/inventar/${board.id}/stream`} />
-      <Link href="/inventar" className="text-sm text-brand-600">
-        ← Inventar
-      </Link>
-      <h1 className="text-2xl font-bold">{board.name}</h1>
+      <BackLink href="/inventar">Inventar</BackLink>
+      <h1 className="text-3xl font-semibold text-primary">{board.name}</h1>
       {board.description && (
         <p className="mt-1 text-slate-600">{board.description}</p>
       )}

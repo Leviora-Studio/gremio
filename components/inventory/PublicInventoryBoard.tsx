@@ -3,6 +3,8 @@
 
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
+import { Check } from "lucide-react";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type {
@@ -167,11 +169,11 @@ export function PublicInventoryBoard({
                                 : "border-slate-300"
                             }`}
                           >
-                            {active ? "✓" : ""}
+                            {active ? <Icon icon={Check} size={12} /> : null}
                           </span>
                           {o.name}
                         </span>
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs text-muted">
                           {catCounts.get(o.id) ?? 0}
                         </span>
                       </button>
@@ -192,14 +194,14 @@ export function PublicInventoryBoard({
         />
 
         {items.length === 0 ? (
-          <div className="card p-8 text-center text-slate-500">
+          <div className="card px-6 py-12 text-center text-sm text-muted">
             Aktuell sind keine Gegenstände vorhanden.
           </div>
         ) : (
           <div className="card overflow-x-auto p-0">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
+                <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
                   <th className="px-3 py-2 font-medium">Bezeichnung</th>
                   {showCategory && (
                     <th className="px-3 py-2 font-medium">Kategorie</th>
@@ -271,7 +273,7 @@ export function PublicInventoryBoard({
                   <tr>
                     <td
                       colSpan={showCategory ? 4 : 3}
-                      className="px-3 py-6 text-center text-slate-400"
+                      className="px-3 py-6 text-center text-muted"
                     >
                       Keine Treffer.
                     </td>

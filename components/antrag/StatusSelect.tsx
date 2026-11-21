@@ -36,7 +36,7 @@ export function StatusSelect({
         }}
       />
       {error && <span role="alert" className="text-sm text-red-700">{error}</span>}
-      {saving && <span className="text-xs text-slate-400">…</span>}
+      {saving && <span className="text-xs text-muted">…</span>}
     </div>
   );
 }

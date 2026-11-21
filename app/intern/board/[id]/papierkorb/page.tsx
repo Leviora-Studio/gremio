@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
+import { BackLink } from "@/components/ui/BackLink";
 import Link from "next/link";
 import { requireBoardAccess, canEditBoard } from "@/lib/authz";
 import { boardCardTrash } from "@/lib/card-trash";
@@ -15,8 +16,8 @@ export default async function BoardTrashPage({ params }: { params: Promise<{ id:
   const rows = await boardAttachmentTrash(user, boardId);
   const cardRows=await boardCardTrash(user,boardId);
   return <div className="mx-auto max-w-5xl space-y-5">
-    <div className="space-y-2"><Link className="text-sm text-brand-600" href={`/intern/board/${boardId}`}>← {board.name}</Link>
-      <h1 className="text-2xl font-bold">Papierkorb <span className="text-slate-500">({rows.length+cardRows.length})</span></h1>
+    <div className="space-y-2"><BackLink href={`/intern/board/${boardId}`}>{board.name}</BackLink>
+      <h1 className="text-2xl font-semibold text-primary">Papierkorb <span className="text-slate-500">({rows.length+cardRows.length})</span></h1>
       <p className="text-sm leading-relaxed text-slate-600">Gelöschte Karten mit ihren Inhalten und Anhängen sowie gelöschte und ersetzte Dateien bleiben 30 Tage erhalten. Karten erscheinen nach der Wiederherstellung wieder im Board; Dateien landen wieder an ihrer ursprünglichen Karte. Abgelaufene Einträge werden täglich ab 03:00 Uhr automatisch endgültig gelöscht.</p>
       {!writable && <p className="text-sm text-slate-600">Du hast Leserechte. Zum Wiederherstellen oder endgültigen Löschen ist Schreibzugriff erforderlich.</p>}
     </div>
@@ -32,7 +33,7 @@ export default async function BoardTrashPage({ params }: { params: Promise<{ id:
           <div><dt className="text-slate-500">Im Papierkorb seit</dt><dd>{formatDateTime(row.deletedAt)}</dd></div>
           <div><dt className="text-slate-500">Wiederherstellbar bis</dt><dd>{formatDateTime(row.expiresAt)}</dd></div>
         </dl>
-        {row.lastError && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{row.lastError}</p>}
+        {row.lastError && <p role="alert" className="rounded-lg border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800">{row.lastError}</p>}
         {row.state === "purging" ? <p className="text-sm text-slate-600">Die endgültige Löschung wurde begonnen. Die ausstehende Dateibereinigung wird erneut versucht.</p> : row.expiresAt <= new Date() ? <p className="text-sm text-slate-600">Die Aufbewahrungsfrist ist abgelaufen. Die Datei wartet auf die tägliche Bereinigung.</p> : row.locked ? <p className="text-sm text-slate-600">Die Karte ist inzwischen dauerhaft gesperrt. Ihre eingefrorenen Inhalte können durch eine Wiederherstellung nicht mehr verändert werden.</p> : !row.cardId ? <p className="text-sm text-slate-600">Die ursprüngliche Karte wurde gelöscht. Eine Wiederherstellung ist nicht mehr möglich.</p> : null}
         {writable && <div className="flex flex-wrap gap-3">
           {row.restorable && <ConfirmButton action={restoreFileAction.bind(null, boardId, row.id)} label="Wiederherstellen" className="btn-secondary" title="Datei wiederherstellen" message="Die Datei wird mit ihrem ursprünglichen Namen an der ursprünglichen Karte wiederhergestellt. Vorhandene Dateien werden nicht überschrieben. Falls ihr früherer Ordner nicht mehr existiert, landet sie direkt an der Karte." confirmLabel="Wiederherstellen" requireTyped="WIEDERHERSTELLEN" />}

@@ -5,6 +5,7 @@
 
 import { useState, useTransition } from "react";
 import { Modal } from "@/components/Modal";
+import { ConfirmError, ConfirmFooter, ConfirmInput, ConfirmLead, Kbd } from "@/components/ui/ConfirmParts";
 
 /**
  * Zweistufige In-App-Löschbestätigung (kein Browser-Dialog):
@@ -59,8 +60,9 @@ export function DeleteConfirm({
     <div className="flex flex-wrap items-end gap-2">
       {requireWord && !wordInModal &&
         (compact ? (
-          <input
-            className="input w-44"
+          <ConfirmInput
+            matched={armed}
+            className="w-44"
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder={`${word} eingeben`}
@@ -68,8 +70,9 @@ export function DeleteConfirm({
         ) : (
           <div>
             <label className="label">Zum Löschen „{word}" eingeben</label>
-            <input
-              className="input w-48"
+            <ConfirmInput
+              matched={armed}
+              className="w-48"
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder={word}
@@ -91,28 +94,30 @@ export function DeleteConfirm({
       </button>
 
       <Modal open={open} onClose={() => setOpen(false)} title={title}>
-        <p className="text-sm text-slate-600">
-          {requireWord && recycleBin ? recycleBinMessage ?? "Dieser Eintrag wird mit seinen zugehörigen Inhalten und Dateien für 30 Tage in den Papierkorb verschoben. Nur Admins können ihn dort wiederherstellen oder sofort endgültig löschen. Nach Ablauf der Frist erfolgt die endgültige Löschung automatisch bei der täglichen Bereinigung." : message ?? "Diese Aktion kann nicht rückgängig gemacht werden."}
-        </p>
+        <ConfirmLead>
+          <p>
+            {requireWord && recycleBin ? recycleBinMessage ?? "Dieser Eintrag wird mit seinen zugehörigen Inhalten und Dateien für 30 Tage in den Papierkorb verschoben. Nur Admins können ihn dort wiederherstellen oder sofort endgültig löschen. Nach Ablauf der Frist erfolgt die endgültige Löschung automatisch bei der täglichen Bereinigung." : message ?? "Diese Aktion kann nicht rückgängig gemacht werden."}
+          </p>
+        </ConfirmLead>
         {requireWord && wordInModal && (
-          <label className="mt-4 block">
-            <span className="label">Zum Löschen „{word}" eingeben</span>
-            <input
-              className="input w-full"
+          <label className="mt-5 block">
+            <span className="label">Zum Löschen <Kbd>{word}</Kbd> eingeben</span>
+            <ConfirmInput
+              matched={armed}
+              className="w-full"
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder={word}
-              autoComplete="off"
               disabled={pending}
             />
           </label>
         )}
-        {confirmName !== undefined && <label className="mt-4 block">
-          <span className="label">Gib zusätzlich den vollständigen Namen ein: <strong className="break-words">{confirmName}</strong></span>
-          <input className="input mt-2 w-full" aria-label="Name zur Bestätigung" placeholder="Vollständiger Name" value={name} onChange={event => setName(event.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} disabled={pending}/>
+        {confirmName !== undefined && <label className="mt-5 block">
+          <span className="label">Gib zusätzlich den vollständigen Namen ein: <strong className="break-words font-semibold">{confirmName}</strong></span>
+          <ConfirmInput matched={name === confirmName && name !== ""} className="mt-2 w-full" aria-label="Name zur Bestätigung" placeholder="Vollständiger Name" value={name} onChange={event => setName(event.target.value)} autoCapitalize="none" disabled={pending}/>
         </label>}
-        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
-        <div className="mt-5 flex justify-end gap-2">
+        {error && <ConfirmError>{error}</ConfirmError>}
+        <ConfirmFooter>
           <button
             type="button"
             onClick={() => setOpen(false)}
@@ -137,7 +142,7 @@ export function DeleteConfirm({
           >
             {confirmName !== undefined ? "Löschen" : "OK, löschen"}
           </button>
-        </div>
+        </ConfirmFooter>
       </Modal>
     </div>
   );

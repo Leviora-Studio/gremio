@@ -5,6 +5,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppLiveRefresh } from "@/components/AppLiveRefresh";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { Toaster } from "@/components/ui/Toaster";
 
 export const metadata: Metadata = {
   title: "Gremio",
@@ -45,6 +46,7 @@ export default function RootLayout({
         {children}
         <AppLiveRefresh />
         <ServiceWorkerRegister />
+        <Toaster />
       </body>
     </html>
   );

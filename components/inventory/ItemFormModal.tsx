@@ -3,6 +3,8 @@
 
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
+import { Check, X } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Select } from "@/components/Select";
 import {
@@ -109,10 +111,10 @@ export function ItemFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600"
+            className="text-muted hover:text-slate-600"
             aria-label="Schließen"
           >
-            ✕
+            <Icon icon={X} size={18} />
           </button>
         </div>
 
@@ -558,7 +560,7 @@ function CategorySelect({
                 </span>
               ))
             ) : (
-              <span className="text-slate-400">Kategorien wählen…</span>
+              <span className="text-muted">Kategorien wählen…</span>
             )}
           </span>
           <svg
@@ -587,12 +589,12 @@ function CategorySelect({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Suchen…"
-                className="h-8 w-full rounded border border-slate-300 px-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                className="h-8 w-full rounded-lg border border-slate-300 px-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
               />
             </div>
             <ul className="max-h-60 overflow-auto py-1">
               {visible.length === 0 ? (
-                <li className="px-3 py-1.5 text-slate-400">Keine Treffer</li>
+                <li className="px-3 py-1.5 text-muted">Keine Treffer</li>
               ) : (
                 visible.map((o) => {
                   const isSel = selected.includes(o.id);
@@ -607,7 +609,7 @@ function CategorySelect({
                             : "text-slate-700"
                         }`}
                       >
-                        <span className="w-4 shrink-0">{isSel ? "✓" : ""}</span>
+                        <span className="inline-flex w-4 shrink-0">{isSel ? <Icon icon={Check} size={14} /> : null}</span>
                         {o.name}
                       </button>
                     </li>

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 "use client";
+import { Icon } from "@/components/ui/Icon";
+import { ArrowRight, Banknote, Clock, EyeOff, GripVertical, Paperclip, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,15 +15,15 @@ import { topicKinds,topicStates } from "@/lib/meetings/validation";
 type AgendaItem = { isFinanceItem?:boolean;motion?:string; isMiscellaneous?:boolean; section?:AgendaSection; transferred?:boolean; isFinanceTopic?:boolean; documentCount?:number; parentId: number|null; position:number;state:string;id: number; title: string; durationMinutes: number; kind: keyof typeof topicKinds; confidential: boolean; presenter: string };
 function AgendaRow({ item, number, time, editable, actions }: { item: AgendaItem; number: string; time: string; editable: boolean; actions?:React.ReactNode }) {
   const { setNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({ id: item.id, disabled: !editable||item.transferred||item.isMiscellaneous });
-  return <li data-live-refresh-block={isDragging} ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={`flex flex-col items-start gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:flex-row ${item.parentId!=null?"ml-4 border-l-4 sm:ml-8":""}`}>
-    <div className="flex shrink-0 items-start gap-2">{editable&&!item.transferred&&!item.isMiscellaneous && <button type="button" {...attributes} {...listeners} aria-label={`TOP ${number} verschieben`} className="cursor-grab touch-none rounded px-2 py-1 text-slate-500">⠿</button>}
-    <span className="mt-0.5 min-w-8 rounded-md bg-slate-100 px-2 py-1 text-center text-xs font-semibold text-slate-600" aria-hidden="true">{number}</span></div><div className="w-full min-w-0 flex-1"><Link href={`/intern/sitzungen/top/${item.id}`} className="block break-words font-semibold text-slate-900 hover:text-brand-700">TOP {number}: {item.title}</Link>
-      <p className="mt-1 text-sm text-slate-500">{time && `${time} · `}{item.durationMinutes} Min. · {topicKinds[item.kind]}{item.confidential && " · Vertraulich"}{item.isMiscellaneous&&" · Immer letzter TOP"}</p>
-      {item.isFinanceTopic&&<Link href={`/intern/sitzungen/top/${item.id}`} className="mt-3 inline-flex rounded-md bg-brand-50 px-2.5 py-1.5 text-xs font-semibold text-brand-700">{editable?"Finanzanträge einplanen →":"Finanzanträge ansehen →"}</Link>}
-      <p className={`mt-2 inline-flex rounded-md px-2 py-1 text-xs font-semibold ${["deferred","withdrawn"].includes(item.state)?"bg-red-50 text-red-700":"bg-slate-100 text-slate-600"}`}>{topicStates[item.state as keyof typeof topicStates]}{item.transferred?" · Weitergegeben":""}</p>
-      {item.isFinanceItem&&item.motion&&<div className="mt-3 rounded-lg bg-brand-50 p-3 text-sm"><p className="font-semibold">Beschlussvorschlag</p><p className="mt-1 whitespace-pre-wrap break-words">{item.motion}</p></div>}
-      {item.presenter && <p className="mt-1 break-words text-sm">{item.presenter}</p>}
-      {!!item.documentCount&&<Link href={`/intern/sitzungen/top/${item.id}#unterlagen`} className="mt-3 inline-block text-xs font-medium text-brand-700 hover:underline">{item.documentCount} Unterlage{item.documentCount===1?"":"n"} ansehen →</Link>}
+  return <li data-live-refresh-block={isDragging} ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={`group flex items-start gap-2 rounded-lg border bg-surface px-3 py-3 transition-[border-color,box-shadow] duration-fast hover:border-neutral-300 sm:gap-3 sm:px-4 ${isDragging?"z-10 border-brand-300 shadow-md ring-2 ring-brand-400":"border-subtle"} ${item.parentId!=null?"ml-6 bg-neutral-25 sm:ml-12":""}`}>
+    <div className="flex w-7 shrink-0 justify-center pt-0.5">{editable&&!item.transferred&&!item.isMiscellaneous ? <button type="button" {...attributes} {...listeners} aria-label={`TOP ${number} verschieben`} className="inline-flex h-7 w-7 cursor-grab touch-none items-center justify-center rounded-md text-disabled transition-colors duration-fast hover:bg-neutral-100 hover:text-secondary active:cursor-grabbing"><Icon icon={GripVertical}/></button> : <span className="h-7 w-7" aria-hidden="true"/>}</div>
+    <div className="w-full min-w-0 flex-1"><div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1"><Link href={`/intern/sitzungen/top/${item.id}`} className={`min-w-0 break-words ${item.parentId!=null?"text-sm":"text-base"} font-semibold ${["deferred","withdrawn"].includes(item.state)?"text-secondary":"text-primary"} hover:text-brand-700`}><span className="mr-1 font-mono text-small font-medium text-muted">TOP {number}:</span> {item.title}</Link>{time&&<span className="shrink-0 pt-0.5 text-small tabular-nums text-muted">{time} Uhr</span>}</div>
+      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-muted"><span className="inline-flex items-center gap-1"><Icon icon={Clock} size={14}/>{item.durationMinutes} Min.</span><span>· {topicKinds[item.kind]}</span>{item.confidential && <span className="inline-flex h-5 items-center gap-1 rounded-md bg-locked-50 px-1.5 text-xs font-medium text-locked-800 ring-1 ring-inset ring-locked-200"><Icon icon={EyeOff} size={12}/>Vertraulich</span>}{item.isMiscellaneous&&<span>· Immer letzter TOP</span>}</p>
+      {item.isFinanceTopic&&<Link href={`/intern/sitzungen/top/${item.id}`} className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-brand-50 px-2.5 py-1.5 text-xs font-semibold text-brand-800 ring-1 ring-inset ring-brand-200 hover:bg-brand-100"><Icon icon={Banknote} size={14}/>{editable?"Finanzanträge einplanen":"Finanzanträge ansehen"}<Icon icon={ArrowRight} size={14}/></Link>}
+      <p className={`mt-2 inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium ${["deferred","withdrawn"].includes(item.state)?"bg-danger-50 text-red-700":"bg-neutral-100 text-secondary"}`}><span className={`h-1.5 w-1.5 rounded-full ${["deferred","withdrawn"].includes(item.state)?"bg-danger-600":"bg-neutral-400"}`} aria-hidden/>{topicStates[item.state as keyof typeof topicStates]}{item.transferred?" · Weitergegeben":""}</p>
+      {item.isFinanceItem&&item.motion&&<div className="mt-3 rounded-lg border border-subtle bg-neutral-50 p-3 text-sm"><p className="text-xs font-medium text-muted">Beschlussvorschlag</p><p className="mt-1 whitespace-pre-wrap break-words">{item.motion}</p></div>}
+      {item.presenter && <p className="mt-1.5 flex items-start gap-1.5 text-small text-secondary"><Icon icon={UserRound} size={14} className="mt-0.5 shrink-0 text-muted"/><span className="min-w-0 [overflow-wrap:anywhere]">{item.presenter}</span></p>}
+      {!!item.documentCount&&<Link href={`/intern/sitzungen/top/${item.id}#unterlagen`} className="mt-2 flex w-fit items-center gap-1.5 text-xs font-medium text-link hover:underline"><Icon icon={Paperclip} size={14}/>{item.documentCount} Unterlage{item.documentCount===1?"":"n"} ansehen</Link>}
       {actions&&<div className="mt-4 flex flex-wrap items-start gap-3">{actions}</div>}
     </div>
   </li>;
@@ -59,14 +61,14 @@ export function Agenda({ items, meetingId, revision, editable, startsAt, actions
   let elapsed = 0;
   const total = rows.reduce((sum,row)=>sum+row.durationMinutes,0);
   return <div data-live-refresh-block={saving} className="space-y-3">
-    <p className="text-sm text-slate-500">{total} Minuten geplant. Zeiten beziehen sich auf die sichtbaren TOPs einschließlich Unter-TOPs.{editable && " Am Griff ziehen oder mit Leertaste und Pfeiltasten sortieren."}</p>
-    {!rows.length && <p className="rounded border border-dashed p-6 text-sm text-slate-500">Noch keine Tagesordnungspunkte eingeplant.</p>}
+    <p className="text-small text-muted">{total} Minuten geplant. Zeiten beziehen sich auf die sichtbaren TOPs einschließlich Unter-TOPs.{editable && " Am Griff ziehen oder mit Leertaste und Pfeiltasten sortieren."}</p>
+    {!rows.length && <p className="rounded-xl border border-dashed border-strong px-6 py-10 text-center text-sm text-muted">Noch keine Tagesordnungspunkte eingeplant.</p>}
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={end}><SortableContext items={agendaTopics(rows,settings).map(row=>row.id)} strategy={verticalListSortingStrategy}>
-      {agendaSections(settings).map(section=><section key={section} aria-label={agendaSectionLabels[section]} className="space-y-3"><h3 className="border-b border-slate-200 pb-2 pt-3 font-semibold">{agendaSectionLabels[section]}</h3><ol className="space-y-3">
+      {agendaSections(settings).map(section=><section key={section} aria-label={agendaSectionLabels[section]} className="space-y-3"><h3 className="flex items-center justify-between gap-3 border-b border-subtle pb-2 pt-4 text-sm font-semibold text-primary"><span>{agendaSectionLabels[section]}</span><span className="text-xs font-normal tabular-nums text-muted">{agendaTopics(rows,settings).filter(item=>item.section===section).reduce((sum,item)=>sum+item.durationMinutes,0)} Min.</span></h3><ol className="space-y-2">
         {agendaTopics(rows,settings).filter(item=>item.section===section).map(item=>{ const time=startsAt?new Date(new Date(startsAt).getTime()+elapsed*60000).toLocaleTimeString("de-DE",{timeZone:"Europe/Berlin",hour:"2-digit",minute:"2-digit"}):"";elapsed+=item.durationMinutes;return <AgendaRow key={item.id} item={item} number={item.number} time={time} editable={editable&&!saving} actions={actions[item.id]}/>;})}
-      </ol>{!agendaTopics(rows,settings).some(item=>item.section===section)&&<p className="text-sm text-slate-500">Keine TOPs in diesem Bereich eingeplant.</p>}</section>)}
+      </ol>{!agendaTopics(rows,settings).some(item=>item.section===section)&&<p className="px-1 text-small text-muted">Keine TOPs in diesem Bereich eingeplant.</p>}</section>)}
     </SortableContext></DndContext>
-    {startsAt && <p className="text-sm">Voraussichtliches Ende: {new Date(new Date(startsAt).getTime()+total*60000).toLocaleTimeString("de-DE",{timeZone:"Europe/Berlin",hour:"2-digit",minute:"2-digit"})} Uhr</p>}
+    {startsAt && <p className="border-t border-subtle pt-3 text-sm font-medium tabular-nums text-primary">Voraussichtliches Ende: {new Date(new Date(startsAt).getTime()+total*60000).toLocaleTimeString("de-DE",{timeZone:"Europe/Berlin",hour:"2-digit",minute:"2-digit"})} Uhr</p>}
     {saving && <p role="status" className="text-sm text-slate-500">Reihenfolge wird gespeichert …</p>}{error && <p role="alert" className="text-sm text-red-700">{error}</p>}
   </div>;
 }

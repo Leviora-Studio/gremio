@@ -3,6 +3,8 @@
 
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
+import { ArrowRight } from "lucide-react";
 import { useActionState } from "react";
 import Link from "next/link";
 import { ConfirmButton } from "@/components/ConfirmButton";
@@ -50,7 +52,7 @@ export function LoanBoardEditor({
             href={`/intern/board/${loanBoard.id}`}
             className="btn-secondary ml-auto"
           >
-            Board öffnen →
+            Board öffnen <Icon icon={ArrowRight} />
           </Link>
           <ConfirmButton
             action={deactivateLoanTrackingAction.bind(null, boardId)}

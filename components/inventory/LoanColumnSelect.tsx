@@ -41,7 +41,7 @@ export function LoanColumnSelect({
           setSaving(false);
         }}
       />
-      {saving && <span className="text-xs text-slate-400">…</span>}
+      {saving && <span className="text-xs text-muted">…</span>}
     </div>
   );
 }

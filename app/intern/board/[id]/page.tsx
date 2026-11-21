@@ -5,6 +5,11 @@ import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
 import { effectiveDoneStatusId } from "@/lib/board-trigger-policy";
 import Link from "next/link";
+import { Archive, ChartColumn, Settings, Trash2, Columns3 } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Badge } from "@/components/ui/Badge";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { and, asc, eq, isNull, isNotNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { cards, boardCardFields, boardStatuses } from "@/lib/db/schema";
@@ -157,26 +162,49 @@ export default async function BoardPage({
 
   const members = await getBoardMemberUsers(board);
 
+  const headerLink = "btn-secondary px-3 lg:px-4";
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link href="/intern" className="text-sm text-brand-600">
-            ← Alle Boards
-          </Link>
-          <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
-            {board.name}
-            {board.inventoryBoardId != null && (
-              <span className="rounded bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
-                System-Board · Leihvorgänge
-              </span>
-            )}
-          </h1>
-          {board.description && (
-            <p className="text-sm text-slate-500">{board.description}</p>
+      <PageHeader
+        className="mb-5"
+        breadcrumbs={[{ label: "Boards", href: "/intern/boards" }, { label: board.name }]}
+        title={board.name}
+        badges={<>
+          {board.inventoryBoardId != null && <Badge tone="warning">System-Board · Leihvorgänge</Badge>}
+          {board.isApplicationBoard && <Badge>Antragsboard</Badge>}
+        </>}
+        meta={<>
+          {board.description && <span className="max-w-prose truncate" title={board.description}>{board.description}</span>}
+          <span>{kanbanCards.length} {kanbanCards.length === 1 ? "Karte" : "Karten"}</span>
+          <span>{members.length} {members.length === 1 ? "Mitglied" : "Mitglieder"}</span>
+        </>}
+        actions={<>
+          {showArchive && (
+            <Link href={`/intern/board/${boardId}/archiv`} className={headerLink} aria-label="Archiv" title="Archiv">
+              <Icon icon={Archive} />
+              <span className="hidden lg:inline">Archiv</span>
+            </Link>
           )}
-        </div>
-        <div className="flex w-full items-center gap-1.5 overflow-x-auto sm:w-auto sm:flex-wrap sm:gap-2 sm:overflow-visible">
+          <Link href={`/intern/board/${boardId}/statistik`} className={headerLink} aria-label="Statistik" title="Statistik">
+            <Icon icon={ChartColumn} />
+            <span className="hidden lg:inline">Statistik</span>
+          </Link>
+          <Link href={`/intern/board/${boardId}/papierkorb`} className={headerLink} aria-label="Papierkorb" title="Papierkorb">
+            <Icon icon={Trash2} />
+            <span className="hidden lg:inline">Papierkorb</span>
+          </Link>
+          {manage &&
+            (board.inventoryBoardId != null ? (
+              <Link href={`/intern/inventar/${board.inventoryBoardId}/einstellungen`} className={headerLink} aria-label="Inventar-Einstellungen" title="Inventar-Einstellungen">
+                <Icon icon={Settings} />
+                <span className="hidden lg:inline">Inventar-Einstellungen</span>
+              </Link>
+            ) : (
+              <Link href={`/intern/board/${boardId}/einstellungen`} className={headerLink} aria-label="Einstellungen" title="Einstellungen">
+                <Icon icon={Settings} />
+                <span className="hidden lg:inline">Einstellungen</span>
+              </Link>
+            ))}
           {canEdit && <NewCardButton
             boardId={boardId}
             visible={visible}
@@ -190,51 +218,26 @@ export default async function BoardPage({
               avatarPath: user.avatarPath,
             }}
           />}
-          {showArchive && (
-            <Link
-              href={`/intern/board/${boardId}/archiv`}
-              className="btn-secondary flex-1 px-2 text-xs sm:flex-none sm:px-4 sm:text-sm"
-            >
-              🗄 Archiv
-            </Link>
-          )}
-          <Link
-            href={`/intern/board/${boardId}/statistik`}
-            className="btn-secondary flex-1 px-2 text-xs sm:flex-none sm:px-4 sm:text-sm"
-          >
-            📊 Statistik
-          </Link>
-          {manage &&
-            (board.inventoryBoardId != null ? (
-              <Link
-                href={`/intern/inventar/${board.inventoryBoardId}/einstellungen`}
-                className="btn-secondary flex-1 px-2 text-xs sm:flex-none sm:px-4 sm:text-sm"
-              >
-                ⚙ Inventar-Einstellungen
-              </Link>
-            ) : (
-              <Link
-                href={`/intern/board/${boardId}/einstellungen`}
-                className="btn-secondary flex-1 px-2 text-xs sm:flex-none sm:px-4 sm:text-sm"
-              >
-                ⚙ Einstellungen
-              </Link>
-            ))}
-          <Link href={`/intern/board/${boardId}/papierkorb`} className="btn-secondary flex-1 px-2 text-xs sm:flex-none sm:px-4 sm:text-sm">Papierkorb</Link>
-        </div>
-      </div>
+        </>}
+      />
 
       {statuses.length === 0 ? (
-        <p className="text-sm text-slate-500">
-          Dieses Board hat noch keine Spalten. Lege welche in den Einstellungen
-          an.
-        </p>
+        <div className="card">
+          <EmptyState icon={Columns3} title="Noch keine Spalten" description="Dieses Board hat noch keine Spalten. Lege welche in den Einstellungen an." />
+        </div>
       ) : (
         <KanbanBoard
           statuses={statuses.map((s) => ({
             id: s.id,
             name: s.name,
             isArchiveTrigger: s.isArchiveTrigger,
+            markers: {
+              lock: board.isApplicationBoard && s.isLockColumn,
+              completed: board.isApplicationBoard && board.completedStatusId === s.id,
+              done: effectiveDoneStatusId(board) === s.id,
+              receipt: s.isReceiptTrigger,
+              receiptTarget: board.receiptToStatusId === s.id,
+            },
           }))}
           officeMoveRules={officeMoveRules}
           canEdit={canEdit}

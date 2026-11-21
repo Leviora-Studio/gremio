@@ -19,14 +19,14 @@ export default async function UsersPage() {
 
   return (
     <div className="space-y-6">
-      <p className="rounded bg-slate-50 p-3 text-sm text-slate-500">
+      <p className="rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900">
         Konten werden zentral über das SSO verwaltet. Nutzer erscheinen hier
         automatisch nach ihrem ersten Login. Hier legst du nur Rollen und den
         App-Zugang (aktiv/inaktiv) fest.
       </p>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Nutzer ({allUsers.length})</h2>
+        <h2 className="text-lg font-semibold text-primary">Nutzer <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-neutral-150 px-1.5 align-middle text-2xs font-semibold tabular-nums text-secondary">{allUsers.length}</span></h2>
         {allUsers.length === 0 ? (
           <p className="text-sm text-slate-500">
             Noch keine Nutzer — sobald sich jemand per SSO anmeldet, erscheint er

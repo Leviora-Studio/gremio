@@ -24,7 +24,8 @@ Die Boards sind **allgemeine Kanban-Boards** und auch **unabhängig vom öffentl
 - **Styling/UI:** Tailwind CSS (o.ä.); Kanban-Drag&Drop mit React-Lib (z.B. `dnd-kit`)
 - **Validierung:** `zod` für Formular-/API-Eingaben
 - **Auth:** **ausschließlich SSO/OIDC** — eigener OIDC-Client (`jose`, PKCE, `state`/`nonce`, `iss`/`aud`/`exp`-Prüfung) in `lib/oidc.ts`, Session als verschlüsseltes Cookie via `iron-session`. **Kein lokales Passwort** in dieser App (`users.password_hash` ist eine Altlast und wird nirgends gelesen).
-- **PDF-Generierung:** `pdf-lib` (Eingangsbestätigung, PDF-Bearbeitung)
+- **PDF-Generierung:** erzeugte Dokumente (Empfangsbestätigung mit QR-Code, Tabellenexporte, Reports, Buchungsbelege, Protokollvorlage, Tagesordnung) als HTML-Templates, serverseitig mit Chromium über `playwright-core` gerendert (`lib/pdf-render/`); Zusammenführen, Lesezeichen und Fallback mit `pdf-lib`. PDF-Bearbeitung und Signatur bleiben reines `pdf-lib`.
+- **UI-Gestaltung:** verbindliche Vorgaben in `DESIGN.md` (Tokens, Shell, Komponenten, PDF-Design); Schrift IBM Plex (OFL, `app/fonts/`), Icons `lucide-react`.
 - **Live-Updates:** Postgres-Trigger auf `cards` → `pg_notify`; eine dedizierte LISTEN-Verbindung verteilt die Events über einen In-Process-EventEmitter an **SSE**-Streams (`lib/realtime.ts`, `lib/sse.ts`) — kein Polling.
 - **Secrets:** Node-`crypto` (AES-256-GCM) zum Verschlüsseln der board-eigenen Nextcloud-Zugangsdaten (Schlüssel aus `.env`)
 - **Bilder:** `sharp` zum Zuschneiden/Verkleinern der Profilbilder
@@ -393,6 +394,8 @@ Bei Einreichung: App erzeugt den Antrag auf `target_board_id` in Spalte `target_
 > Pfade = Next.js-App-Router-Routen (z.B. `app/status/[token]`, `app/intern`, `app/admin/...`). Interne APIs (z.B. Nutzer-Typeahead für Ersteller/Zugewiesen, Upload-Endpunkte) als Route Handlers unter `app/api/...` bzw. via Server Actions.
 
 ### Navigation (nach Login)
+Desktop: einklappbare Seitenleiste (`components/shell/`) mit Gruppen Arbeit · Finanzen · Ressourcen · Verwaltung, den ersten fünf persönlichen Boards, Kontomenü (Mein Konto, Verbindungen, Abmelden) und Schnellsuche (⌘K/Strg K, nur bereits geladene Navigationsziele, kein neuer Endpunkt). Mobil: Kopfleiste und untere Tab-Leiste (Start · Aufgaben · Boards · Finanzen bei Zugriff · Mehr). Das Admin Panel nutzt eine gruppierte Bereichsnavigation statt einzelner Tabs.
+
 Nach dem Login landet jeder Nutzer auf der **Startseite** (`/intern`): Dashboard plus Buttons zu den Bereichen, eingeblendet nach Rolle/Rechten:
 - **Boards** (`/intern/boards`), **Finanzen** (`/finanzen`), **Inventar** (`/intern/inventar`), **Meine Aufgaben** (`/intern/aufgaben`) — jeder Nutzer
 - **Neues Board erstellen** — jeder Nutzer
@@ -1583,6 +1586,8 @@ Einstellungsformular, Schreibaktion und DB-Trigger schließen die drei Felder
 für neue Boards aus. Das Standardkonto und die neue Einplanung bleiben verfügbar.
 
 ## PDF-Layout für Finanz- und Kassenbuchexporte
+
+> Seit dem Redesign (DESIGN.md §9) rendert Chromium die erzeugten Seiten aus HTML/CSS mit eingebetteter Plex-Schrift; Seitenformate, Datenumfang, Hinweise und Zugriffsregeln unten gelten unverändert. Teile werden einzeln gerendert, mit pdf-lib zusammengeführt und erhalten eine gestempelte Kopf-/Fußzeile mit „Seite X von Y“ über das Gesamtdokument; angehängte Originale werden nicht gestempelt. Gleichnamige Schrift-Subsets werden beim Zusammensetzen eindeutig benannt. Reports erhalten ab drei Abschnitten ein Inhaltsverzeichnis. Fehlt Chromium, fallen alle Generatoren automatisch auf die bisherigen pdf-lib-Renderer zurück (`PDF_RENDERER=legacy` erzwingt das). Konfiguration: `PDF_CHROMIUM_PATH`, `PDF_CHROMIUM_NO_SANDBOX`, `PDF_CHROMIUM_IDLE_MS`.
 
 Die gemeinsame PDF-Ausgabe verwendet feste Papierformate: bis vier Spalten A4
 hochkant, fünf/sechs Spalten A4 quer und ab sieben Spalten A3 quer. Kopfbereich mit

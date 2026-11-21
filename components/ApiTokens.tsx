@@ -3,6 +3,7 @@
 
 "use client";
 
+import { toast } from "@/components/ui/Toaster";
 import { useState, useTransition } from "react";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Select } from "@/components/Select";
@@ -88,6 +89,7 @@ export function ApiTokens({
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
+      toast("Token kopiert");
       setTimeout(() => setCopied(false), 2000);
     } catch {
       /* ignore */
@@ -113,7 +115,7 @@ export function ApiTokens({
             sicheren Ort.
           </p>
           <div className="mt-3 flex items-center gap-2">
-            <code className="flex-1 break-all rounded border border-green-300 bg-white px-3 py-2 text-xs">
+            <code className="flex-1 break-all rounded-lg border border-green-300 bg-white px-3 py-2 text-xs">
               {created.token}
             </code>
             <button
@@ -121,7 +123,7 @@ export function ApiTokens({
               onClick={() => copy(created.token)}
               className="btn-secondary btn-sm shrink-0"
             >
-              {copied ? "Kopiert ✓" : "Kopieren"}
+              {copied ? "Kopiert" : "Kopieren"}
             </button>
           </div>
           <button
@@ -172,9 +174,9 @@ export function ApiTokens({
               nur diese Boards.
             </p>
             {boards.length === 0 ? (
-              <p className="text-xs text-slate-400">Keine Boards verfügbar.</p>
+              <p className="text-xs text-muted">Keine Boards verfügbar.</p>
             ) : (
-              <div className="max-h-40 space-y-1 overflow-y-auto rounded border border-slate-200 p-2">
+              <div className="max-h-40 space-y-1 overflow-y-auto rounded-lg border border-slate-200 p-2">
                 {boards.map((b) => (
                   <label
                     key={b.id}
@@ -192,8 +194,8 @@ export function ApiTokens({
             )}
             <p className="mt-1 text-xs text-slate-500">
               {selected.size === 0
-                ? "→ Alle Boards"
-                : `→ ${selected.size} Board(s) ausgewählt`}
+                ? "Alle Boards"
+                : `${selected.size} Board(s) ausgewählt`}
             </p>
           </div>
 
@@ -211,12 +213,12 @@ export function ApiTokens({
       {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
 
       {tokens.length === 0 ? (
-        <p className="text-sm text-slate-400">Noch keine Tokens.</p>
+        <p className="text-sm text-muted">Noch keine Tokens.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-left text-xs uppercase text-slate-400">
+              <tr className="border-b border-slate-200 text-left text-xs text-muted">
                 <th className="py-2 pr-3">Name</th>
                 <th className="py-2 pr-3">Rechte</th>
                 <th className="py-2 pr-3">Boards</th>
@@ -241,7 +243,7 @@ export function ApiTokens({
                   </td>
                   <td className="py-2 pr-3 text-xs text-slate-600">
                     {t.boards.length === 0 ? (
-                      <span className="text-slate-400">Alle</span>
+                      <span className="text-muted">Alle</span>
                     ) : (
                       t.boards.join(", ")
                     )}

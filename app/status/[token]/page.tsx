@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { Icon } from "@/components/ui/Icon";
+import { FilePlus2 } from "lucide-react";
 import { notFound } from "next/navigation";
 import { AttachmentLink } from "@/components/pdf/AttachmentLink";
 import { publicBaseUrl } from "@/lib/public-api";
@@ -46,7 +48,7 @@ export default async function StatusPage({
   return (
     // Etwas breiter als die übrigen öffentlichen Seiten: Der Status-Link oben
     // ist lang und soll neben dem PDF-Button nicht auf drei Zeilen umbrechen.
-    <main className="mx-auto max-w-2xl px-4 py-10">
+    <main className="mx-auto max-w-public px-4 pb-16 pt-8 sm:pt-10">
       <PublicUploadScope>
       <LiveRefresh src={`/api/status/${token}/stream`} />
       <ScrollToTop />
@@ -55,51 +57,51 @@ export default async function StatusPage({
           Antrag nicht wieder (kein Mailversand). Deshalb ganz oben. */}
       <StatusLinkBox link={link} pdfHref={`/status/${token}/pdf`} />
 
-      <h1 className="mt-8 text-2xl font-bold">Status deines Antrags</h1>
+      <h1 className="mt-8 text-2xl font-semibold text-primary">Status deines Antrags</h1>
 
       <div className="card mt-6 space-y-4 p-6">
         {antrag.number && (
           <div>
-            <div className="text-xs font-medium uppercase text-slate-400">
+            <div className="text-xs font-medium text-muted">
               Antragsnummer
             </div>
-            <div className="text-lg font-semibold text-brand-700">
+            <div className="font-mono text-lg font-medium text-primary">
               {antrag.number}
             </div>
           </div>
         )}
         <div>
-          <div className="text-xs font-medium uppercase text-slate-400">
+          <div className="text-xs font-medium text-muted">
             Antragsgegenstand
           </div>
-          <div className="text-lg">{antrag.title}</div>
+          <div className="text-lg font-medium text-primary">{antrag.title}</div>
         </div>
         <div>
-          <div className="text-xs font-medium uppercase text-slate-400">
+          <div className="text-xs font-medium text-muted">
             Antragsteller
           </div>
           <div>{antrag.applicant}</div>
         </div>
         <div>
-          <div className="text-xs font-medium uppercase text-slate-400">
+          <div className="text-xs font-medium text-muted">
             Aktueller Status
           </div>
-          <div className="inline-block rounded bg-brand-50 px-3 py-1 font-medium text-brand-700">
+          <div className="mt-1 inline-flex h-8 items-center gap-2 rounded-full bg-brand-50 px-3.5 text-sm font-semibold text-brand-800 ring-1 ring-inset ring-brand-200"><span className="h-2 w-2 rounded-full bg-brand-600" aria-hidden />
             {antrag.statusName ?? "—"}
           </div>
           {antrag.resubmittedAt && (
             <div className="mt-2">
-              <span className="inline-flex items-center gap-1.5 rounded bg-amber-100 px-3 py-1 text-sm font-medium text-amber-800">
-                ● Von dir nachgereicht am {fmt(antrag.resubmittedAt)}
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-warning-50 px-3 py-1 text-sm font-medium text-warning-800 ring-1 ring-inset ring-warning-200">
+                <Icon icon={FilePlus2} size={14} /> Von dir nachgereicht am {fmt(antrag.resubmittedAt)}
               </span>
             </div>
           )}
         </div>
         <div>
-          <div className="text-xs font-medium uppercase text-slate-400">Genehmigter Betrag</div>
+          <div className="text-xs font-medium text-muted">Genehmigter Betrag</div>
           <div>{antrag.approvedAmountCents == null ? "Noch nicht eingetragen" : formatCents(antrag.approvedAmountCents)}</div>
         </div>
-        <div className="grid grid-cols-2 gap-4 text-sm text-slate-500">
+        <div className="grid grid-cols-1 gap-2 border-t border-subtle pt-4 text-small text-muted sm:grid-cols-2">
           <div>Eingegangen: {fmt(antrag.createdAt)}</div>
           <div>Letzte Änderung: {fmt(antrag.updatedAt)}</div>
         </div>
@@ -107,8 +109,8 @@ export default async function StatusPage({
 
       {/* Hinweis für den Antragsteller (vom Gremium gesetzt) */}
       {antrag.applicantNote && antrag.applicantNote.trim() !== "" && (
-        <div className="card mt-6 border-amber-300 bg-amber-50 p-6">
-          <h2 className="mb-1 text-sm font-semibold uppercase tracking-wide text-amber-800">
+        <div className="card mt-6 border-warning-200 bg-warning-50 p-6">
+          <h2 className="mb-1 text-sm font-medium text-amber-800">
             Hinweis
           </h2>
           <p className="whitespace-pre-wrap text-sm text-amber-900">
@@ -139,7 +141,7 @@ export default async function StatusPage({
                   className="text-brand-600 hover:underline"
                 />
                 {d.kind !== "other" && (
-                  <span className="text-slate-400"> — {d.filename}</span>
+                  <span className="text-muted"> — {d.filename}</span>
                 )}
               </li>
             ))}

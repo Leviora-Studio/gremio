@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { AutoSettingsLayout } from "@/components/ui/AutoSettingsLayout";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Icon } from "@/components/ui/Icon";
+import { UsersRound } from "lucide-react";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
 import { BoardEmailSettings } from "@/components/board/BoardEmailSettings";
 import { ACCESS_LEVEL_OPTIONS } from "@/lib/access-level";
-import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
@@ -94,21 +97,17 @@ export default async function InventoryBoardSettingsPage({
   const loanBoard = loanBoardRow[0] ?? null;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 py-2">
-      <div>
-        <Link
-          href={`/intern/inventar/${board.id}`}
-          className="text-sm text-brand-600"
-        >
-          ← {board.name}
-        </Link>
-        <h1 className="text-2xl font-bold">Inventar-Einstellungen</h1>
-      </div>
-
-      {!fullManagement && <p className="rounded-lg border border-brand-100 bg-brand-50 px-4 py-3 text-sm text-slate-700">Du hast begrenzte Verwaltungsrechte für dieses Inventar. Hier siehst du die dafür freigegebenen Einstellungen.</p>}
+    <div className="mx-auto max-w-settings py-2">
+      <PageHeader
+        breadcrumbs={[{ label: "Inventar", href: "/intern/inventar" }, { label: board.name, href: `/intern/inventar/${board.id}` }, { label: "Einstellungen" }]}
+        title="Inventar-Einstellungen"
+        meta={<span>{board.name}</span>}
+      />
+      <AutoSettingsLayout>
+      {!fullManagement && <p className="rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900">Du hast begrenzte Verwaltungsrechte für dieses Inventar. Hier siehst du die dafür freigegebenen Einstellungen.</p>}
 
       {/* Allgemein */}
-      {fullManagement && <CollapsibleSection title="Allgemein" defaultOpen>
+      {fullManagement && <CollapsibleSection group="Allgemein" title="Allgemein" defaultOpen>
         <form action={renameInventoryBoardAction} className="space-y-4">
           <input type="hidden" name="boardId" value={board.id} />
           <div>
@@ -141,10 +140,10 @@ export default async function InventoryBoardSettingsPage({
         </form>
       </CollapsibleSection>}
 
-      {board.loanBoardId != null && <CollapsibleSection title="Email-Settings"><BoardEmailSettings boardId={board.loanBoardId} /></CollapsibleSection>}
+      {board.loanBoardId != null && <CollapsibleSection group="Integrationen" title="Email-Settings"><BoardEmailSettings boardId={board.loanBoardId} /></CollapsibleSection>}
 
       {/* Freigaben */}
-      <CollapsibleSection title="Freigaben">
+      <CollapsibleSection group="Zugriff" title="Freigaben">
         <p className="mb-3 text-sm text-slate-500">
           Lege fest, welche Nutzer und Gruppen dieses Inventar sehen und
           bearbeiten dürfen. Eigentümer und Admins haben immer Zugriff.
@@ -209,7 +208,7 @@ export default async function InventoryBoardSettingsPage({
           {access.map((a) => (
             <div
               key={a.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded border border-slate-200 px-3 py-2"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2"
             >
               <span className="inline-flex items-center gap-2 text-sm">
                 {a.userId ? (
@@ -222,7 +221,7 @@ export default async function InventoryBoardSettingsPage({
                     {a.userName}
                   </>
                 ) : (
-                  <>👥 {a.groupName} (Gruppe)</>
+                  <><Icon icon={UsersRound} size={14} className="text-muted" /> {a.groupName} (Gruppe)</>
                 )}
               </span>
               <form action={updateInventoryAccessLevelAction.bind(null, board.id, a.id)} className="flex flex-wrap items-center gap-2">
@@ -242,7 +241,7 @@ export default async function InventoryBoardSettingsPage({
       </CollapsibleSection>
 
       {/* Felder */}
-      <CollapsibleSection title="Felder">
+      <CollapsibleSection group="Struktur" title="Felder">
         <form action={updateInventoryFieldsAction} className="space-y-4">
           <p className="text-sm text-slate-500">
             Welche Felder bei den Gegenständen erscheinen. Die Bezeichnung ist
@@ -284,7 +283,7 @@ export default async function InventoryBoardSettingsPage({
       </CollapsibleSection>}
 
       {/* Inventarnummer */}
-      <CollapsibleSection title="Automatische Inventarnummer">
+      <CollapsibleSection group="Automatik" title="Automatische Inventarnummer">
         <InventoryNumberingForm
           boardId={board.id}
           config={{
@@ -299,7 +298,7 @@ export default async function InventoryBoardSettingsPage({
       </CollapsibleSection>
 
       {/* Eigentum & Löschen */}
-      {fullManagement && <CollapsibleSection title="Eigentum & Löschen" className="border-red-200">
+      {fullManagement && <CollapsibleSection group="Zugriff" title="Eigentum & Löschen" className="border-red-200">
         <div className="mb-4">
 
           <OwnerSettings kind="inventory" id={board.id}/>
@@ -312,9 +311,10 @@ export default async function InventoryBoardSettingsPage({
           message="Das Inventar wird inkl. aller Gegenstände, Vorgänge und Dateien unwiderruflich gelöscht."
         />
       </CollapsibleSection>}
-      {managementPeople && <CollapsibleSection title="Verwaltungsrechte vergeben">
+      {managementPeople && <CollapsibleSection group="Zugriff" title="Verwaltungsrechte vergeben">
         <InventoryManagementSettings boardId={board.id} {...managementPeople} />
       </CollapsibleSection>}
+      </AutoSettingsLayout>
     </div>
   );
 }

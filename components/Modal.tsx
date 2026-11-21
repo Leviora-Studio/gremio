@@ -5,6 +5,8 @@
 
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
+import { X } from "lucide-react";
+import { Icon } from "./ui/Icon";
 
 export function Modal({
   open,
@@ -66,10 +68,12 @@ export function Modal({
   if (!open && !keepMounted) return null;
   if (portal && typeof document === "undefined") return null;
 
+  // DESIGN.md §6.7: overlay, rounded dialog with soft entrance; below `sm`
+  // the dialog becomes a bottom sheet.
   const content = (
     <div
       style={!open ? { display: "none" } : undefined}
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:p-8"
+      className="fixed inset-0 z-modal flex items-end justify-center overflow-y-auto bg-overlay animate-fade-in sm:items-start sm:p-8"
       onClick={onClose}
     >
       <div
@@ -77,26 +81,29 @@ export function Modal({
         role="dialog"
         aria-modal={open ? "true" : undefined}
         aria-labelledby={titleId}
-        className={`w-full ${maxWidth} rounded-lg bg-white shadow-xl`}
+        className={`w-full ${maxWidth} max-h-[92vh] animate-sheet-in overflow-hidden rounded-t-2xl bg-surface shadow-xl sm:max-h-none sm:animate-dialog-in sm:rounded-2xl`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-3">
-          <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
-          <div className="flex items-center gap-2">
+        <div className="flex justify-center pt-2.5 sm:hidden" aria-hidden>
+          <span className="h-1 w-9 rounded-full bg-neutral-300" />
+        </div>
+        <div className="flex items-start justify-between gap-3 px-6 pb-3 pt-4 sm:pt-5">
+          <h2 id={titleId} className="min-w-0 break-words pt-1 text-base font-semibold text-primary">{title}</h2>
+          <div className="flex shrink-0 items-center gap-2">
             {headerActions}
             {showCloseButton && (
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Schließen"
-                className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors duration-fast hover:bg-neutral-100 hover:text-primary focus-visible:shadow-focus focus-visible:outline-none"
               >
-                ✕
+                <Icon icon={X} size={18} />
               </button>
             )}
           </div>
         </div>
-        <div className="max-h-[75vh] overflow-y-auto p-5">{children}</div>
+        <div className="max-h-[calc(92vh-5rem)] overflow-y-auto px-6 pb-6 sm:max-h-[calc(100vh-10rem)]">{children}</div>
       </div>
     </div>
   );

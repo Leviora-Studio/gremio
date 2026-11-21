@@ -3,6 +3,9 @@
 
 "use client";
 
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { Icon } from "@/components/ui/Icon";
+import { Pencil, TriangleAlert } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -118,7 +121,7 @@ export function ItemDetail({
       value: (
         <span className="inline-flex items-center gap-2">
           <span
-            className={`rounded px-2 py-0.5 text-xs font-medium ${conditionClass(item.condition)}`}
+            className={`inline-flex h-6 items-center rounded-md px-2 text-xs font-medium ${conditionClass(item.condition)}`}
           >
             {conditionLabel(item.condition)}
           </span>
@@ -136,7 +139,7 @@ export function ItemDetail({
           {item.categoryNames.map((n) => (
             <span
               key={n}
-              className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600"
+              className="inline-flex h-6 items-center rounded-md bg-neutral-100 px-2 text-xs text-secondary"
             >
               {n}
             </span>
@@ -184,25 +187,20 @@ export function ItemDetail({
     stamm.push({ label: "Händler", value: item.vendor || "—" });
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-detail space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link
-            href={`/intern/inventar/${item.boardId}`}
-            className="text-sm text-brand-600"
-          >
-            ← {boardName}
-          </Link>
-          <h1 className="flex items-center gap-2 text-2xl font-bold">
+          <Breadcrumbs className="mb-2" items={[{ label: "Inventar", href: "/intern/inventar" }, { label: boardName, href: `/intern/inventar/${item.boardId}` }, { label: item.name || "Gegenstand" }]} />
+          <h1 className="flex flex-wrap items-center gap-2.5 text-2xl font-semibold text-primary">
             {item.name || "(ohne Bezeichnung)"}
             {openDefects.length > 0 && (
-              <span className="rounded bg-amber-100 px-2 py-0.5 text-sm font-medium text-amber-700">
-                ⚠ {openDefects.length} Mangel
+              <span className="inline-flex h-6 items-center gap-1 rounded-md bg-warning-50 px-2 text-xs font-medium text-warning-800 ring-1 ring-inset ring-warning-200">
+                <Icon icon={TriangleAlert} size={14} /> {openDefects.length} Mangel
               </span>
             )}
           </h1>
           {item.number && (
-            <p className="text-sm text-slate-500">{item.number}</p>
+            <p className="mt-1 font-mono text-small text-muted">{item.number}</p>
           )}
         </div>
         {canEdit && <button
@@ -210,6 +208,7 @@ export function ItemDetail({
           onClick={() => setEditing(true)}
           className="btn-secondary"
         >
+          <Icon icon={Pencil} />
           Bearbeiten
         </button>}
       </div>
@@ -220,16 +219,16 @@ export function ItemDetail({
           <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
             {stamm.map((s) => (
               <div key={s.label}>
-                <dt className="text-xs uppercase tracking-wide text-slate-400">
+                <dt className="text-xs font-medium text-muted">
                   {s.label}
                 </dt>
-                <dd className="text-sm text-slate-800">{s.value}</dd>
+                <dd className="mt-0.5 text-sm text-primary">{s.value}</dd>
               </div>
             ))}
           </dl>
           {show("notes") && item.notes && (
             <div className="mt-4 border-t border-slate-100 pt-3">
-              <dt className="text-xs uppercase tracking-wide text-slate-400">
+              <dt className="text-xs text-muted">
                 Notizen
               </dt>
               <dd className="whitespace-pre-wrap text-sm text-slate-700">
@@ -242,7 +241,7 @@ export function ItemDetail({
 
       {/* Mängel — bewusst über den Vorgängen */}
       <section className="card p-5">
-        <h2 className="mb-3 font-semibold">Mängel</h2>
+        <h2 className="mb-3 text-base font-semibold text-primary">Mängel</h2>
         {canEdit && <form action={createDefectAction} className="mb-4 flex items-end gap-2">
           <input type="hidden" name="itemId" value={item.id} />
           <div className="flex-1">
@@ -279,7 +278,7 @@ export function ItemDetail({
                       (behoben am {fmtDateTime(d.resolvedAt)})
                     </span>
                   )}
-                  <span className="ml-1 block text-xs text-slate-400">
+                  <span className="ml-1 block text-xs text-muted">
                     gemeldet von {d.creatorName ?? "—"} am{" "}
                     {fmtDateTime(d.createdAt)}
                   </span>
@@ -293,7 +292,7 @@ export function ItemDetail({
                   </form>}
                   {canEdit && <form action={deleteDefectAction}>
                     <input type="hidden" name="defectId" value={d.id} />
-                    <SubmitButton className="text-xs text-slate-400 hover:text-red-600">
+                    <SubmitButton className="text-xs text-muted hover:text-red-600">
                       löschen
                     </SubmitButton>
                   </form>}
@@ -306,10 +305,10 @@ export function ItemDetail({
 
       {/* Entleih-Vorgänge — jede Anfrage/Entleihe ist ein aufklickbarer Vorgang */}
       <section className="card p-5">
-        <h2 className="mb-3 font-semibold">Entleih-Vorgänge</h2>
+        <h2 className="mb-3 text-base font-semibold text-primary">Entleih-Vorgänge</h2>
 
         {requests.length > 0 && (
-          <p className="mb-3 rounded-md bg-blue-50 px-3 py-2 text-sm text-blue-700">
+          <p className="mb-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900">
             {requests.length} offene{" "}
             {requests.length === 1 ? "Anfrage" : "Anfragen"} — zum Bearbeiten den
             Vorgang öffnen.

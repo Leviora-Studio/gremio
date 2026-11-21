@@ -2,13 +2,19 @@
 // Copyright (C) 2026 Leviora Studio
 
 import Link from "next/link";
+import { FileQuestion } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
-      <h1 className="text-5xl font-bold text-slate-300">404</h1>
-      <p className="text-slate-600">Diese Seite wurde nicht gefunden.</p>
-      <Link href="/" className="btn-primary">
+    <main className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-neutral-100 text-muted">
+        <Icon icon={FileQuestion} size={24} />
+      </span>
+      <h1 className="mt-4 text-2xl font-semibold text-primary">Seite nicht gefunden</h1>
+      <p className="mt-1 max-w-sm text-sm text-secondary">Diese Seite wurde nicht gefunden. Vielleicht wurde sie verschoben, gelöscht oder du hast keinen Zugriff.</p>
+      <p className="mt-1 font-mono text-small text-muted">Fehler 404</p>
+      <Link href="/" className="btn-primary mt-6">
         Zur Startseite
       </Link>
     </main>

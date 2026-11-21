@@ -15,6 +15,9 @@ import { todayInBerlin } from "@/lib/dates";
 import { formatCents } from "@/lib/money";
 import type { PriorityOption } from "@/lib/priorities";
 import type { KanbanCard } from "./KanbanBoard";
+import { ArrowDown, ArrowUp, ChevronDown, ChevronLeft, ChevronRight, GripVertical } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
+import { DensityToggle, useDensity } from "@/components/ui/Density";
 
 export type BoardView = "kanban" | "list" | "table" | "calendar";
 type Status = { id: number; name: string };
@@ -33,6 +36,7 @@ export function BoardViews({ view, cards, statuses, visible, priorities, prefere
   officeMoveRules?: OfficeMoveRules | null;
   onMove: (cardId: number, statusId: number) => Promise<void>;
 }) {
+  const [density, setDensity] = useDensity(`${preferenceKey ?? "gremio:board"}:density`);
   const [collapsed, setCollapsed] = useState<number[]>([]);
   const [hiddenGroups, setHiddenGroups] = useState<number[]>([]);
   const [searchCollapsed, setSearchCollapsed] = useState<number[]>([]);
@@ -121,12 +125,12 @@ export function BoardViews({ view, cards, statuses, visible, priorities, prefere
     return String(v);
   }
   function title(card: KanbanCard) {
-    return <><Link className="font-medium text-brand-700 hover:underline" href={`/intern/card/${card.id}`}>{card.title}</Link>
-      {card.pendingLock && <span className="ml-2 inline-block rounded bg-red-100 px-1 text-xs text-red-800">Sperrbestätigung ausstehend</span>}{card.resubmitted && <span className="ml-2 inline-block whitespace-nowrap rounded bg-amber-100 px-1 text-xs text-amber-800">Nachgereicht</span>}</>;
+    return <><Link className="font-medium text-primary hover:text-brand-700 hover:underline" href={`/intern/card/${card.id}`}>{card.title}</Link>
+      {card.pendingLock && <span className="ml-2 inline-flex h-5 items-center rounded-md bg-danger-50 px-1.5 text-xs font-medium text-danger-800 ring-1 ring-inset ring-danger-200">Sperrbestätigung ausstehend</span>}{card.resubmitted && <span className="ml-2 inline-flex h-5 items-center whitespace-nowrap rounded-md bg-warning-50 px-1.5 text-xs font-medium text-warning-800 ring-1 ring-inset ring-warning-200">Nachgereicht</span>}</>;
   }
   function statusSelect(card: KanbanCard) {
     const allowedTargets = statuses.filter(status => canEdit || status.id === card.statusId || officeCanMove(officeMoveRules, card.statusId, status.id));
-    if (!canEdit && allowedTargets.length < 2) return <span className="text-sm text-slate-600">{value(card, "status")}</span>;
+    if (!canEdit && allowedTargets.length < 2) return <span className="text-sm text-secondary">{value(card, "status")}</span>;
     return <Select portal ariaLabel={`Status für ${card.title}`} value={String(card.statusId)} disabled={pending}
       options={allowedTargets.map(s => ({ value: String(s.id), label: s.name }))}
       onChange={async next => {
@@ -137,7 +141,7 @@ export function BoardViews({ view, cards, statuses, visible, priorities, prefere
         finally { setPending(false); }
       }} />;
   }
-  const empty = <p className="p-4 text-sm text-slate-500">Keine Karten für die aktuelle Auswahl.</p>;
+  const empty = <p className="p-4 text-sm text-muted">Keine Karten für die aktuelle Auswahl.</p>;
   const dateFields = [
     ...(visible.includes("deadline") ? [{ value: "deadline", label: "Fristen" }] : []),
     ...(visible.includes("meeting") ? [{ value: "meeting", label: "Sitzungen" }] : []),
@@ -161,57 +165,57 @@ export function BoardViews({ view, cards, statuses, visible, priorities, prefere
     setMonth(new Date(Date.UTC(year, monthNumber - 1 + delta, 1)).toISOString().slice(0, 7));
   }
   function calendarCard(card: KanbanCard) {
-    return <div key={card.id} className={`min-w-0 rounded border p-2 text-xs [overflow-wrap:anywhere] ${card.pendingLock?"border-red-500 bg-red-50":"border-slate-200 bg-white"}`}>
-      {visible.includes("number") && card.number && <div className="text-slate-500">{card.number}</div>}
-      {title(card)}<div className="mt-1 text-slate-500">{value(card, "status")}</div>
+    return <div key={card.id} className={`min-w-0 rounded-md border px-2 py-1.5 text-xs [overflow-wrap:anywhere] ${card.pendingLock?"border-danger-600 bg-danger-50":"border-brand-100 bg-brand-50"}`}>
+      {visible.includes("number") && card.number && <div className="font-mono text-muted">{card.number}</div>}
+      {title(card)}<div className="mt-0.5 text-muted">{value(card, "status")}</div>
     </div>;
   }
   return <div aria-busy={pending}>
     {error && <p role="alert" className="mb-3 text-sm text-red-700">{error}</p>}
     {view === "list" && <>
-      <details className="mb-3 rounded border border-slate-200 p-3">
-        <summary className="cursor-pointer text-sm font-medium">Gruppen auswählen</summary>
-        <p className="mt-2 text-xs text-slate-500">Wähle die Spalten, die als Gruppen angezeigt werden. Such- und Filtertreffer werden auch in ausgeblendeten Gruppen vorübergehend angezeigt.</p>
+      <details className="mb-3 rounded-lg border border-subtle bg-surface px-3 py-2.5">
+        <summary className="cursor-pointer text-sm font-medium text-primary">Gruppen auswählen</summary>
+        <p className="mt-2 text-xs text-muted">Wähle die Spalten, die als Gruppen angezeigt werden. Such- und Filtertreffer werden auch in ausgeblendeten Gruppen vorübergehend angezeigt.</p>
         <div className="mt-3 flex flex-wrap gap-4">{statuses.map(status => <label key={status.id} className="flex items-center gap-2 text-sm">
           <input type="checkbox" aria-label={`Gruppe ${status.name} anzeigen`} checked={!hiddenGroups.includes(status.id)} onChange={() => toggleGroup(status.id)} />{status.name}
         </label>)}</div>
       </details>
       <div className="mb-3 flex flex-wrap gap-2">
-        <button type="button" className="btn-secondary" onClick={() => collapseGroups([])}>Alle aufklappen</button>
-        <button type="button" className="btn-secondary" onClick={() => collapseGroups(statuses.map(s => s.id))}>Alle zuklappen</button>
+        <button type="button" className="btn-ghost btn-sm" onClick={() => collapseGroups([])}>Alle aufklappen</button>
+        <button type="button" className="btn-ghost btn-sm" onClick={() => collapseGroups(statuses.map(s => s.id))}>Alle zuklappen</button>
       </div>
       {searchActive && cards.length === 0 && empty}
-      {!searchActive && shownGroups.length === 0 && <p className="mb-3 text-sm text-slate-500">Alle Gruppen sind ausgeblendet. Du kannst sie unten wieder einblenden.</p>}
+      {!searchActive && shownGroups.length === 0 && <p className="mb-3 text-sm text-muted">Alle Gruppen sind ausgeblendet. Du kannst sie unten wieder einblenden.</p>}
       <div className="space-y-3">{shownGroups.map(status => {
         const items = cards.filter(c => c.statusId === status.id);
         const open = !effectiveCollapsed.includes(status.id);
-        return <section key={status.id} className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-          <h2><button type="button" className="flex w-full items-center gap-2 bg-slate-100 p-3 text-left font-semibold" aria-expanded={open}
+        return <section key={status.id} className="card overflow-hidden">
+          <h2><button type="button" className="flex w-full items-center gap-2 border-b border-subtle bg-neutral-25 px-4 py-3 text-left text-sm font-semibold text-primary transition-colors duration-fast hover:bg-neutral-50" aria-expanded={open}
             aria-controls={`board-status-${status.id}`} onClick={() => collapseGroups(open ? [...effectiveCollapsed, status.id] : effectiveCollapsed.filter(id => id !== status.id))}>
-            <span aria-hidden="true">{open ? "▾" : "▸"}</span>{status.name}{searchActive && hiddenGroups.includes(status.id) && <span className="text-xs font-normal text-slate-500">Durch Suche/Filter eingeblendet</span>}<span className="ml-auto rounded bg-slate-200 px-2 text-sm">{items.length}</span>
+            <Icon icon={open ? ChevronDown : ChevronRight} className="text-muted" />{status.name}{searchActive && hiddenGroups.includes(status.id) && <span className="text-xs font-normal text-muted">Durch Suche/Filter eingeblendet</span>}<span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-neutral-150 px-1.5 text-2xs font-semibold tabular-nums text-secondary">{items.length}</span>
           </button></h2>
           <div id={`board-status-${status.id}`} hidden={!open}>
-            {items.length === 0 ? empty : <ul className="divide-y divide-slate-100">{items.map(card => <li key={card.id} className={`flex flex-wrap items-center justify-between gap-3 p-3 ${card.pendingLock?"bg-red-50 ring-1 ring-inset ring-red-400":""}`}>
+            {items.length === 0 ? empty : <ul className="divide-y divide-subtle">{items.map(card => <li key={card.id} className={`flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors duration-fast hover:bg-surface-hover ${card.pendingLock?"bg-danger-50 ring-1 ring-inset ring-danger-200":""}`}>
               <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                {visible.includes("number") && card.number && <span className="mr-2 text-xs text-slate-500">{card.number}</span>}{title(card)}
-                <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">{["applicant", "submitter_email", "assignee", "priority", "deadline", "meeting"].filter(k => visible.includes(k) && value(card, k)).map(k =>
-                  <span key={k} className={k === "deadline" && card.deadline! < todayInBerlin() ? "font-medium text-red-700" : ""}>{CARD_FIELD_LABELS[k as CardFieldKey]}: {display(card, k)}</span>)}</div>
+                {visible.includes("number") && card.number && <span className="mr-2 font-mono text-xs text-muted">{card.number}</span>}{title(card)}
+                <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">{["applicant", "submitter_email", "assignee", "priority", "deadline", "meeting"].filter(k => visible.includes(k) && value(card, k)).map(k =>
+                  <span key={k} className={k === "deadline" && card.deadline! < todayInBerlin() ? "font-medium text-danger-700" : ""}>{CARD_FIELD_LABELS[k as CardFieldKey]}: {display(card, k)}</span>)}</div>
               </div><div className="w-full sm:w-52">{statusSelect(card)}</div>
             </li>)}</ul>}
           </div>
         </section>;
       })}</div>
-      {hiddenStatuses.length > 0 && <section aria-label="Ausgeblendete Gruppen" className="mt-4 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3">
-        <h2 className="mb-2 text-sm font-semibold text-slate-600">Ausgeblendet · {hiddenStatuses.length}</h2>
-        <ul className="space-y-2">{hiddenStatuses.map(status => <li key={status.id} className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500">
+      {hiddenStatuses.length > 0 && <section aria-label="Ausgeblendete Gruppen" className="mt-4 rounded-xl border border-dashed border-strong bg-neutral-50 p-4">
+        <h2 className="mb-2 text-sm font-semibold text-secondary">Ausgeblendet · {hiddenStatuses.length}</h2>
+        <ul className="space-y-2">{hiddenStatuses.map(status => <li key={status.id} className="flex flex-wrap items-center justify-between gap-2 text-sm text-secondary">
           <span>{status.name} · {cards.filter(card => card.statusId === status.id).length}</span>
           <button type="button" className="btn-secondary btn-sm" aria-label={`${status.name} einblenden`} onClick={() => toggleGroup(status.id)}>Einblenden</button>
         </li>)}</ul>
       </section>}
     </>}
     {view === "table" && <>
-      <details className="mb-3 rounded border border-slate-200 p-3"><summary className="cursor-pointer text-sm font-medium">Tabellenspalten auswählen</summary>
-        <p className="mt-2 text-xs text-slate-500">Ziehe Spalten am Griff in die gewünschte Reihenfolge – hier oder direkt in der Tabellenüberschrift. Die Reihenfolge wird für dich auf diesem Board gespeichert.</p>
+      <details className="mb-3 rounded-lg border border-subtle bg-surface px-3 py-2.5"><summary className="cursor-pointer text-sm font-medium text-primary">Tabellenspalten auswählen</summary>
+        <p className="mt-2 text-xs text-muted">Ziehe Spalten am Griff in die gewünschte Reihenfolge – hier oder direkt in der Tabellenüberschrift. Die Reihenfolge wird für dich auf diesem Board gespeichert.</p>
         <DndContext id="board-column-options" sensors={columnSensors} collisionDetection={closestCenter} onDragEnd={moveColumn}>
           <SortableContext items={orderedColumns} strategy={verticalListSortingStrategy}>
         <ol className="mt-3 space-y-2">{orderedColumns.map(key => <SortableColumnOption key={key} columnKey={key} label={columnLabel(key)}>
@@ -223,53 +227,53 @@ export function BoardViews({ view, cards, statuses, visible, priorities, prefere
         </DndContext>
         <button type="button" className="btn-secondary btn-sm mt-3" onClick={() => saveLayout(collapsed, hidden, [])}>Reihenfolge zurücksetzen</button>
       </details>
-      <p className="mb-2 text-xs text-slate-500">{cards.length} Karten · Überschrift zum Sortieren anklicken, Griff zum Verschieben ziehen.</p>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted">{cards.length} Karten · Überschrift zum Sortieren anklicken, Griff zum Verschieben ziehen.</p><DensityToggle value={density} onChange={setDensity} /></div>
       <DndContext id="board-table-columns" sensors={columnSensors} collisionDetection={closestCenter} onDragEnd={moveColumn}>
-      <div ref={tableViewport} className="overflow-x-auto rounded-lg border border-slate-200 bg-white"><table className="w-full text-left text-sm">
-        <thead className="bg-slate-100"><tr><SortableContext items={tableColumns} strategy={horizontalListSortingStrategy}>
+      <div ref={tableViewport} className="card overflow-x-auto"><table className="w-full text-left text-sm">
+        <thead className="border-b border-default bg-neutral-50"><tr><SortableContext items={tableColumns} strategy={horizontalListSortingStrategy}>
           {tableColumns.map(key => <SortableColumnHeader key={key} columnKey={key} label={columnLabel(key)} sortDirection={effectiveSort === key ? descending ? "descending" : "ascending" : "none"}
             onSort={() => { setDescending(effectiveSort === key ? !descending : false); setSort(key); }} />)}
         </SortableContext></tr></thead>
-        <tbody className="divide-y divide-slate-100">{[...cards].sort((a, b) => {
+        <tbody className="divide-y divide-subtle">{[...cards].sort((a, b) => {
           const av = value(a, effectiveSort), bv = value(b, effectiveSort);
           if (av == null || av === "") return bv == null || bv === "" ? 0 : 1;
           if (bv == null || bv === "") return -1;
           return (typeof av === "number" && typeof bv === "number" ? av - bv : String(av).localeCompare(String(bv), "de", { numeric: true })) * (descending ? -1 : 1);
-        }).map(card => <tr key={card.id} className={card.pendingLock?"bg-red-50 outline outline-1 -outline-offset-1 outline-red-400":""}>
-          {tableColumns.map(key => key === "title" ? <td key={key} className="min-w-52 p-3">{title(card)}</td> : key === "status" ? <td key={key} className="min-w-56 p-3">{statusSelect(card)}</td> : <td key={key} className={`whitespace-nowrap p-3 ${key === "deadline" && card.deadline && card.deadline < todayInBerlin() ? "font-medium text-red-700" : ""}`}>{display(card, key)}</td>)}
+        }).map(card => <tr key={card.id} className={card.pendingLock?"bg-danger-50 outline outline-1 -outline-offset-1 outline-danger-200":"transition-colors duration-fast hover:bg-surface-hover"}>
+          {tableColumns.map(key => key === "title" ? <td key={key} className={`min-w-52 px-4 ${density === "compact" ? "py-1.5" : "py-3"}`}>{title(card)}</td> : key === "status" ? <td key={key} className={`min-w-56 px-4 ${density === "compact" ? "py-1" : "py-2"}`}>{statusSelect(card)}</td> : <td key={key} className={`whitespace-nowrap px-4 ${density === "compact" ? "py-1.5" : "py-3"} tabular-nums ${key === "deadline" && card.deadline && card.deadline < todayInBerlin() ? "font-medium text-danger-700" : "text-primary"}`}>{display(card, key)}</td>)}
         </tr>)}</tbody>
       </table>{cards.length === 0 && empty}</div>
       </DndContext>
     </>}
-    {view === "calendar" && (dateFields.length === 0 ? <p className="rounded border p-4 text-sm text-slate-500">Für den Kalender muss das Feld „Deadline“ oder „Sitzung“ in den Board-Einstellungen aktiviert sein.</p> : <>
+    {view === "calendar" && (dateFields.length === 0 ? <p className="card p-4 text-sm text-muted">Für den Kalender muss das Feld „Deadline“ oder „Sitzung“ in den Board-Einstellungen aktiviert sein.</p> : <>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="w-40"><Select ariaLabel="Kalenderdatum" value={effectiveDateField} options={dateFields} onChange={setDateField} /></div>
-        <button type="button" className="btn-secondary" aria-label="Vorheriger Monat" onClick={() => shiftMonth(-1)}>←</button>
+        <button type="button" className="btn-secondary w-10 px-0" aria-label="Vorheriger Monat" onClick={() => shiftMonth(-1)}><Icon icon={ChevronLeft} /></button>
         <button type="button" className="btn-secondary" onClick={() => setMonth(todayInBerlin().slice(0, 7))}>Heute</button>
-        <button type="button" className="btn-secondary" aria-label="Nächster Monat" onClick={() => shiftMonth(1)}>→</button>
-        <h2 className="font-semibold" aria-live="polite">{monthTitle}</h2>
+        <button type="button" className="btn-secondary w-10 px-0" aria-label="Nächster Monat" onClick={() => shiftMonth(1)}><Icon icon={ChevronRight} /></button>
+        <h2 className="ml-1 text-lg font-semibold text-primary" aria-live="polite">{monthTitle}</h2>
         <button type="button" className="btn-secondary hidden sm:ml-auto sm:inline-flex" aria-pressed={agenda} onClick={() => setAgenda(!agenda)}>{agenda ? "Monatsraster" : "Terminliste"}</button>
       </div>
       <div className={agenda || onlyUndatedResults ? "hidden" : "hidden sm:block"}>
-        <div className="grid grid-cols-7 overflow-hidden rounded-lg border border-slate-200 bg-slate-200 gap-px">
-          {["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map(day => <div key={day} className="bg-slate-100 p-2 text-center text-xs font-semibold">{day}</div>)}
+        <div className="grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-subtle bg-neutral-150">
+          {["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map(day => <div key={day} className="bg-neutral-50 p-2 text-center text-xs font-medium text-secondary">{day}</div>)}
           {Array.from({ length: Math.ceil((offset + dayCount) / 7) * 7 }, (_, index) => {
             const day = index - offset + 1;
-            if (day < 1 || day > dayCount) return <div key={index} className="bg-slate-50" />;
+            if (day < 1 || day > dayCount) return <div key={index} className="bg-neutral-25" />;
             const date = `${month}-${String(day).padStart(2, "0")}`;
-            return <section key={date} aria-label={dateLabel(date)} className={`min-h-28 min-w-0 p-2 ${date === todayInBerlin() ? "bg-brand-50" : "bg-white"}`}>
-              <div className="mb-2 text-xs font-semibold">{day}</div><div className="space-y-1">{cards.filter(c => cardDate(c) === date).map(calendarCard)}</div>
+            return <section key={date} aria-label={dateLabel(date)} className={`min-h-28 min-w-0 p-2 ${date === todayInBerlin() ? "bg-brand-50/60" : "bg-surface"}`}>
+              <div className={`mb-2 text-xs font-semibold tabular-nums ${date === todayInBerlin() ? "inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-white" : "text-secondary"}`}>{day}</div><div className="space-y-1">{cards.filter(c => cardDate(c) === date).map(calendarCard)}</div>
             </section>;
           })}
         </div>
       </div>
       <div className={onlyUndatedResults ? "hidden" : agenda ? "space-y-3" : "space-y-3 sm:hidden"}>
         {Array.from(new Set(cards.map(cardDate).filter((d): d is string => !!d && d.startsWith(month)))).sort().map(date => <section key={date}>
-          <h3 className="mb-2 font-semibold">{dateLabel(date)}</h3><div className="space-y-2">{cards.filter(c => cardDate(c) === date).map(calendarCard)}</div>
+          <h3 className="mb-2 text-sm font-semibold text-primary">{dateLabel(date)}</h3><div className="space-y-2">{cards.filter(c => cardDate(c) === date).map(calendarCard)}</div>
         </section>)}
-        {!cards.some(c => cardDate(c)?.startsWith(month)) && <p className="p-4 text-sm text-slate-500">Keine Termine in diesem Monat.</p>}
+        {!cards.some(c => cardDate(c)?.startsWith(month)) && <p className="p-4 text-sm text-muted">Keine Termine in diesem Monat.</p>}
       </div>
-      <section className="mt-4 rounded-lg border border-slate-200 p-3"><h3 className="mb-2 font-semibold">Ohne {effectiveDateField === "meeting" ? "Sitzungsdatum" : "Frist"} · {cards.filter(c => !cardDate(c)).length}</h3>
+      <section className="card mt-4 p-4"><h3 className="mb-3 text-sm font-semibold text-primary">Ohne {effectiveDateField === "meeting" ? "Sitzungsdatum" : "Frist"} · {cards.filter(c => !cardDate(c)).length}</h3>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{cards.filter(c => !cardDate(c)).map(calendarCard)}</div>
       </section>
     </>)}
@@ -282,11 +286,11 @@ function SortableColumnHeader({ columnKey, label, sortDirection, onSort }: {
   const { setNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({ id: columnKey });
   return <th data-live-refresh-block={isDragging} ref={setNodeRef} data-column-key={columnKey} scope="col" aria-label={label} aria-sort={sortDirection}
     style={{ transform: CSS.Translate.toString(transform), transition, position: "relative", zIndex: isDragging ? 1 : undefined }}
-    className={`whitespace-nowrap p-3 ${isDragging ? "bg-brand-50 shadow-lg" : "bg-slate-100"}`}>
+    className={`whitespace-nowrap px-4 py-2.5 text-xs font-medium text-secondary ${isDragging ? "bg-brand-50 shadow-lg" : "bg-neutral-50"}`}>
     <div className="flex items-center gap-2">
       <button type="button" {...attributes} {...listeners} aria-label={`${label} verschieben`} title="Spalte ziehen"
-        className="cursor-grab touch-none rounded px-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 active:cursor-grabbing"><svg aria-hidden="true" width="12" height="16" viewBox="0 0 12 16" fill="currentColor"><circle cx="3" cy="3" r="1.2"/><circle cx="9" cy="3" r="1.2"/><circle cx="3" cy="8" r="1.2"/><circle cx="9" cy="8" r="1.2"/><circle cx="3" cy="13" r="1.2"/><circle cx="9" cy="13" r="1.2"/></svg></button>
-      <button type="button" onClick={onSort}>{label}{sortDirection === "descending" ? " ↓" : sortDirection === "ascending" ? " ↑" : ""}</button>
+        className="inline-flex cursor-grab touch-none rounded p-0.5 text-disabled hover:bg-neutral-150 hover:text-secondary active:cursor-grabbing"><Icon icon={GripVertical} size={14} /></button>
+      <button type="button" onClick={onSort} className="inline-flex items-center gap-1 rounded hover:text-primary">{label}{sortDirection === "descending" ? <><span className="sr-only"> ↓</span><Icon icon={ArrowDown} size={14} /></> : sortDirection === "ascending" ? <><span className="sr-only"> ↑</span><Icon icon={ArrowUp} size={14} /></> : null}</button>
     </div>
   </th>;
 }
@@ -294,9 +298,9 @@ function SortableColumnHeader({ columnKey, label, sortDirection, onSort }: {
 function SortableColumnOption({ columnKey, label, children }: { columnKey: string; label: string; children: ReactNode }) {
   const { setNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({ id: columnKey });
   return <li data-live-refresh-block={isDragging} ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition, position: "relative", zIndex: isDragging ? 1 : undefined }}
-    className={`flex items-center gap-3 rounded border p-2 ${isDragging ? "border-brand-300 bg-brand-50 shadow-lg" : "border-slate-100 bg-white"}`}>
+    className={`flex items-center gap-3 rounded-lg border px-2 py-1.5 ${isDragging ? "border-brand-300 bg-brand-50 shadow-md" : "border-subtle bg-surface"}`}>
     <button type="button" {...attributes} {...listeners} aria-label={`${label} in Spaltenauswahl verschieben`} title="Spalte ziehen"
-      className="cursor-grab touch-none rounded px-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 active:cursor-grabbing"><svg aria-hidden="true" width="12" height="16" viewBox="0 0 12 16" fill="currentColor"><circle cx="3" cy="3" r="1.2"/><circle cx="9" cy="3" r="1.2"/><circle cx="3" cy="8" r="1.2"/><circle cx="9" cy="8" r="1.2"/><circle cx="3" cy="13" r="1.2"/><circle cx="9" cy="13" r="1.2"/></svg></button>
+      className="inline-flex cursor-grab touch-none rounded p-0.5 text-disabled hover:bg-neutral-100 hover:text-secondary active:cursor-grabbing"><Icon icon={GripVertical} /></button>
     {children}
   </li>;
 }

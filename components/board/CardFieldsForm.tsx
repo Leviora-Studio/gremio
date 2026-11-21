@@ -3,6 +3,8 @@
 
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
+import { GripVertical } from "lucide-react";
 import { startTransition, useActionState, useState } from "react";
 import {
   DndContext,
@@ -53,11 +55,11 @@ function FieldRow({
         type="button"
         {...attributes}
         {...listeners}
-        className="cursor-grab touch-none px-1 text-slate-400 hover:text-slate-600 active:cursor-grabbing"
+        className="cursor-grab touch-none px-1 text-muted hover:text-slate-600 active:cursor-grabbing"
         aria-label="Zum Sortieren ziehen"
         title="Ziehen zum Sortieren"
       >
-        ⠿
+        <Icon icon={GripVertical} />
       </button>
       <label className="flex flex-1 items-center gap-2 text-sm">
         <input
@@ -65,7 +67,7 @@ function FieldRow({
           checked={checked}
           disabled={locked}
           onChange={onToggle}
-          className="h-4 w-4"
+          className="switch"
         />
         {CARD_FIELD_LABELS[fieldKey as CardFieldKey]}
         {locked && <span className="text-xs text-slate-500">(Pflichtfeld)</span>}
@@ -136,7 +138,7 @@ export function CardFieldsForm({
 
   return (
     <div className="space-y-5">
-      {requiredFields.some(key=>visibility[key]!==true)&&<p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Folgende Pflichtfelder sind noch nicht aktiv: {requiredFields.filter(key=>visibility[key]!==true).map(key=>CARD_FIELD_LABELS[key as CardFieldKey]??key).join(", ")}. Bitte diese Einstellungen speichern, um sie zu aktivieren.</p>}
+      {requiredFields.some(key=>visibility[key]!==true)&&<p role="alert" className="rounded-lg border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800">Folgende Pflichtfelder sind noch nicht aktiv: {requiredFields.filter(key=>visibility[key]!==true).map(key=>CARD_FIELD_LABELS[key as CardFieldKey]??key).join(", ")}. Bitte diese Einstellungen speichern, um sie zu aktivieren.</p>}
       {requiredFields.length > 0 && <p className="text-sm text-slate-500">Pflichtfelder können nicht deaktiviert werden, solange dieses Board einem Standort, einer Umfrage oder einem Inventar zugeordnet ist.</p>}
       <div className="flex items-center gap-2">
         <button

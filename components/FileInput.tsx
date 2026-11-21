@@ -5,6 +5,8 @@
 
 import { useId, useRef, useState } from "react";
 import { clsx } from "clsx";
+import { CircleCheck, Upload } from "lucide-react";
+import { Icon } from "./ui/Icon";
 
 export function FileInput({
   name,
@@ -36,37 +38,23 @@ export function FileInput({
   const [fileName, setFileName] = useState("");
 
   return (
-    <div className={clsx("flex items-center gap-3", className)}>
+    <div className={clsx("flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2", className)}>
       <button
         type="button"
         disabled={disabled}
         onClick={() => ref.current?.click()}
         className={triggerClassName ?? "btn-secondary btn-sm shrink-0"}
       >
+        {!triggerClassName && <Icon icon={Upload} />}
         {fileName ? "Andere Datei" : label}
       </button>
       {hideStatus ? null : fileName ? (
-        <span className="inline-flex min-w-0 items-center gap-1.5 rounded-md bg-green-50 px-2.5 py-1 text-sm font-medium text-green-700 ring-1 ring-green-200">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 20 20"
-            fill="none"
-            className="shrink-0"
-            aria-hidden
-          >
-            <path
-              d="M4 10.5 8 14.5 16 6"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+        <span className="inline-flex h-7 min-w-0 max-w-full items-center gap-1.5 rounded-md bg-success-50 px-2.5 text-small font-medium text-success-800 ring-1 ring-inset ring-success-200">
+          <Icon icon={CircleCheck} size={14} className="text-success-600" />
           <span className="truncate">{fileName}</span>
         </span>
       ) : (
-        <span className="text-sm text-slate-400">Keine Datei ausgewählt</span>
+        <span className="text-small text-muted">Keine Datei ausgewählt</span>
       )}
       <input
         ref={ref}

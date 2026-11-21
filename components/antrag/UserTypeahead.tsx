@@ -131,7 +131,7 @@ export function UserTypeahead({
               choose(null);
               setOpen(true);
             }}
-            className="text-xs text-slate-500 hover:text-slate-700"
+            className="text-xs text-muted hover:text-secondary"
           >
             ändern
           </button>
@@ -150,7 +150,7 @@ export function UserTypeahead({
             onKeyDown={handleKey}
           />
           {open && results.length > 0 && (
-            <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-md border border-slate-200 bg-white shadow-lg">
+            <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-md border border-subtle bg-white shadow-lg">
               {results.map((u, idx) => (
                 <li key={u.id}>
                   <button
@@ -158,7 +158,7 @@ export function UserTypeahead({
                     type="button"
                     className={
                       "flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm" +
-                      (idx === active ? " bg-brand-50" : " hover:bg-slate-50")
+                      (idx === active ? " bg-brand-50" : " hover:bg-sunken")
                     }
                     onMouseEnter={() => setActive(idx)}
                     onClick={() => pick(u)}

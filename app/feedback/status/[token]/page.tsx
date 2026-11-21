@@ -41,7 +41,7 @@ export default async function FeedbackStatusPage({
   const link = `${publicBaseUrl()}/feedback/status/${token}`;
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
+    <main className="mx-auto max-w-public px-4 pb-16 pt-8 sm:pt-10">
       {/* Live-Updates über die bestehende Karten-SSE-Infrastruktur. */}
       <LiveRefresh src={`/api/status/${token}/stream`} />
       <ScrollToTop />
@@ -52,12 +52,12 @@ export default async function FeedbackStatusPage({
         subject="dein Feedback"
       />
 
-      <h1 className="mt-8 text-2xl font-bold">Status deines Feedbacks</h1>
+      <h1 className="mt-8 text-2xl font-semibold text-primary">Status deines Feedbacks</h1>
 
       <div className="card mt-6 space-y-4 p-6">
         {fb.number && (
           <div>
-            <div className="text-xs font-medium uppercase text-slate-400">
+            <div className="text-xs font-medium text-muted">
               Nummer
             </div>
             <div className="text-lg font-semibold text-brand-700">
@@ -66,26 +66,26 @@ export default async function FeedbackStatusPage({
           </div>
         )}
         <div>
-          <div className="text-xs font-medium uppercase text-slate-400">
+          <div className="text-xs font-medium text-muted">
             Bereich
           </div>
           <div className="text-lg">{fb.areaName}</div>
         </div>
         <div>
-          <div className="text-xs font-medium uppercase text-slate-400">
+          <div className="text-xs font-medium text-muted">
             Einreicher
           </div>
           <div>{fb.submitterName}</div>
         </div>
         <div>
-          <div className="text-xs font-medium uppercase text-slate-400">
+          <div className="text-xs font-medium text-muted">
             Aktueller Status
           </div>
-          <div className="inline-block rounded bg-brand-50 px-3 py-1 font-medium text-brand-700">
+          <div className="mt-1 inline-flex h-8 items-center gap-2 rounded-full bg-brand-50 px-3.5 text-sm font-semibold text-brand-800 ring-1 ring-inset ring-brand-200"><span className="h-2 w-2 rounded-full bg-brand-600" aria-hidden />
             {fb.statusName ?? "—"}
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-4 text-sm text-slate-500">
+        <div className="grid grid-cols-1 gap-2 border-t border-subtle pt-4 text-small text-muted sm:grid-cols-2">
           <div>Eingegangen: {formatDateTime(fb.createdAt, "long")}</div>
           <div>Letzte Änderung: {formatDateTime(fb.updatedAt, "long")}</div>
         </div>
@@ -94,8 +94,8 @@ export default async function FeedbackStatusPage({
       {/* Öffentlicher Hinweis des Gremiums (bewusst öffentlich — im Gegensatz
           zu den internen Notizen). */}
       {fb.applicantNote && fb.applicantNote.trim() !== "" && (
-        <div className="card mt-6 border-amber-300 bg-amber-50 p-6">
-          <h2 className="mb-1 text-sm font-semibold uppercase tracking-wide text-amber-800">
+        <div className="card mt-6 border-warning-200 bg-warning-50 p-6">
+          <h2 className="mb-1 text-sm font-medium text-amber-800">
             Hinweis
           </h2>
           <p className="whitespace-pre-wrap text-sm text-amber-900">

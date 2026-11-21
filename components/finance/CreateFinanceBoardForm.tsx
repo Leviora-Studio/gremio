@@ -55,7 +55,7 @@ export function CreateFinanceBoardForm({
               href="/vorlagen/finanzen"
               className="text-brand-600 underline"
             >
-              Vorlagen → Finanzvorlagen
+              Vorlagen › Finanzvorlagen
             </Link>
             .
           </p>

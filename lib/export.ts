@@ -2,6 +2,9 @@
 // Copyright (C) 2026 Leviora Studio
 
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { withPdfFallback } from "@/lib/pdf-render/chromium";
+import { chunkPdf, stampRunningElements, uniquifyFontSubsets } from "@/lib/pdf-render/compose";
+import { esc, formatDateTimeDe, htmlDocument } from "@/lib/pdf-render/document";
 import { buildXlsx } from "@/lib/xlsx";
 
 export type Cell = string | number | null;
@@ -97,6 +100,95 @@ function wrap(text: string, font: import("pdf-lib").PDFFont, size: number, width
 
 /** Fixed paper formats, readable type and a repeated document/table header. */
 export async function tablesToPdf(docTitle: string, tables: Table[]): Promise<Uint8Array> {
+  for (const table of tables) if (!table.columns.length) throw new Error("Mindestens eine Exportspalte ist erforderlich.");
+  return withPdfFallback(() => chromiumTablesToPdf(docTitle, tables), () => legacyTablesToPdf(docTitle, tables), "Tabellenexport");
+}
+
+/** Display value of a cell (money, dates, IBAN groups), shared by both renderers. */
+function cellLabel(value: Cell | undefined, column: Column): string {
+  if (value == null) return "";
+  if (column.money && typeof value === "number") return money(value);
+  if (value && column.date) {
+    const date = new Date(String(value));
+    if (!Number.isNaN(date.getTime())) return column.date === "datetime"
+      ? date.toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Berlin"})
+      : date.toLocaleDateString("de-DE",{timeZone:"Europe/Berlin"});
+  }
+  const text = String(value);
+  if ((column.key === "iban" || column.header === "IBAN") && /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(text.replace(/\s/g,""))) return text.replace(/\s/g,"").match(/.{1,4}/g)!.join(" ");
+  return text;
+}
+
+function tableFormat(columnCount: number): { format: "A4" | "A3"; landscape: boolean } {
+  return columnCount > 6 ? { format: "A3", landscape: true } : columnCount > 4 ? { format: "A4", landscape: true } : { format: "A4", landscape: false };
+}
+
+
+/** HTML body of one export table (DESIGN.md §9.7), shared by exports and reports. */
+export function tableHtml(table: Table): { body: string; notes: { label: string; value: string }[] } {
+    const weights = table.columns.map((column) => column.width ?? 1.7);
+    const weightTotal = weights.reduce((sum, value) => sum + value, 0);
+    const notes = (table.notes ?? []).map((note) => {
+      const colon = note.indexOf(":");
+      return colon > 0 && colon < 32 ? { label: note.slice(0, colon + 1), value: note.slice(colon + 1).trim() } : { label: "Hinweis:", value: note };
+    });
+    const rowsHtml = table.rows.map((raw) => {
+      const row = normRow(raw);
+      const details: { label: string; value: string }[] = [];
+      const cells = table.columns.map((column, index) => {
+        const value = cellLabel(row.cells[index], column);
+        const share = weights[index] / weightTotal;
+        if (!row.style && !column.money && !column.date && value.length > 220 && share < 0.5) {
+          details.push({ label: column.header, value });
+          return `<td class="muted">Volltext unten</td>`;
+        }
+        const negative = column.money && typeof row.cells[index] === "number" && Number(row.cells[index]) < 0;
+        const classes = [column.money || column.date ? "num" : "", column.money ? "right" : "", negative ? "neg" : "", column.key === "iban" || column.header === "IBAN" ? "mono" : ""].filter(Boolean).join(" ");
+        return `<td${classes ? ` class="${classes}"` : ""}>${esc(negative ? value.replace("-", "−") : value)}</td>`;
+      }).join("");
+      const detailRows = details.map((detail) => `<tr class="detail"><td colspan="${table.columns.length}"><span class="label">${esc(detail.label)}:</span> ${esc(detail.value)}</td></tr>`).join("");
+      return `<tr${row.style ? ` class="${row.style}"` : ""}>${cells}</tr>${detailRows}`;
+    }).join("");
+    const body = `
+      <h1>${esc(table.title)}</h1>
+      ${table.subtitle ? `<p class="lede" style="margin-top:3pt">${esc(table.subtitle)}</p>` : ""}
+      ${notes.length ? `<div class="callout" style="margin-top:12pt"><div class="label" style="color:${"#1d4ed8"};margin-bottom:4pt">EXPORTAUSWAHL</div><dl style="display:grid;grid-template-columns:auto 1fr;column-gap:12pt;row-gap:3pt">${notes.map((note) => `<dt style="font-weight:500">${esc(note.label)}</dt><dd style="margin:0">${esc(note.value)}</dd>`).join("")}</dl></div>` : ""}
+      <table class="data" style="margin-top:14pt;font-size:${table.columns.length > 6 ? 8 : 8.5}pt">
+        <colgroup>${weights.map((weight) => `<col style="width:${((weight / weightTotal) * 100).toFixed(2)}%">`).join("")}</colgroup>
+        <thead><tr>${table.columns.map((column) => `<th${column.money ? ' class="right"' : ""}>${esc(column.header)}</th>`).join("")}</tr></thead>
+        <tbody>${rowsHtml || `<tr><td colspan="${table.columns.length}" class="muted" style="padding:14pt 6pt">Keine passenden Einträge vorhanden.</td></tr>`}</tbody>
+      </table>`;
+  return { body, notes };
+}
+
+export function tablePageFormat(table: Table) {
+  return tableFormat(table.columns.length);
+}
+
+/** DESIGN.md §9.7: HTML table, repeated head, Exportauswahl, page numbers. */
+async function chromiumTablesToPdf(docTitle: string, tables: Table[]): Promise<Uint8Array> {
+  const out = await PDFDocument.create();
+  const stamps: { index: number; elements: import("@/lib/pdf-render/compose").RunningElements }[] = [];
+  let createdAt = formatDateTimeDe();
+  for (const table of tables) {
+    if (table.exportedAt) createdAt = table.exportedAt;
+    const { format, landscape } = tableFormat(table.columns.length);
+    const { body, notes } = tableHtml(table);
+    const bytes = await chunkPdf(htmlDocument({ title: table.title, body }), { format, landscape, margin: { top: notes.length ? 30 : 24, right: 18, bottom: 20, left: 18 } });
+    const part = await PDFDocument.load(bytes);
+    const offset = out.getPageCount();
+    for (const page of await out.copyPages(part, part.getPageIndices())) out.addPage(page);
+    const headerNote = notes.length ? `EXPORTAUSWAHL · ${notes.map((note) => `${note.label} ${note.value}`).join(" · ")}` : undefined;
+    for (let i = 0; i < part.getPageCount(); i++) stamps.push({ index: offset + i, elements: { organization: "Gremio", documentType: docTitle, headerNote, footerTitle: table.title } });
+  }
+  await stampRunningElements(out, stamps, createdAt);
+  uniquifyFontSubsets(out);
+  out.setTitle(docTitle); out.setAuthor("Gremio"); out.setCreator("Gremio"); out.setProducer("Gremio"); out.setLanguage("de-DE");
+  return out.save();
+}
+
+/** Bisheriger pdf-lib-Generator: Fallback, wenn Chromium nicht verfügbar ist. */
+async function legacyTablesToPdf(docTitle: string, tables: Table[]): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setTitle(pdfSafe(docTitle));doc.setProducer("Gremio");doc.setCreator("Gremio");doc.setLanguage("de-DE");
   const font = await doc.embedFont(StandardFonts.Helvetica);

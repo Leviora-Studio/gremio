@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Select } from "@/components/Select";
+import { Callout } from "@/components/ui/Callout";
 import { createBoardAction, type State } from "@/app/intern/board/actions";
 
 export function CreateBoardForm({
@@ -19,7 +20,7 @@ export function CreateBoardForm({
   );
 
   return (
-    <form action={action} noValidate className="card max-w-lg space-y-4 p-6">
+    <form action={action} noValidate className="card space-y-5 overflow-hidden p-5 sm:p-6">
       <div>
         <label htmlFor="b-name" className="label">
           Board-Name
@@ -28,7 +29,7 @@ export function CreateBoardForm({
       </div>
       <div>
         <label htmlFor="b-desc" className="label">
-          Beschreibung (optional)
+          Beschreibung <span className="font-normal text-muted">(optional)</span>
         </label>
         <textarea id="b-desc" name="description" className="input" rows={3} />
       </div>
@@ -45,25 +46,27 @@ export function CreateBoardForm({
             }))}
           />
         ) : (
-          <p className="text-sm text-amber-700">
+          <Callout tone="warning">
             Noch keine Templates vorhanden — das Board wird ohne Spalten
             erstellt. Templates verwaltet der Admin unter{" "}
-            <Link href="/vorlagen/boards" className="text-brand-600 underline">
-              Admin → Templates
+            <Link href="/vorlagen/boards" className="font-medium underline">
+              Vorlagen › Boardvorlagen
             </Link>
             .
-          </p>
+          </Callout>
         )}
       </div>
 
-      {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-      <button type="submit" disabled={pending} className="btn-primary">
-        Board erstellen
-      </button>
-      <p className="text-xs text-slate-500">
+      {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
+      <p className="text-small text-muted">
         Normale Boards haben einen allgemeinen Dateibereich. Antragsboards erstellt die Administration im Admin Panel. Die Spalten kommen aus dem gewählten Template. Du bist Eigentümer und
         kannst danach alles in den Board-Einstellungen anpassen.
       </p>
+      <div className="-mx-5 -mb-5 flex justify-end border-t border-subtle bg-neutral-25 px-5 py-3 sm:-mx-6 sm:-mb-6 sm:px-6">
+        <button type="submit" disabled={pending} className="btn-primary">
+          Board erstellen
+        </button>
+      </div>
     </form>
   );
 }

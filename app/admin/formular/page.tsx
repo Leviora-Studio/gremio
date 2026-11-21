@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { Icon } from "@/components/ui/Icon";
+import { FileText } from "lucide-react";
 import { asc } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -45,7 +47,7 @@ export default async function AntragsformularPage() {
             {docs.map((d) => (
               <li
                 key={d.id}
-                className="flex items-center justify-between gap-2 rounded border border-slate-200 px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2"
               >
                 <a
                   href={`/api/form-document/${d.id}`}
@@ -53,10 +55,10 @@ export default async function AntragsformularPage() {
                   rel="noopener"
                   className="min-w-0 truncate text-sm text-brand-600 hover:underline"
                 >
-                  📄 {d.filename}
+                  <span className="inline-flex items-center gap-2"><Icon icon={FileText} className="text-muted" /> {d.filename}</span>
                 </a>
                 <div className="flex shrink-0 items-center gap-3">
-                  <span className="text-xs text-slate-400">{fmtSize(d.size)}</span>
+                  <span className="text-xs text-muted">{fmtSize(d.size)}</span>
                   <DeleteConfirm
                     action={deleteFormDocumentAction.bind(null, d.id)}
                     requireWord={false}

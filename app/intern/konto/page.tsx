@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { AutoSettingsLayout } from "@/components/ui/AutoSettingsLayout";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
 import { desc, eq, inArray } from "drizzle-orm";
@@ -76,25 +77,24 @@ export default async function KontoPage() {
         : "Nutzer";
 
   return (
-    <div className="max-w-3xl space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold">Mein Konto</h1>
-        <div className="mt-4 flex items-center gap-3">
-          <Avatar username={user.name ?? user.username} src={avatarSrc} size={56} />
-          <div>
-            <p className="font-medium">{user.name ?? user.username}</p>
-            <p className="text-sm text-slate-500">
-              Benutzername: {user.username} · Rolle: {roleLabel}
-            </p>
-            {user.email && (
-              <p className="text-sm text-slate-500">E-Mail: {user.email}</p>
-            )}
-          </div>
+    <div className="mx-auto max-w-settings">
+      <h1 className="text-2xl font-semibold text-primary">Mein Konto</h1>
+      <div className="mb-6 mt-4 flex items-center gap-4">
+        <Avatar username={user.name ?? user.username} src={avatarSrc} size={56} />
+        <div className="min-w-0">
+          <p className="text-base font-semibold text-primary">{user.name ?? user.username}</p>
+          <p className="text-small text-muted">
+            Benutzername: {user.username} · Rolle: {roleLabel}
+          </p>
+          {user.email && (
+            <p className="text-small text-muted">E-Mail: {user.email}</p>
+          )}
         </div>
       </div>
 
-      <section className="card p-6">
-        <h2 className="mb-1 text-lg font-semibold">Profil & Passwort</h2>
+      <AutoSettingsLayout>
+      <section id="bereich-profil" data-settings-section="Profil & Passwort" data-settings-group="Konto" className="card scroll-mt-20 p-6">
+        <h2 className="mb-1 text-lg font-semibold text-primary">Profil & Passwort</h2>
         <p className="mb-4 text-sm text-slate-500">
           Anzeigename, Profilbild und Passwort werden zentral über dein
           Gremien-Konto verwaltet. Änderungen werden beim nächsten Login
@@ -113,6 +113,7 @@ export default async function KontoPage() {
         </div>
       </section>
 
+      <div id="bereich-zertifikat" data-settings-section="Signatur-Zertifikat" data-settings-group="Signatur" className="scroll-mt-20">
       <CertificateSettings
         cert={
           user.certP12Enc
@@ -129,17 +130,24 @@ export default async function KontoPage() {
         }
       />
 
+      </div>
+
+      <div id="bereich-unterschrift" data-settings-section="Unterschriftsbild" data-settings-group="Signatur" className="scroll-mt-20">
       <SignatureSettings
         hasSignature={!!user.signaturePath}
         version={user.signaturePath ?? ""}
       />
+      </div>
 
-      <section className="card p-6">
-        <h2 className="mb-2 text-lg font-semibold">Verbundene Anwendungen</h2>
+      <section id="bereich-verbindungen" data-settings-section="Verbundene Anwendungen" data-settings-group="Zugänge" className="card scroll-mt-20 p-6">
+        <h2 className="mb-2 text-lg font-semibold text-primary">Verbundene Anwendungen</h2>
         <p className="mb-4 text-sm text-slate-500">Verbinde KI-Anwendungen über MCP und verwalte ihre Rechte und freigegebenen Boards.</p>
         <a className="btn-secondary" href="/intern/konto/verbindungen">Verbindungen verwalten</a>
       </section>
+      <div id="bereich-api-tokens" data-settings-section="API-Tokens" data-settings-group="Zugänge" className="scroll-mt-20">
       <ApiTokens tokens={tokens} boards={boardOptions} baseUrl={baseUrl} />
+      </div>
+      </AutoSettingsLayout>
     </div>
   );
 }

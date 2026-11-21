@@ -72,7 +72,7 @@ export function BudgetPositionsEditor({ cardId, initial, revision: initialRevisi
       if (!result.ok) { setError(true); setMessage(result.error); return; }
       revision.current = result.revision;
       if (current.current === snapshot) {
-        dirty.current = false; onDirtyChange?.(false); setMessage("Gespeichert ✓");
+        dirty.current = false; onDirtyChange?.(false); setMessage("Gespeichert");
         if (result.single) { onActive(false, input[0]); router.refresh(); }
       }
     } catch { setError(true); setMessage("Netzwerkfehler. Entwurf bleibt erhalten."); }
@@ -86,27 +86,27 @@ export function BudgetPositionsEditor({ cardId, initial, revision: initialRevisi
   try { totals = budgetTotals(parse(rows)); } catch { /* incomplete draft */ }
   if (!active) return null;
   return <details data-live-refresh-managed data-live-refresh-dirty={dirty.current} data-live-refresh-block={dirty.current||saving.current} open className="collapsible min-w-0 sm:col-span-2">
-    <summary className="flex cursor-pointer select-none flex-wrap items-center justify-between gap-2 rounded-lg px-2 py-3 hover:bg-slate-50">
+    <summary className="flex cursor-pointer select-none flex-wrap items-center justify-between gap-2 rounded-lg px-2 py-3 hover:bg-sunken">
       <span className="flex items-center gap-2 font-semibold">
-        <svg className="chev h-5 w-5 shrink-0 text-slate-400 transition-transform" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6 8l4 4 4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <svg className="chev h-5 w-5 shrink-0 text-muted transition-transform" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6 8l4 4 4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
         Haushaltspositionen
       </span>
-      <span role="status" className={`text-sm ${error ? "text-red-600" : "text-slate-500"}`}>{message || "Automatisches Speichern"}</span>
+      <span role="status" className={`text-sm ${error ? "text-danger-600" : "text-muted"}`}>{message || "Automatisches Speichern"}</span>
     </summary>
     <div className="mt-3 space-y-4">
-    <p className="text-sm text-slate-500">Bestehende Finanzpositionen bleiben erhalten. Neue Beschlussplanungen werden über „Haushaltstitel einplanen“ erfasst.</p>
-    {!canEdit && <p className="text-sm text-slate-500">Zum Bearbeiten der Positionen müssen Haushaltstitel und Konto am Board aktiviert sein.</p>}
-    {rows.map((row, i) => <fieldset key={row.id} disabled={!canEdit} className="min-w-0 rounded-lg border border-slate-200 p-4">
+    <p className="text-sm text-muted">Bestehende Finanzpositionen bleiben erhalten. Neue Beschlussplanungen werden über „Haushaltstitel einplanen“ erfasst.</p>
+    {!canEdit && <p className="text-sm text-muted">Zum Bearbeiten der Positionen müssen Haushaltstitel und Konto am Board aktiviert sein.</p>}
+    {rows.map((row, i) => <fieldset key={row.id} disabled={!canEdit} className="min-w-0 rounded-lg border border-subtle p-4">
       <legend className="px-1 text-sm font-medium">Position {i + 1}</legend>
       <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 [&>label]:min-w-0">
         {visible.includes("budget_title") && <><label className="text-sm">Haushaltstitel<input className="input mt-1" value={row.budgetTitle ?? ""} maxLength={60} onChange={(e) => change(rows.map((r) => r.id === row.id ? { ...r, budgetTitle: e.target.value || null } : r))} /></label>
         <label className="text-sm">Bezeichnung<input className="input mt-1" value={row.description ?? ""} maxLength={1000} onChange={(e) => change(rows.map((r) => r.id === row.id ? { ...r, description: e.target.value || null } : r))} /></label></>}
-        {visible.includes("account") && <label className="text-sm">Konto *<Select ariaLabel={`Konto Position ${i + 1}`} value={row.accountId ? String(row.accountId) : ""} onChange={(v) => change(rows.map((r) => r.id === row.id ? { ...r, accountId: v ? Number(v) : null } : r))} options={[{ value: "", label: "Bitte auswählen" }, ...accounts.map((a) => ({ value: String(a.id), label: a.name }))]} />{!row.accountId && <span className="text-xs text-red-600">Konto erforderlich – noch nicht gespeichert</span>}</label>}
+        {visible.includes("account") && <label className="text-sm">Konto *<Select ariaLabel={`Konto Position ${i + 1}`} value={row.accountId ? String(row.accountId) : ""} onChange={(v) => change(rows.map((r) => r.id === row.id ? { ...r, accountId: v ? Number(v) : null } : r))} options={[{ value: "", label: "Bitte auswählen" }, ...accounts.map((a) => ({ value: String(a.id), label: a.name }))]} />{!row.accountId && <span className="text-xs text-danger-600">Konto erforderlich – noch nicht gespeichert</span>}</label>}
         {AMOUNT_KEYS.filter((k) => visible.includes(BUDGET_FIELDS[k])).map((k) => <label key={k} className="text-sm">{labels[k]} (€)<input className="input mt-1" inputMode="decimal" value={row[k]} onChange={(e) => change(rows.map((r) => r.id === row.id ? { ...r, [k]: e.target.value } : r))} /></label>)}
       </div>
-      {rows.length > 1 && <button type="button" className="mt-3 text-sm text-red-600 hover:underline" onClick={() => setRemoveId(row.id)}>Position entfernen</button>}
+      {rows.length > 1 && <button type="button" className="mt-3 text-sm text-danger-600 hover:underline" onClick={() => setRemoveId(row.id)}>Position entfernen</button>}
     </fieldset>)}
-    <div className="grid gap-3 rounded-lg bg-slate-50 p-4 sm:grid-cols-3">{AMOUNT_KEYS.filter((k) => visible.includes(BUDGET_FIELDS[k])).map((k) => <div key={k}><div className="text-xs text-slate-500">{labels[k]} gesamt</div><div>{totals ? formatCents(totals[k]) || "Noch nicht eingetragen" : "Entwurf unvollständig"}</div></div>)}<p className="text-xs text-slate-500 sm:col-span-3">Automatisch aus allen Positionen berechnet.</p></div>
+    <div className="grid gap-3 rounded-lg bg-sunken p-4 sm:grid-cols-3">{AMOUNT_KEYS.filter((k) => visible.includes(BUDGET_FIELDS[k])).map((k) => <div key={k}><div className="text-xs text-muted">{labels[k]} gesamt</div><div>{totals ? formatCents(totals[k]) || "Noch nicht eingetragen" : "Entwurf unvollständig"}</div></div>)}<p className="text-xs text-muted sm:col-span-3">Automatisch aus allen Positionen berechnet.</p></div>
 
     {error && <button type="button" className="ml-3 text-sm text-brand-700" onClick={() => void save()}>Erneut speichern</button>}
     <ConfirmDialog open={removeId != null} title="Position entfernen" message="Diese Haushaltsposition samt Kontozuordnung und Beträgen entfernen? Die Gesamtsummen werden neu berechnet." confirmLabel="Entfernen" onClose={() => setRemoveId(null)} onConfirm={() => { change(rows.filter((r) => r.id !== removeId)); setRemoveId(null); }} />

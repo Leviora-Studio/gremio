@@ -52,7 +52,7 @@ export default async function AdminInventoryPage() {
         {boards.map((b) => (
           <div
             key={b.id}
-            className="flex flex-wrap items-start justify-between gap-5 rounded border border-slate-200 px-4 py-3"
+            className="flex flex-wrap items-start justify-between gap-5 rounded-lg border border-slate-200 px-4 py-3"
           >
             <div>
               <div className="font-medium text-slate-800">{b.name}</div>

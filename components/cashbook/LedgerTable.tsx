@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Leviora Studio
 "use client";
 
+import { DensityToggle, useDensity } from "@/components/ui/Density";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -81,7 +82,7 @@ function SortableLedgerColumn({ columnKey, label, checked, onToggle }: {
     className={`flex items-center gap-3 rounded-lg border px-3 py-2 ${isDragging ? "border-brand-300 bg-brand-50 shadow-md" : "border-slate-200 bg-white"}`}
   >
     <button ref={setActivatorNodeRef} type="button" {...attributes} {...listeners} aria-label={`${label} verschieben`}
-      className="flex h-8 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded text-slate-400 outline-none hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-brand-500 active:cursor-grabbing"
+      className="flex h-8 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted outline-none hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-brand-500 active:cursor-grabbing"
     >
       <svg aria-hidden="true" width="12" height="16" viewBox="0 0 12 16" fill="currentColor"><circle cx="3" cy="3" r="1.2"/><circle cx="9" cy="3" r="1.2"/><circle cx="3" cy="8" r="1.2"/><circle cx="9" cy="8" r="1.2"/><circle cx="3" cy="13" r="1.2"/><circle cx="9" cy="13" r="1.2"/></svg>
     </button>
@@ -93,6 +94,7 @@ export function LedgerTable({ bookId, rows, userId }: { bookId: number; rows: Le
   const router = useRouter();
   const storageKey = `cashbook-view-${userId}-${bookId}`;
   const [view, setView] = useState<LedgerView>(defaultView);
+  const [density, setDensity] = useDensity(`gremio:cashbook:${bookId}:user:${userId}:density`);
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const columnSensors = useSensors(
@@ -147,25 +149,25 @@ export function LedgerTable({ bookId, rows, userId }: { bookId: number; rows: Le
   return <section className="card min-w-0 overflow-hidden">
     <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
       <div>
-        <h2 className="text-lg font-semibold">Gebuchte Anweisungen</h2>
+        <h2 className="text-lg font-semibold text-primary">Gebuchte Anweisungen</h2>
         <p className="mt-1 text-sm text-slate-500">{rows.length} {rows.length === 1 ? "Buchung" : "Buchungen"}</p>
       </div>
-      <div className="flex flex-wrap items-center gap-3"><ExportControls endpoint={`/intern/kassenbuch/${bookId}/export`} columns={exportColumns({title:"Kassenbuch",columns:cashbookExportColumns,rows:[]})}/><button type="button" className="btn-secondary" onClick={() => setSettingsOpen(true)}>Ansicht einstellen</button></div>
+      <div className="flex flex-wrap items-center gap-3"><ExportControls endpoint={`/intern/kassenbuch/${bookId}/export`} columns={exportColumns({title:"Kassenbuch",columns:cashbookExportColumns,rows:[]})}/><DensityToggle value={density} onChange={setDensity} /><button type="button" className="btn-secondary" onClick={() => setSettingsOpen(true)}>Ansicht einstellen</button></div>
     </div>
-    <div className="border-y border-slate-100 bg-slate-50/50 px-5 py-2.5 text-xs text-slate-500" aria-live="polite">
+    <div className="border-y border-subtle bg-neutral-25 px-5 py-2 text-xs text-muted" aria-live="polite">
       Sortiert nach <span className="font-medium text-slate-700">{sortLabel}</span>, {view.sort.direction === 1 ? "aufsteigend" : "absteigend"}
     </div>
     {visible.length ? <div className="overflow-x-auto">
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">Gebuchte Anweisungen. Spaltenüberschriften anklicken, um die Sortierung zu ändern.</caption>
-        <thead className="bg-slate-50/50">
+        <thead className="sticky top-0 z-10 bg-neutral-50">
           <tr>{visible.map(key => <th key={key} scope="col"
             aria-sort={view.sort.key === key ? view.sort.direction === 1 ? "ascending" : "descending" : "none"}
-            className={`border-b border-slate-200 px-5 py-3 font-medium ${key === "amount" ? "text-right" : "text-left"}`}
+            className={`border-b border-default px-5 py-2.5 text-xs font-medium ${key === "amount" ? "text-right" : "text-left"}`}
           >
             <button type="button" onClick={() => sortBy(key)}
               aria-label={`${columns.find(column => column.key === key)!.label} sortieren`}
-              className={`whitespace-nowrap rounded-sm outline-none hover:text-slate-950 focus-visible:ring-2 focus-visible:ring-brand-500 ${view.sort.key === key ? "text-slate-900" : "text-slate-500"}`}
+              className={`whitespace-nowrap rounded-sm outline-none hover:text-primary focus-visible:shadow-focus ${view.sort.key === key ? "text-primary" : "text-secondary"}`}
             >{columns.find(column => column.key === key)!.label}</button>
           </th>)}</tr>
         </thead>
@@ -176,15 +178,15 @@ export function LedgerTable({ bookId, rows, userId }: { bookId: number; rows: Le
             if (event.metaKey || event.ctrlKey) window.open(href, "_blank", "noopener,noreferrer");
             else router.push(href);
           }}
-          className={`cursor-pointer outline-none focus-within:outline focus-within:outline-2 focus-within:outline-offset-[-2px] focus-within:outline-brand-500 ${hasOpenCashbookFlag(row) ? "bg-red-50 text-red-900 hover:bg-red-100" : "text-slate-700 hover:bg-slate-50"}`}
+          className={`cursor-pointer outline-none focus-within:outline focus-within:outline-2 focus-within:outline-offset-[-2px] focus-within:outline-brand-500 ${hasOpenCashbookFlag(row) ? "bg-danger-50 text-danger-800 hover:bg-danger-100" : "text-primary hover:bg-surface-hover"}`}
         >
-          {visible.map(key => <td key={key} className={`border-b border-slate-100 px-5 py-4 align-top last:border-b-slate-100 ${columnWidth(key)} ${key === "amount" ? "text-right font-medium tabular-nums" : ""} ${key === "bookingNumber" ? "font-medium text-slate-950" : ""} ${key === "iban" ? "text-xs tabular-nums" : ""}`}>
-            {hasOpenCashbookFlag(row) && key === visible[0] && <span className="mb-1 block text-xs font-semibold text-red-800">Als falsch markiert</span>}
+          {visible.map(key => <td key={key} className={`border-b border-subtle px-5 ${density === "compact" ? "py-2" : "py-3"} align-top ${columnWidth(key)} ${key === "amount" ? "text-right font-medium tabular-nums" : ""} ${key === "bookingNumber" ? "font-mono text-small font-medium text-primary" : ""} ${key === "iban" ? "text-xs tabular-nums" : ""}`}>
+            {hasOpenCashbookFlag(row) && key === visible[0] && <span className="mb-1 inline-flex h-5 items-center rounded-md bg-danger-100 px-1.5 text-xs font-semibold text-red-800">Als falsch markiert</span>}
             {key === visible[0] ? <Link href={`/intern/kassenbuch/vorgang/${row.id}`} aria-label={`Vorgang ${row.bookingNumber ?? row.data.number} öffnen`} className="block text-inherit no-underline outline-none hover:no-underline">{displayValue(row, key)}</Link> : <span>{displayValue(row, key)}</span>}
           </td>)}
         </tr>)}</tbody>
       </table>
-      {!rows.length && <p className="px-5 py-8 text-sm text-slate-500">Noch keine gebuchten Anweisungen.</p>}
+      {!rows.length && <p className="px-5 py-12 text-center text-sm text-muted">Noch keine gebuchten Anweisungen.</p>}
     </div> : <div className="space-y-3 px-5 py-8"><p className="text-sm text-slate-500">Alle Spalten sind ausgeblendet.</p><button type="button" className="btn-secondary" onClick={() => setView(current => ({ ...current, hidden: [] }))}>Spalten anzeigen</button></div>}
 
     <Modal portal manageFocus open={settingsOpen} onClose={() => setSettingsOpen(false)} title="Ansicht einstellen" showCloseButton={false}

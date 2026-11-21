@@ -10,7 +10,7 @@ export function SmtpSettingsForm({ initial }: { initial: SmtpFormValues }) {
   const [test, testAction, testing] = useActionState(verifySmtpAction, {} as EmailState);
   return <div className="space-y-4">
     <form action={action} className="space-y-4" autoComplete="off">
-      <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="enabled" defaultChecked={initial.enabled} disabled={pending} />E-Mail-Versand für diese Instanz aktivieren</label>
+      <label className="flex items-center gap-3 text-sm font-semibold"><input type="checkbox" name="enabled" className="switch" defaultChecked={initial.enabled} disabled={pending} />E-Mail-Versand für diese Instanz aktivieren</label>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="label">SMTP-Host<input name="host" className="input" defaultValue={initial.host} required maxLength={253} /></label>
         <label className="label">Port<input name="port" type="number" min={1} max={65535} className="input" defaultValue={initial.port} required /></label>

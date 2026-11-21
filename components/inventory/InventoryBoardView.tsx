@@ -3,6 +3,8 @@
 
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
+import { ChevronRight, TriangleAlert } from "lucide-react";
 import { Fragment, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { InventoryItemView } from "@/lib/inventory-items";
@@ -232,14 +234,14 @@ export function InventoryBoardView({
       </div>
 
       {items.length === 0 ? (
-        <div className="card p-8 text-center text-slate-500">
+        <div className="card px-6 py-12 text-center text-sm text-muted">
           Noch keine Gegenstände. Lege den ersten über „+ Neuer Gegenstand" an.
         </div>
       ) : (
         <div className="card overflow-x-auto p-0">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
                 {cols.map((c) => (
                   <th key={c.key} className="px-3 py-2 font-medium">
                     {c.label}
@@ -282,17 +284,17 @@ export function InventoryBoardView({
                           >
                             <span className="flex items-center gap-2 font-medium text-slate-800">
                               <span
-                                className={`inline-block text-slate-400 transition-transform ${
+                                className={`inline-flex text-muted transition-transform duration-base ${
                                   isOpen ? "rotate-90" : ""
                                 }`}
                               >
-                                ▸
+                                <Icon icon={ChevronRight} />
                               </span>
                               {g.name}
                               <span className="rounded bg-slate-200 px-1.5 py-0.5 text-xs font-medium text-slate-600">
                                 {g.total} Stück
                               </span>
-                              <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-medium text-emerald-700">
+                              <span className="inline-flex h-6 items-center rounded-md bg-success-50 px-2 text-xs font-medium text-success-800 ring-1 ring-inset ring-success-200">
                                 {g.available} verfügbar
                               </span>
                             </span>
@@ -341,7 +343,7 @@ export function InventoryBoardView({
                 <tr>
                   <td
                     colSpan={cols.length}
-                    className="px-3 py-6 text-center text-slate-400"
+                    className="px-3 py-6 text-center text-muted"
                   >
                     Keine Treffer für die aktuelle Filterung.
                   </td>
@@ -385,7 +387,7 @@ function renderCell(key: string, it: InventoryItemView) {
               title={`${it.openDefects} offene(r) Mangel/Mängel`}
               className="rounded bg-amber-100 px-1 py-0.5 text-xs font-medium text-amber-700"
             >
-              ⚠ {it.openDefects}
+              <Icon icon={TriangleAlert} size={14} /> {it.openDefects}
             </span>
           )}
         </span>

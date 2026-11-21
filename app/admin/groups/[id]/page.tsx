@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { BackLink } from "@/components/ui/BackLink";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -51,9 +51,7 @@ export default async function GroupDetailPage({
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/groups" className="text-sm text-brand-600">
-        ← Zurück zu Gruppen
-      </Link>
+      <BackLink href="/admin/groups">Zurück zu Gruppen</BackLink>
 
       <section>
         <h2 className="mb-3 text-lg font-semibold">Gruppe bearbeiten</h2>

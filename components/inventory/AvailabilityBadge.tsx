@@ -31,13 +31,13 @@ export function AvailabilityBadge({
   }
   if (availability === "lent") {
     return (
-      <span className="rounded bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
+      <span className="inline-flex h-6 items-center rounded-md bg-warning-50 px-2 text-xs font-medium text-warning-800 ring-1 ring-inset ring-warning-200">
         entliehen{until ? ` bis ${fmtDate(until)}` : ""}
       </span>
     );
   }
   return (
-    <span className="rounded bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
+    <span className="inline-flex h-6 items-center rounded-md bg-success-50 px-2 text-xs font-medium text-success-800 ring-1 ring-inset ring-success-200">
       verfügbar
     </span>
   );

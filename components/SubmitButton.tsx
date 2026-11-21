@@ -5,6 +5,8 @@
 
 import { useFormStatus } from "react-dom";
 import { clsx } from "clsx";
+import { Loader2 } from "lucide-react";
+import { Icon } from "./ui/Icon";
 
 export function SubmitButton({
   children,
@@ -20,8 +22,10 @@ export function SubmitButton({
     <button
       type="submit"
       disabled={pending || disabled}
+      aria-busy={pending || undefined}
       className={clsx(className)}
     >
+      {pending && <Icon icon={Loader2} className="animate-spin" />}
       {children}
     </button>
   );

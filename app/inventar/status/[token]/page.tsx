@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { Icon } from "@/components/ui/Icon";
+import { Check } from "lucide-react";
 import { notFound } from "next/navigation";
 import {
   getConfirmedQuantity,
@@ -132,7 +134,7 @@ export default async function InventoryRequestStatusPage({
   return (
     // Etwas breiter (wie die Antrags-Statusseite): der Status-Link oben soll
     // nicht auf drei Zeilen umbrechen.
-    <main className="mx-auto max-w-2xl px-4 py-10">
+    <main className="mx-auto max-w-public px-4 pb-16 pt-8 sm:pt-10">
       <LiveRefresh src={`/api/inventar/status/${token}/stream`} />
       <ScrollToTop />
 
@@ -144,11 +146,11 @@ export default async function InventoryRequestStatusPage({
         subject="deine Anfrage"
       />
 
-      <h1 className="mt-8 text-2xl font-bold">Status deiner Anfrage</h1>
+      <h1 className="mt-8 text-2xl font-semibold text-primary">Status deiner Anfrage</h1>
 
       <div className="card mt-6 space-y-4 p-6">
         <div>
-          <div className="text-xs uppercase tracking-wide text-slate-400">
+          <div className="text-xs text-muted">
             Gegenstand
           </div>
           <div className="font-semibold text-slate-800">
@@ -158,7 +160,7 @@ export default async function InventoryRequestStatusPage({
 
         {progress ? (
           <div>
-            <div className="text-xs uppercase tracking-wide text-slate-400">
+            <div className="text-xs text-muted">
               Status
             </div>
             <ol className="mt-2 space-y-2">
@@ -173,13 +175,13 @@ export default async function InventoryRequestStatusPage({
                     <span
                       className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
                         completed
-                          ? "bg-emerald-500 text-white"
+                          ? "bg-brand-600 text-white"
                           : current
-                            ? "bg-brand-600 text-white"
-                            : "bg-slate-200 text-slate-500"
+                            ? "bg-surface text-brand-700 ring-2 ring-brand-600"
+                            : "bg-neutral-100 text-muted"
                       }`}
                     >
-                      {completed ? "✓" : i + 1}
+                      {completed ? <Icon icon={Check} size={14} /> : i + 1}
                     </span>
                     <span
                       className={
@@ -210,7 +212,7 @@ export default async function InventoryRequestStatusPage({
 
         {loan.borrowerNote && (
           <div className="rounded-md border border-amber-200 bg-amber-50 p-3">
-            <div className="text-xs font-semibold uppercase tracking-wide text-amber-700">
+            <div className="text-xs font-medium text-amber-700">
               Hinweise zur Ausleihe
             </div>
             <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700">
@@ -221,20 +223,20 @@ export default async function InventoryRequestStatusPage({
 
         <dl className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 text-sm">
           <div>
-            <dt className="text-xs uppercase tracking-wide text-slate-400">
+            <dt className="text-xs text-muted">
               Entleiher
             </dt>
             <dd className="text-slate-800">{loan.borrower}</dd>
           </div>
           {isQuantity && (
             <div>
-              <dt className="text-xs uppercase tracking-wide text-slate-400">
+              <dt className="text-xs text-muted">
                 Angefragte Stückzahl
               </dt>
               <dd className="text-slate-800">
                 {loan.requestedQuantity} Stück
                 {showConfirmed && (
-                  <span className="ml-2 rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-medium text-emerald-700">
+                  <span className="ml-2 inline-flex h-6 items-center rounded-md bg-success-50 px-2 text-xs font-medium text-success-800 ring-1 ring-inset ring-success-200">
                     {confirmedQty} bestätigt
                   </span>
                 )}
@@ -243,7 +245,7 @@ export default async function InventoryRequestStatusPage({
           )}
           {(from || to) && (
             <div>
-              <dt className="text-xs uppercase tracking-wide text-slate-400">
+              <dt className="text-xs text-muted">
                 Zeitraum
               </dt>
               <dd className="text-slate-800">
@@ -253,7 +255,7 @@ export default async function InventoryRequestStatusPage({
           )}
           {loan.purpose && (
             <div className="col-span-2">
-              <dt className="text-xs uppercase tracking-wide text-slate-400">
+              <dt className="text-xs text-muted">
                 Verwendungsort / Zweck
               </dt>
               <dd className="text-slate-800">{loan.purpose}</dd>

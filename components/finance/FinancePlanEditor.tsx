@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { Icon } from "@/components/ui/Icon";
+import { TriangleAlert } from "lucide-react";
 import { PlanItemRow } from "@/components/finance/PlanItemRow";
 import { SubmitButton } from "@/components/SubmitButton";
 import { centsToInput, formatCents } from "@/lib/money";
@@ -31,7 +33,7 @@ export function FinancePlanEditor({ fbId, items }: { fbId: number; items: (typeo
         />
         {mismatch && (
           <p className="ml-1 text-sm text-amber-700">
-            ⚠ Summe der Unterpunkte ({formatCents(childSum)}) weicht vom
+            <Icon icon={TriangleAlert} size={14} className="mr-1 inline align-[-2px]" />Summe der Unterpunkte ({formatCents(childSum)}) weicht vom
             Oberpunkt ({formatCents(top.plannedAmount)}) ab.
           </p>
         )}
@@ -61,8 +63,8 @@ export function FinancePlanEditor({ fbId, items }: { fbId: number; items: (typeo
     );
   };
 
-  return <div className="space-y-6"><p className="rounded border border-blue-100 bg-blue-50 p-3 text-sm text-blue-800">Änderungen werden automatisch gespeichert. Der Speicherstatus wird an jeder Position angezeigt.</p>{(["income", "expense"] as const).map(kind => <section key={kind} className="space-y-3">
-    <h2 className="font-semibold">{kind === "income" ? "Einnahmen" : "Ausgaben"}</h2>
+  return <div className="space-y-6"><p className="rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900">Änderungen werden automatisch gespeichert. Der Speicherstatus wird an jeder Position angezeigt.</p>{(["income", "expense"] as const).map(kind => <section key={kind} className="space-y-3">
+    <h2 className="text-base font-semibold text-primary">{kind === "income" ? "Einnahmen" : "Ausgaben"}</h2>
     {tops.filter(top => top.kind === kind).map(renderTop)}
     <form action={addPlanItemAction.bind(null, fbId, null, kind)}><SubmitButton className="btn-secondary">+ {kind === "income" ? "Einnahme" : "Ausgabe"} (Oberpunkt)</SubmitButton></form>
   </section>)}</div>;

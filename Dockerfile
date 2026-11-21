@@ -36,8 +36,12 @@ ENV HOSTNAME=0.0.0.0
 # Zeitzone Europe/Berlin (für Logs/rohe Date-Nutzung; Anzeige nutzt zusätzlich
 # explizit Intl mit timeZone). tzdata, damit TZ auf Debian-slim auflöst.
 ENV TZ=Europe/Berlin
+# PDF-Reports: Chromium (Debian) für die HTML→PDF-Erzeugung; Templates sind
+# skript- und netzwerkfrei, daher ohne Namespace-Sandbox im Container.
+ENV PDF_CHROMIUM_PATH=/usr/bin/chromium
+ENV PDF_CHROMIUM_NO_SANDBOX=1
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends tzdata \
+  && apt-get install -y --no-install-recommends tzdata chromium \
   && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd -g 1001 nodejs && useradd -u 1001 -g nodejs -m nextjs

@@ -3,6 +3,8 @@
 
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
+import { Download, FileText, PenLine, TextCursorInput, Type, ZoomIn, ZoomOut } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -454,49 +456,58 @@ export default function PdfEditor({
   return (
     <div data-live-refresh-managed data-live-refresh-dirty={dirty} data-live-refresh-block={dirty||saving} className="flex h-full flex-col">
       {/* Toolbar */}
-      <div className="grid grid-cols-3 items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 text-sm sm:flex sm:flex-wrap">
+      <div className="grid grid-cols-3 items-center gap-2 border-b border-subtle bg-surface px-3 py-2.5 text-sm sm:flex sm:min-h-14 sm:flex-wrap sm:px-4">
         {/* Dateiname nur auf Desktop — auf Mobil ist der Platz für die
             Bedienelemente reserviert (welche Datei ist aus dem Kontext klar). */}
         <span
-          className="mr-1 hidden max-w-[16rem] truncate font-medium sm:block"
+          className="mr-2 hidden max-w-[18rem] items-center gap-2 truncate font-medium text-primary sm:flex"
           title={filename}
         >
-          {filename}
+          <Icon icon={FileText} className="text-muted" />
+          <span className="truncate">{filename}</span>
         </span>
         {/* Zoom bleibt als Einheit zusammen (bricht nicht zwischen − % + um). */}
-        <div className="flex items-center justify-between gap-1 sm:justify-start">
+        <div className="flex items-center justify-between gap-0.5 rounded-lg bg-neutral-100 p-1 sm:justify-start">
           <button
             type="button"
-            className="btn-secondary btn-sm px-2 sm:px-3"
+            className="inline-flex h-7 w-8 items-center justify-center rounded-md text-secondary transition-colors duration-fast hover:bg-surface hover:text-primary"
             onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.15).toFixed(2)))}
+            aria-label="Verkleinern"
+            title="Verkleinern"
           >
-            −
+            <Icon icon={ZoomOut} />
           </button>
-          <span className="w-10 text-center tabular-nums sm:w-11">
+          <span className="w-12 text-center text-small font-medium tabular-nums text-primary">
             {Math.round(zoom * 100)}%
           </span>
           <button
             type="button"
-            className="btn-secondary btn-sm px-2 sm:px-3"
+            className="inline-flex h-7 w-8 items-center justify-center rounded-md text-secondary transition-colors duration-fast hover:bg-surface hover:text-primary"
             onClick={() => setZoom((z) => Math.min(2.5, +(z + 0.15).toFixed(2)))}
+            aria-label="Vergrößern"
+            title="Vergrößern"
           >
-            +
+            <Icon icon={ZoomIn} />
           </button>
         </div>
 
         {editable && (
           <>
-            <span className="mx-1 hidden h-5 w-px bg-slate-300 sm:block" />
+            <span className="mx-1 hidden h-6 w-px bg-neutral-200 sm:block" />
             {!signOnly && <button
               type="button"
               className={`${tool === "text" ? "btn-primary" : "btn-secondary"} btn-sm`}
+              aria-pressed={tool === "text"}
               onClick={() => setTool((t) => (t === "text" ? "none" : "text"))}
             >
-              ✎ Text
+              <span className="sr-only">✎ </span>
+              <Icon icon={Type} />
+              Text
             </button>}
             <button
               type="button"
               className={`${tool === "sign" ? "btn-primary" : "btn-secondary"} btn-sm`}
+              aria-pressed={tool === "sign"}
               onClick={() => setTool((t) => (t === "sign" ? "none" : "sign"))}
               title={
                 hasCert
@@ -504,10 +515,12 @@ export default function PdfEditor({
                   : "Kein Zertifikat hinterlegt (Konto-Einstellungen)"
               }
             >
-              ✒ Signieren
+              <span className="sr-only">✒ </span>
+              <Icon icon={PenLine} />
+              Signieren
             </button>
             {tool !== "none" && (
-              <span className="hidden text-xs text-brand-700 sm:inline">
+              <span className="hidden rounded-md bg-brand-50 px-2 py-1 text-xs text-brand-800 sm:inline">
                 {tool === "text"
                   ? "Auf die Seite klicken, um Text zu setzen (danach verschiebbar)"
                   : "Auf der Seite einen Bereich aufziehen"}
@@ -526,7 +539,8 @@ export default function PdfEditor({
             className="btn-secondary btn-sm"
             title="PDF herunterladen"
           >
-            ⤓ Herunterladen
+            <Icon icon={Download} />
+            Herunterladen
           </a>
           {editable && (
             <button
@@ -550,12 +564,12 @@ export default function PdfEditor({
       </div>
 
       {error && (
-        <div className="border-b border-red-200 bg-red-50 px-3 py-1.5 text-sm text-red-700">
+        <div role="alert" className="border-b border-danger-200 bg-danger-50 px-4 py-2 text-sm text-red-700">
           {error}
         </div>
       )}
       {editable && fieldsError && (
-        <div className="border-b border-amber-200 bg-amber-50 px-3 py-1.5 text-sm text-amber-800">
+        <div className="border-b border-warning-200 bg-warning-50 px-4 py-2 text-sm text-warning-800">
           Die Formularfelder dieses PDFs konnten nicht gelesen werden. Freitext und
           Signatur sind weiterhin möglich.
         </div>
@@ -563,9 +577,9 @@ export default function PdfEditor({
 
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {/* Seiten */}
-        <div ref={containerRef} className="min-h-0 flex-1 overflow-auto bg-slate-100 p-3">
+        <div ref={containerRef} className="min-h-0 flex-1 overflow-auto bg-neutral-800 p-4 sm:p-6">
           {loadError ? (
-            <p className="p-6 text-sm text-slate-600">
+            <p className="mx-auto max-w-md rounded-lg bg-surface p-6 text-sm text-secondary">
               PDF konnte nicht geladen werden.{" "}
               <a href={src} target="_blank" rel="noopener" className="text-brand-600 underline">
                 In neuem Tab öffnen
@@ -578,8 +592,8 @@ export default function PdfEditor({
               file={reloadKey ? `${src}${src.includes("?") ? "&" : "?"}v=${reloadKey}` : src}
               onLoadSuccess={({ numPages: n }) => setNumPages(n)}
               onLoadError={() => setLoadError(true)}
-              loading={<p className="p-6 text-sm text-slate-500">PDF wird geladen…</p>}
-              error={<p className="p-6 text-sm text-red-600">Fehler beim Laden.</p>}
+              loading={<p className="p-6 text-center text-sm text-neutral-300">PDF wird geladen…</p>}
+              error={<p className="mx-auto max-w-md rounded-lg bg-surface p-6 text-sm text-red-700">Fehler beim Laden.</p>}
             >
               {Array.from({ length: numPages }, (_, i) => (
                 <PageLayer
@@ -618,10 +632,10 @@ export default function PdfEditor({
 
         {/* Seitenpanel: Signatur + restliche Formularfelder */}
         {editable && (panelFields.length > 0 || sign) && (
-          <aside className="max-h-[45vh] w-full shrink-0 overflow-auto border-t border-slate-200 bg-white p-3 text-sm md:max-h-none md:w-72 md:border-l md:border-t-0">
+          <aside className="max-h-[45vh] w-full shrink-0 overflow-auto border-t border-subtle bg-surface p-4 text-sm md:max-h-none md:w-80 md:border-l md:border-t-0">
             {sign && (
               <div className="mb-4">
-                <h3 className="mb-1 font-semibold">Signatur</h3>
+                <h3 className="mb-1 flex items-center gap-2 font-semibold text-primary"><Icon icon={PenLine} className="text-muted" />Signatur</h3>
                 <p className="mb-2 text-xs text-slate-500">
                   Bereich auf Seite {sign.page + 1} aufgezogen.
                 </p>
@@ -644,7 +658,7 @@ export default function PdfEditor({
             )}
             {panelFields.length > 0 && (
               <div>
-                <h3 className="mb-1 font-semibold">Formularfelder</h3>
+                <h3 className="mb-2 flex items-center gap-2 font-semibold text-primary"><Icon icon={TextCursorInput} className="text-muted" />Formularfelder</h3>
                 <div className="space-y-3">
                   {panelFields.map((f) => (
                     <FieldInput
@@ -875,7 +889,7 @@ function PageLayer({
     : null;
 
   return (
-    <div className="mx-auto mb-4 w-fit shadow">
+    <div className="mx-auto mb-6 w-fit shadow-lg">
       <div
         ref={wrapRef}
         onClick={handleClick}
@@ -1075,7 +1089,7 @@ function PageLayer({
             onClick={(e) => e.stopPropagation()}
             onPointerDown={(e) => e.stopPropagation()}
           >
-            <span className="font-semibold">✒ Signatur</span>
+            <span className="font-semibold">Signatur</span>
             <button
               type="button"
               onClick={onRemoveSign}

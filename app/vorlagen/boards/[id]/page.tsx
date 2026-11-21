@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { BackLink } from "@/components/ui/BackLink";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -37,12 +37,10 @@ export default async function TemplateDetailPage({
 
   return (
     <div className="max-w-3xl space-y-6">
-      <Link href="/vorlagen/boards" className="text-sm text-brand-600">
-        ← Zurück zu Templates
-      </Link>
+      <BackLink href="/vorlagen/boards">Zurück zu Templates</BackLink>
 
       <section>
-        <h2 className="mb-3 text-lg font-semibold">Template bearbeiten</h2>
+        <h2 className="mb-3 text-lg font-semibold text-primary">Template bearbeiten</h2>
         <RenameTemplateForm
           templateId={tpl.id}
           name={tpl.name}
@@ -51,9 +49,9 @@ export default async function TemplateDetailPage({
       </section>
 
       <section className="card p-5">
-        <h2 className="mb-1 text-lg font-semibold">Spalten</h2>
+        <h2 className="mb-1 text-lg font-semibold text-primary">Spalten</h2>
         <p className="mb-3 text-xs text-slate-500">
-          Zum Sortieren am Griff (⠿) ziehen.
+          Zum Sortieren am Griff ziehen.
         </p>
         {statuses.length === 0 ? (
           <p className="text-sm text-slate-500">

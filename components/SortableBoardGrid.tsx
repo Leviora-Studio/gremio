@@ -23,6 +23,17 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { clsx } from "clsx";
+import { ArrowRightLeft, BookOpenText, ChartPie, Columns3, GripVertical, Package, type LucideIcon } from "lucide-react";
+import { Icon } from "./ui/Icon";
+
+/** Resource kind derived from the link target (DESIGN.md §6.10). */
+function kindIcon(hrefBase: string, item: { isSystemBoard?: boolean }): { icon: LucideIcon; tone: string } {
+  if (item.isSystemBoard) return { icon: ArrowRightLeft, tone: "bg-warning-50 text-warning-700" };
+  if (hrefBase.startsWith("/finanzen")) return { icon: ChartPie, tone: "bg-brand-50 text-brand-700" };
+  if (hrefBase.includes("/inventar")) return { icon: Package, tone: "bg-brand-50 text-brand-700" };
+  if (hrefBase.includes("/kassenbuch")) return { icon: BookOpenText, tone: "bg-brand-50 text-brand-700" };
+  return { icon: Columns3, tone: "bg-brand-50 text-brand-700" };
+}
 
 export type BoardCard = {
   id: number;
@@ -42,42 +53,50 @@ function CardContent({
   hrefBase: string;
   handleProps?: React.HTMLAttributes<HTMLButtonElement>;
 }) {
+  const kind = kindIcon(hrefBase, item);
   return (
     <>
       {/* Ganze Karte klickbar: Link als Overlay über die komplette Box. */}
       <Link
         href={`${hrefBase}${item.id}`}
         aria-label={item.name}
-        className="absolute inset-0 rounded-lg"
+        className="absolute inset-0 rounded-xl focus-visible:shadow-focus focus-visible:outline-none"
       />
       {/* Griff liegt über dem Link (z-10) und bleibt zieh-/klickbar. */}
       <button
         type="button"
         {...handleProps}
-        className="absolute right-2 top-2 z-10 cursor-grab touch-none rounded px-1 text-slate-300 hover:text-slate-600 active:cursor-grabbing"
+        className="absolute right-2 top-2 z-10 inline-flex h-8 w-8 cursor-grab touch-none items-center justify-center rounded-lg text-disabled opacity-100 transition-opacity duration-fast hover:bg-neutral-100 hover:text-secondary active:cursor-grabbing sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
         aria-label="Zum Sortieren ziehen"
         title="Ziehen zum Sortieren"
       >
-        ⠿
+        <Icon icon={GripVertical} />
       </button>
-      <h2 className="pr-6 font-semibold text-slate-800">{item.name}</h2>
-      {item.description && (
-        <p className="mt-1 line-clamp-2 text-sm text-slate-500">
-          {item.description}
-        </p>
-      )}
-      <div className="mt-2 flex flex-wrap gap-1.5">
+      <div className="flex items-start gap-3 pr-8">
+        <span className={clsx("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", kind.tone)}>
+          <Icon icon={kind.icon} size={20} />
+        </span>
+        <div className="min-w-0 pt-0.5">
+          <h2 className="break-words text-base font-semibold text-primary">{item.name}</h2>
+          {item.description && (
+            <p className="mt-0.5 line-clamp-2 text-small text-muted">
+              {item.description}
+            </p>
+          )}
+        </div>
+      </div>
+      {(item.isSystemBoard || item.isOwner) && <div className="mt-auto flex flex-wrap gap-1.5 pt-3">
         {item.isSystemBoard && (
-          <span className="inline-flex items-center gap-1 rounded bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
-            ⚙ System-Board · Leihvorgänge
+          <span className="inline-flex h-6 items-center gap-1 rounded-md bg-warning-50 px-2 text-xs font-medium text-warning-800 ring-1 ring-inset ring-warning-200">
+            System-Board · Leihvorgänge
           </span>
         )}
         {item.isOwner && (
-          <span className="inline-block rounded bg-brand-50 px-2 py-0.5 text-xs text-brand-700">
+          <span className="inline-flex h-6 items-center rounded-md bg-neutral-50 px-2 text-xs font-medium text-neutral-700 ring-1 ring-inset ring-neutral-200">
             Eigentümer
           </span>
         )}
-      </div>
+      </div>}
     </>
   );
 }
@@ -96,8 +115,8 @@ function SortableCard({
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={clsx(
-        "card relative p-5 transition-colors hover:border-brand-300",
-        isDragging && "opacity-40",
+        "card group relative flex h-full flex-col p-4 transition-[border-color,box-shadow] duration-fast hover:border-neutral-300 hover:shadow-sm",
+        isDragging && "border-2 border-dashed border-brand-300 bg-brand-50/50 shadow-none [&>*]:invisible",
       )}
     >
       <CardContent
@@ -167,7 +186,7 @@ export function SortableBoardGrid({
         items={items.map((i) => i.id)}
         strategy={rectSortingStrategy}
       >
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {items.map((i) => (
             <SortableCard key={i.id} item={i} hrefBase={hrefBase} />
           ))}
@@ -176,7 +195,7 @@ export function SortableBoardGrid({
 
       <DragOverlay dropAnimation={null}>
         {activeItem ? (
-          <div className="card relative cursor-grabbing p-5 shadow-lg ring-2 ring-brand-400">
+          <div className="card group relative flex h-full rotate-1 cursor-grabbing flex-col p-4 shadow-md ring-2 ring-brand-400">
             <CardContent item={activeItem} hrefBase={hrefBase} />
           </div>
         ) : null}

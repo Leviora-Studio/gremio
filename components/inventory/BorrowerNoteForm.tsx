@@ -3,6 +3,8 @@
 
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
+import { Check } from "lucide-react";
 import { useActionState, useEffect, useState } from "react";
 import { SubmitButton } from "@/components/SubmitButton";
 import {
@@ -35,7 +37,7 @@ export function BorrowerNoteForm({
     <form action={action} className="card space-y-2 p-5">
       <input type="hidden" name="loanId" value={loanId} />
       <div>
-        <h2 className="font-semibold">Hinweise für den Entleiher</h2>
+        <h2 className="text-base font-semibold text-primary">Hinweise für den Entleiher</h2>
         <p className="text-sm text-slate-500">
           Diese Hinweise sieht der Entleiher über seinen Status-Link.
         </p>
@@ -51,7 +53,7 @@ export function BorrowerNoteForm({
         <SubmitButton className="btn-primary">Speichern</SubmitButton>
         {savedAt && (
           <span className="text-sm font-medium text-green-600">
-            ✓ Gespeichert
+            <Icon icon={Check} size={14} /> Gespeichert
           </span>
         )}
         {state.error && (

@@ -45,7 +45,7 @@ export function ItemAttachments({
 }) {
   return (
     <section className="card space-y-5 p-5">
-      <h2 className="font-semibold">Kaufbelege</h2>
+      <h2 className="text-base font-semibold text-primary">Kaufbelege</h2>
       {SHOWN_KINDS.map((kind) => (
         <AttachmentKindSection
           canEdit={canEdit}
@@ -100,7 +100,7 @@ function AttachmentKindSection({
           {files.map((f) => (
             <li
               key={f.id}
-              className="flex items-center justify-between gap-2 rounded border border-slate-100 px-3 py-1.5 text-sm"
+              className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 px-3 py-1.5 text-sm"
             >
               <AttachmentLink
                 id={f.id}
@@ -113,7 +113,7 @@ function AttachmentKindSection({
                 saveAction={saveInventoryPdfEditsAction}
                 className="truncate text-brand-600 hover:underline"
               />
-              <span className="flex shrink-0 items-center gap-3 text-xs text-slate-400">
+              <span className="flex shrink-0 items-center gap-3 text-xs text-muted">
                 {fmt(f.uploadedAt)}
                 {canEdit && <DeleteConfirm action={deleteInventoryAttachmentConfirmedAction.bind(null,f.id)} wordInModal recycleBin={false} compact buttonLabel="löschen" buttonClassName="text-slate-400 hover:text-red-600" title="Inventardatei endgültig löschen" message="Diese Datei wird endgültig entfernt. Diese Aktion kann nicht rückgängig gemacht werden."/>}
               </span>
@@ -121,7 +121,7 @@ function AttachmentKindSection({
           ))}
         </ul>
       ) : (
-        <p className="mb-2 text-sm text-slate-400">Noch keine Dateien.</p>
+        <p className="mb-2 text-sm text-muted">Noch keine Dateien.</p>
       )}
 
       {canEdit && <form

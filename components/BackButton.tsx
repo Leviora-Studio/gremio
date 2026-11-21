@@ -4,6 +4,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { Icon } from "./ui/Icon";
 
 /**
  * Globaler In-App-Zurück-Button: geht einen Schritt zurück (wie der
@@ -36,10 +38,10 @@ export function BackButton({
         onClick={go}
         className={
           className ??
-          "inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"
+          "inline-flex items-center gap-1.5 text-small font-medium text-secondary hover:text-primary"
         }
       >
-        <span aria-hidden>←</span> {label}
+        <Icon icon={ArrowLeft} size={14} /> {label}
       </button>
     );
   }
@@ -50,11 +52,9 @@ export function BackButton({
       aria-label="Zurück"
       title="Zurück"
       onClick={go}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-600 transition hover:bg-slate-50"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-strong bg-surface text-secondary shadow-xs transition-colors duration-fast hover:bg-surface-hover hover:text-primary"
     >
-      <span aria-hidden className="text-lg leading-none">
-        ←
-      </span>
+      <Icon icon={ArrowLeft} />
     </button>
   );
 }

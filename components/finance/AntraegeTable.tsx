@@ -3,6 +3,8 @@
 
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { formatCents } from "@/lib/money";
@@ -80,7 +82,7 @@ export function AntraegeTable({ rows }: { rows: AntragRow[] }) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-muted">
           {visible.length} von {rows.length}
         </span>
       </div>
@@ -88,7 +90,7 @@ export function AntraegeTable({ rows }: { rows: AntragRow[] }) {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-slate-200 text-left text-xs uppercase text-slate-400">
+            <tr className="border-b border-slate-200 text-left text-xs text-muted">
               {COLUMNS.map((col) => (
                 <th
                   key={col.key}
@@ -101,8 +103,8 @@ export function AntraegeTable({ rows }: { rows: AntragRow[] }) {
                     title="Sortieren"
                   >
                     {col.label}
-                    <span className="text-[10px] text-slate-400">
-                      {sortKey === col.key ? (dir === "asc" ? "▲" : "▼") : "↕"}
+                    <span className="text-[10px] text-muted">
+                      <span className="sr-only">{sortKey === col.key ? (dir === "asc" ? "▲" : "▼") : "↕"}</span>{sortKey === col.key ? (dir === "asc" ? <Icon icon={ArrowUp} size={14} /> : <Icon icon={ArrowDown} size={14} />) : <Icon icon={ArrowUpDown} size={14} className="text-disabled" />}
                     </span>
                   </button>
                 </th>

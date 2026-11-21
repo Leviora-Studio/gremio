@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { BackLink } from "@/components/ui/BackLink";
 import { activeRows } from "@/lib/trash-visibility";
 import Link from "next/link";
 import { asc } from "drizzle-orm";
@@ -42,9 +43,7 @@ export default async function InventoryOverviewPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/admin/inventar" className="text-sm text-brand-600">
-            ← Inventar
-          </Link>
+          <BackLink href="/admin/inventar">Inventar</BackLink>
           <h2 className="text-lg font-semibold">
             Gesamtübersicht — Einstellungen
           </h2>
@@ -92,7 +91,7 @@ export default async function InventoryOverviewPage() {
             {boards.map((b) => (
               <div
                 key={b.id}
-                className="flex items-center justify-between rounded border border-slate-200 px-3 py-2"
+                className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2"
               >
                 <span className="text-sm text-slate-800">{b.name}</span>
                 <span className="flex items-center gap-3">
@@ -122,14 +121,14 @@ export default async function InventoryOverviewPage() {
       </div>
 
       {overview.items.length === 0 ? (
-        <div className="card p-8 text-center text-slate-500">
+        <div className="card px-6 py-12 text-center text-sm text-muted">
           Keine Artikel ≥ Mindestpreis in den einbezogenen Inventaren.
         </div>
       ) : (
         <div className="card overflow-x-auto p-0">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
                 <th className="px-3 py-2 font-medium">Inventar</th>
                 <th className="px-3 py-2 font-medium">Inv.-Nr.</th>
                 <th className="px-3 py-2 font-medium">Bezeichnung</th>

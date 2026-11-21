@@ -16,20 +16,20 @@ export default async function FeedbackPage() {
   const guard = await makeFormGuard();
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
+    <main className="mx-auto max-w-public px-4 pb-16 pt-8 sm:pt-10">
       <PublicNav current="feedback" />
-      <h1 className="text-2xl font-bold">Feedback geben</h1>
-      <p className="mb-6 mt-2 text-slate-600">
+      <h1 className="text-3xl font-semibold text-primary">Feedback geben</h1>
+      <p className="mb-8 mt-2 max-w-prose text-base text-secondary">
         Teile dem Gremium deine Anregungen, Kritik oder Ideen mit. Nach dem
         Absenden erhältst du einen Link, über den du den Status verfolgen kannst.
       </p>
 
       {areas.length === 0 ? (
-        <div className="card p-6 text-slate-600">
+        <div className="card px-6 py-10 text-center text-sm text-muted">
           Aktuell ist keine Feedback-Einreichung möglich.
         </div>
       ) : (
-        <div className="card p-6">
+        <div className="card p-5 sm:p-7">
           <PublicFeedbackForm areas={areas} guard={guard} />
         </div>
       )}

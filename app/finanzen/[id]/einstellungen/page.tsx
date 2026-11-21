@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { AutoSettingsLayout } from "@/components/ui/AutoSettingsLayout";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Icon } from "@/components/ui/Icon";
+import { UsersRound } from "lucide-react";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
 import { ACCESS_LEVEL_OPTIONS } from "@/lib/access-level";
-import Link from "next/link";
 import { asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
@@ -126,14 +129,16 @@ export default async function FinanceSettingsPage({
     .orderBy(asc(financePlanItems.position));
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <Link href={`/finanzen/${fbId}`} className="text-sm text-brand-600">
-        ← Zurück zur Finanzübersicht
-      </Link>
-      <h1 className="text-2xl font-bold">Einstellungen: {fb.name}</h1>
+    <div className="mx-auto max-w-settings">
+      <PageHeader
+        breadcrumbs={[{ label: "Finanzübersichten", href: "/finanzen" }, { label: fb.name, href: `/finanzen/${fbId}` }, { label: "Einstellungen" }]}
+        title="Einstellungen"
+        meta={<span>{fb.name}</span>}
+      />
+      <AutoSettingsLayout>
 
       {/* Name */}
-      <CollapsibleSection title="Name">
+      <CollapsibleSection group="Allgemein" title="Name">
         <RenameFinanceForm
           id={fbId}
           name={fb.name}
@@ -142,7 +147,7 @@ export default async function FinanceSettingsPage({
       </CollapsibleSection>
 
       {/* Betroffene Konten */}
-      <CollapsibleSection title="Betroffene Konten">
+      <CollapsibleSection group="Quellen" title="Betroffene Konten">
         <p className="mb-3 text-sm text-slate-500">
           Nur Karten der Quell-Boards mit einem dieser Konten (und gesetztem
           Haushaltstitel) fließen in die Auswertung ein. Mehrere Konten möglich.
@@ -154,7 +159,7 @@ export default async function FinanceSettingsPage({
           {selectedAccounts.map((a) => (
             <div
               key={a.id}
-              className="flex items-center justify-between rounded border border-slate-200 px-3 py-2 text-sm"
+              className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-sm"
             >
               <span>{a.name}</span>
               <form action={removeFinanceAccountAction.bind(null, fbId, a.id)}>
@@ -190,7 +195,7 @@ export default async function FinanceSettingsPage({
 
       {/* Konten für Ausgaben-Berechnung (Override) */}
       {selectedAccounts.length > 0 && (
-        <CollapsibleSection title="Konten für Ausgaben-Berechnung">
+        <CollapsibleSection group="Quellen" title="Konten für Ausgaben-Berechnung">
           <p className="mb-3 text-sm text-slate-500">
             Optional: schränkt die Berechnung von „Live-Ausgaben" und
             „Tatsächlichen Ausgaben" auf eine Teilmenge der betroffenen Konten
@@ -206,7 +211,7 @@ export default async function FinanceSettingsPage({
             {expenseAccounts.map((a) => (
               <div
                 key={a.id}
-                className="flex items-center justify-between rounded border border-slate-200 px-3 py-2 text-sm"
+                className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-sm"
               >
                 <span>{a.name}</span>
                 <form
@@ -243,9 +248,9 @@ export default async function FinanceSettingsPage({
         </CollapsibleSection>
       )}
 
-      <CollapsibleSection title="Kassenbuch"><CashbookLinkForm id={fbId} bookId={fb.cashbookId} books={(await accessibleCashbooks(user)).filter(b=>b.permission!=="office").map(b=>({id:b.id,name:b.name}))}/></CollapsibleSection>
+      <CollapsibleSection group="Quellen" title="Kassenbuch"><CashbookLinkForm id={fbId} bookId={fb.cashbookId} books={(await accessibleCashbooks(user)).filter(b=>b.permission!=="office").map(b=>({id:b.id,name:b.name}))}/></CollapsibleSection>
       {/* Quell-Boards */}
-      <CollapsibleSection title="Quell-Boards">
+      <CollapsibleSection group="Quellen" title="Quell-Boards">
         <p className="mb-3 text-sm text-slate-500">
           Optional kann pro Quell-Board eine Spalte für „Verfallen“ gewählt werden.
           Karten in dieser Spalte zählen nicht zu den Live-Ausgaben. Sie bleiben
@@ -308,8 +313,8 @@ export default async function FinanceSettingsPage({
       </CollapsibleSection>
 
       {/* Freigaben */}
-      <CollapsibleSection title="Freigaben">
-        <div className="mb-4 space-y-2 rounded-lg border border-blue-100 bg-blue-50 p-4 text-sm text-blue-900">
+      <CollapsibleSection group="Zugriff" title="Freigaben">
+        <div className="mb-4 space-y-2 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900">
           <h3 className="font-semibold">Was bedeutet schreibender Zugriff?</h3>
           <p>
             Zusätzlich zum Ansehen und Exportieren dürfen Schreibberechtigte den
@@ -388,7 +393,7 @@ export default async function FinanceSettingsPage({
           {access.map((a) => (
             <div
               key={a.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded border border-slate-200 px-3 py-2"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2"
             >
               <span className="inline-flex items-center gap-2 text-sm">
                 {a.userId ? (
@@ -401,7 +406,7 @@ export default async function FinanceSettingsPage({
                     {a.username}
                   </>
                 ) : (
-                  <>👥 {a.groupName} (Gruppe)</>
+                  <><Icon icon={UsersRound} size={14} className="text-muted" /> {a.groupName} (Gruppe)</>
                 )}
               </span>
               <form action={updateFinanceAccessLevelAction.bind(null, fbId, a.id)} className="flex flex-wrap items-center gap-2">
@@ -419,7 +424,7 @@ export default async function FinanceSettingsPage({
       </CollapsibleSection>
 
       {/* Haushaltsplan */}
-      <CollapsibleSection title="Haushaltsplan" contentClassName="space-y-4">
+      <CollapsibleSection group="Allgemein" title="Haushaltsplan" contentClassName="space-y-4">
         <p className="text-sm text-slate-500">
           Getrennt nach Einnahmen und Ausgaben. Oberpunkte werden von Hand
           ausgefüllt (nicht automatisch summiert); bei Abweichung zur Summe der
@@ -431,13 +436,14 @@ export default async function FinanceSettingsPage({
       </CollapsibleSection>
 
       {/* Eigentümerschaft */}
-      <CollapsibleSection title="Eigentümerschaft">
+      <CollapsibleSection group="Zugriff" title="Eigentümerschaft">
         <div className="mb-4">
 
           <OwnerSettings kind="finance" id={fbId}/>
         </div>
 
       </CollapsibleSection>
+      </AutoSettingsLayout>
     </div>
   );
 }

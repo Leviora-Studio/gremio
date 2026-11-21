@@ -7,49 +7,104 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
 
-const tabs = [
-  { href: "/admin", label: "Übersicht", exact: true },
-  { href: "/admin/email", label: "E-Mail / SMTP" },
-  { href: "/admin/empfangsbestaetigung", label: "Empfangsbestätigungen" },
-  { href: "/admin/users", label: "Nutzer" },
-  { href: "/admin/groups", label: "Gruppen" },
-  { href: "/admin/boards", label: "Boards" },
-  { href: "/admin/antragsboards", label: "Antragsboards" },
-  { href: "/admin/finanzboards", label: "Finanzboards" },
-  { href: "/admin/kassenbuecher", label: "Kassenbücher" },
-  { href: "/admin/standorte", label: "Standorte" },
-  { href: "/admin/finanzantraege-formular", label: "Finanzanträge-Formular" },
-  { href: "/admin/umfragen", label: "Umfragen" },
-  { href: "/admin/inventar", label: "Inventar" },
-  { href: "/admin/formular", label: "Antragsformular" },
-  { href: "/admin/priorities", label: "Priorität" },
-  { href: "/admin/accounts", label: "Konten" },
-  { href: "/admin/papierkorb", label: "Papierkorb" },
+const groups: { label: string; items: { href: string; label: string; exact?: boolean }[] }[] = [
+  { label: "Überblick", items: [{ href: "/admin", label: "Übersicht", exact: true }] },
+  {
+    label: "Personen",
+    items: [
+      { href: "/admin/users", label: "Nutzer" },
+      { href: "/admin/groups", label: "Gruppen" },
+    ],
+  },
+  {
+    label: "Boards & Ressourcen",
+    items: [
+      { href: "/admin/boards", label: "Boards" },
+      { href: "/admin/antragsboards", label: "Antragsboards" },
+      { href: "/admin/finanzboards", label: "Finanzboards" },
+      { href: "/admin/kassenbuecher", label: "Kassenbücher" },
+      { href: "/admin/inventar", label: "Inventar" },
+    ],
+  },
+  {
+    label: "Öffentliche Formulare",
+    items: [
+      { href: "/admin/formular", label: "Antragsformular" },
+      { href: "/admin/standorte", label: "Standorte" },
+      { href: "/admin/finanzantraege-formular", label: "Finanzanträge-Formular" },
+      { href: "/admin/umfragen", label: "Umfragen" },
+      { href: "/admin/empfangsbestaetigung", label: "Empfangsbestätigungen" },
+    ],
+  },
+  {
+    label: "Stammdaten",
+    items: [
+      { href: "/admin/priorities", label: "Priorität" },
+      { href: "/admin/accounts", label: "Konten" },
+    ],
+  },
+  {
+    label: "System",
+    items: [
+      { href: "/admin/email", label: "E-Mail / SMTP" },
+      { href: "/admin/papierkorb", label: "Papierkorb" },
+    ],
+  },
 ];
 
+/**
+ * Grouped admin section navigation (DESIGN.md §4.3). Desktop: sticky side
+ * column. Mobile: horizontally scrollable chips.
+ */
 export function AdminTabs() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
+  const isActive = (item: { href: string; exact?: boolean }) => (item.exact ? pathname === item.href : pathname.startsWith(item.href));
   return (
-    <nav className="mb-6 flex flex-wrap gap-1 border-b border-slate-200">
-      {tabs.map((tab) => {
-        const active = tab.exact
-          ? pathname === tab.href
-          : pathname.startsWith(tab.href);
-        return (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            className={clsx(
-              "-mb-px border-b-2 px-4 py-2 text-sm font-medium",
-              active
-                ? "border-brand-600 text-brand-600"
-                : "border-transparent text-slate-500 hover:text-slate-800",
-            )}
-          >
-            {tab.label}
-          </Link>
-        );
-      })}
+    <nav aria-label="Admin-Bereiche" className="lg:sticky lg:top-20">
+      <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
+        {groups.flatMap((group) => group.items).map((item) => {
+          const active = isActive(item);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={clsx(
+                "inline-flex h-8 shrink-0 items-center rounded-full border px-3 text-small font-medium",
+                active ? "border-brand-200 bg-brand-50 text-brand-800" : "border-strong bg-surface text-secondary",
+              )}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
+      </div>
+      <div className="hidden space-y-5 lg:block">
+        {groups.map((group) => (
+          <div key={group.label}>
+            <div className="mb-1 px-2.5 text-xs font-medium text-muted">{group.label}</div>
+            <ul className="space-y-0.5">
+              {group.items.map((item) => {
+                const active = isActive(item);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={clsx(
+                        "flex h-[34px] items-center rounded-lg px-2.5 text-sm transition-colors duration-fast",
+                        active ? "bg-surface font-semibold text-primary shadow-sm" : "font-medium text-secondary hover:bg-neutral-100 hover:text-primary",
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
     </nav>
   );
 }

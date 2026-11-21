@@ -23,7 +23,7 @@ export function DraftsButton({ drafts }: {
           href={`/intern/kassenbuch/vorgang/${draft.id}`}
           tabIndex={0}
           onClick={() => setOpen(false)}
-          className="block rounded-lg border border-slate-200 p-4 hover:border-brand-400 hover:bg-brand-50"
+          className="block rounded-lg border border-slate-200 p-4 hover:border-neutral-300 hover:bg-brand-50"
         >
           <strong>{draft.number}</strong>
           <span className="mt-1 block text-sm text-slate-600">{formatCents(draft.amount)} · HT {draft.budgetTitle}</span>

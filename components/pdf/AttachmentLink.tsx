@@ -3,6 +3,8 @@
 
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
+import { FileText } from "lucide-react";
 import { useState } from "react";
 import { clsx } from "clsx";
 import { PdfViewerModal, type PdfViewerModalProps } from "./PdfViewerModal";
@@ -50,7 +52,7 @@ export function AttachmentLink({
   if (!viewable) {
     return (
       <a href={src} target="_blank" rel="noopener" className={className}>
-        📄 {text}
+        <Icon icon={FileText} className="text-muted" /> {text}
       </a>
     );
   }
@@ -63,7 +65,7 @@ export function AttachmentLink({
         className={clsx("inline text-left", className)}
         title="Im Viewer öffnen"
       >
-        📄 {text}
+        <Icon icon={FileText} className="text-muted" /> {text}
       </button>
       <PdfViewerModal
         open={open}

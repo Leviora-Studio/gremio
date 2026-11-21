@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { Icon } from "@/components/ui/Icon";
+import { Archive, ArrowRight, Settings } from "lucide-react";
+import { BackLink } from "@/components/ui/BackLink";
 import Link from "next/link";
 import {
   requireInventoryBoardAccess,
@@ -84,10 +87,8 @@ export default async function InventoryBoardPage({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link href="/intern/inventar" className="text-sm text-brand-600">
-            ← Inventar
-          </Link>
-          <h1 className="text-2xl font-bold">{board.name}</h1>
+          <BackLink href="/intern/inventar">Inventar</BackLink>
+          <h1 className="text-2xl font-semibold text-primary">{board.name}</h1>
           {board.description && (
             <p className="text-sm text-slate-500">{board.description}</p>
           )}
@@ -98,14 +99,18 @@ export default async function InventoryBoardPage({
             href={`/intern/inventar/${board.id}/archiv`}
             className="btn-secondary"
           >
+            <Icon icon={Archive} />
             Archiv{archived.length > 0 ? ` (${archived.length})` : ""}
           </Link>
           {configure && (
             <Link
               href={`/intern/inventar/${board.id}/einstellungen`}
               className="btn-secondary"
+              aria-label="Einstellungen"
+              title="Einstellungen"
             >
-              ⚙ Einstellungen
+              <Icon icon={Settings} />
+              <span className="hidden lg:inline">Einstellungen</span>
             </Link>
           )}
         </div>
@@ -121,9 +126,9 @@ export default async function InventoryBoardPage({
           <div className="mb-2 flex justify-end">
             <Link
               href={`/intern/board/${board.loanBoardId}`}
-              className="text-xs font-medium text-brand-600 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-link hover:underline"
             >
-              Auf dem Board öffnen →
+              Auf dem Board öffnen <Icon icon={ArrowRight} size={14} />
             </Link>
           </div>
           <div className="flex gap-3 overflow-x-auto pb-1">
@@ -145,14 +150,14 @@ export default async function InventoryBoardPage({
                     <li key={lc.loanId}>
                       <Link
                         href={`/intern/inventar/loan/${lc.loanId}`}
-                        className="block rounded border border-slate-200 bg-white px-2 py-1 text-xs transition hover:bg-brand-50"
+                        className="block rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs transition hover:bg-brand-50"
                       >
                         <span className="font-medium text-slate-800">
                           {lc.itemName}
                         </span>
                         <span className="text-slate-500"> · {lc.borrower}</span>
                         {lc.endDate && (
-                          <span className="block text-[10px] text-slate-400">
+                          <span className="block text-[10px] text-muted">
                             bis {fmtDate(lc.endDate)}
                           </span>
                         )}
@@ -169,7 +174,7 @@ export default async function InventoryBoardPage({
       {/* Sicherheitsnetz: Vorgänge ohne verknüpfte Karte (z. B. weil noch kein
           Ziel-Board gesetzt ist) würden sonst nirgends auftauchen. */}
       {untracked > 0 && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div className="rounded-lg border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800">
           {untracked === 1
             ? "1 Leihvorgang ist keiner Board-Karte zugeordnet"
             : `${untracked} Leihvorgänge sind keiner Board-Karte zugeordnet`}

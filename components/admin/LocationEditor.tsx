@@ -122,7 +122,7 @@ export function LocationEditor({
               ]}
             />
           </div>
-          {!!selectedBoard?.missingRequiredFields?.length&&<p role="alert" className="max-w-lg rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Bitte zuerst folgende Pflichtfelder in den <a className="underline" href={`/intern/board/${selectedBoard.id}/einstellungen`}>Boardeinstellungen</a> aktivieren: {selectedBoard.missingRequiredFields.join(", ")}.</p>}
+          {!!selectedBoard?.missingRequiredFields?.length&&<p role="alert" className="max-w-lg rounded-lg border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800">Bitte zuerst folgende Pflichtfelder in den <a className="underline" href={`/intern/board/${selectedBoard.id}/einstellungen`}>Boardeinstellungen</a> aktivieren: {selectedBoard.missingRequiredFields.join(", ")}.</p>}
           <button type="submit" disabled={targetPending||!!selectedBoard?.missingRequiredFields?.length} className="btn-primary">
             {"Ziel speichern"}
           </button>

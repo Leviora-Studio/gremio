@@ -3,6 +3,8 @@
 
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
+import { Folder } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
 import type { AttachmentKind } from "@/lib/constants";
 import { DeleteConfirm } from "@/components/DeleteConfirm";
@@ -23,17 +25,17 @@ type Att = { id: number; filename: string; mime: string; folderId?: number | nul
 export function AttachmentFolders({ cardId, folders, canEdit = true }: { cardId: number; folders: AttachmentFolder[]; canEdit?: boolean }) {
   const [state, action, pending] = useActionState(createAttachmentFolderAction.bind(null, cardId), {} as State);
   return (
-    <div className="space-y-2 rounded border border-slate-200 p-3">
-      <div className="text-sm font-medium text-slate-700">Ordner</div>
+    <div className="space-y-2 rounded-lg border border-subtle p-3">
+      <div className="text-sm font-medium text-secondary">Ordner</div>
       {folders.length > 0 && <div className="flex flex-wrap gap-2">{folders.map((folder) => (
-        <span key={folder.id} className="max-w-full break-words rounded bg-slate-100 px-2 py-1 text-sm">📁 {folder.name}</span>
+        <span key={folder.id} className="max-w-full break-words rounded bg-sunken px-2 py-1 text-sm"><Icon icon={Folder} size={14} className="mr-1 inline align-[-2px] text-muted" />{folder.name}</span>
       ))}</div>}
       {canEdit && <form action={action} className="flex flex-wrap items-center gap-2">
         <input aria-label="Neuer Ordnername" name="name" required maxLength={120} placeholder="Neuer Ordnername" className="input min-w-0 flex-1" disabled={pending} />
         <button className="btn-secondary btn-sm" disabled={pending}>{pending ? "Wird erstellt …" : "Ordner erstellen"}</button>
       </form>}
-      {state.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
-      {state.success && <p role="status" className="text-sm text-green-700">{state.success}</p>}
+      {state.error && <p role="alert" className="text-sm text-danger-600">{state.error}</p>}
+      {state.success && <p role="status" className="text-sm text-success-700">{state.success}</p>}
     </div>
   );
 }
@@ -58,8 +60,8 @@ function FileOrganization({ cardId, att, folders }: { cardId: number; att: Att; 
         </label>
         <button className="btn-secondary btn-sm" disabled={pending}>{pending ? "Speichert …" : "Speichern"}</button>
       </form>
-      {state.error && <p role="alert" className="mt-1 text-red-600">{state.error}</p>}
-      {state.success && <p role="status" className="mt-1 text-green-700">{state.success}</p>}
+      {state.error && <p role="alert" className="mt-1 text-danger-600">{state.error}</p>}
+      {state.success && <p role="status" className="mt-1 text-success-700">{state.success}</p>}
     </details>
   );
 }
@@ -108,7 +110,7 @@ function UploadForm({
         triggerClassName={triggerClassName}
         onSelect={() => formRef.current?.requestSubmit()}
       />
-      {state.error && <span className="text-sm text-red-600">{state.error}</span>}
+      {state.error && <span className="text-sm text-danger-600">{state.error}</span>}
     </form>
   );
 }
@@ -127,7 +129,7 @@ function FileLine({
   hasCert?: boolean;
 }) {
   return (
-    <div className="rounded border border-slate-200 px-3 py-2">
+    <div className="rounded-lg border border-subtle px-3 py-2">
       <div className="flex items-center justify-between gap-2">
         <AttachmentLink
           id={att.id}
@@ -143,7 +145,7 @@ function FileLine({
           requireWord={false}
           compact
           buttonLabel="löschen"
-          buttonClassName="text-xs text-red-600 hover:underline"
+          buttonClassName="text-xs text-danger-600 hover:underline"
           title={`Datei „${att.filename}" löschen`}
           message="Die Datei wird für 30 Tage in den Papierkorb dieses Boards verschoben und kann dort wiederhergestellt werden."
         />}
@@ -174,9 +176,9 @@ export function AttachmentSlot({
 }) {
   return (
     <div className="space-y-2">
-      <div className="text-sm font-medium text-slate-700">{label}</div>
+      <div className="text-sm font-medium text-secondary">{label}</div>
       {current ? (
-        <div className="rounded border border-slate-200 px-3 py-2">
+        <div className="rounded-lg border border-subtle px-3 py-2">
           <div className="flex items-center justify-between gap-2">
             <AttachmentLink
               id={current.id}
@@ -201,7 +203,7 @@ export function AttachmentSlot({
                 requireWord={false}
                 compact
                 buttonLabel="löschen"
-                buttonClassName="text-xs leading-none text-red-600 hover:underline"
+                buttonClassName="text-xs leading-none text-danger-600 hover:underline"
                 title={`Datei „${current.filename}" löschen`}
                 message="Die Datei wird für 30 Tage in den Papierkorb dieses Boards verschoben und kann dort wiederhergestellt werden."
               />
@@ -216,7 +218,7 @@ export function AttachmentSlot({
           accept={accept}
           label="Datei auswählen"
         />
-      ) : <p className="text-sm text-slate-500">Keine Datei.</p>}
+      ) : <p className="text-sm text-muted">Keine Datei.</p>}
     </div>
   );
 }
@@ -238,18 +240,18 @@ export function WeitereAttachments({
 }) {
   return (
     <div className="space-y-2">
-      <div className="text-sm font-medium text-slate-700">Dateien (PDF)</div>
+      <div className="text-sm font-medium text-secondary">Dateien (PDF)</div>
       {items.filter((a) => a.folderId == null).map((a) => (
         <FileLine canEdit={canEdit} key={a.id} cardId={cardId} att={a} hasCert={hasCert} folders={folders} />
       ))}
       {folders.map((folder) => (
-        <details key={folder.id} open className="rounded border border-slate-200 p-3">
-          <summary className="cursor-pointer break-words font-medium text-slate-700">📁 {folder.name}</summary>
+        <details key={folder.id} open className="rounded-lg border border-subtle p-3">
+          <summary className="cursor-pointer break-words font-medium text-secondary"><Icon icon={Folder} size={14} className="mr-1.5 inline align-[-2px] text-muted" />{folder.name}</summary>
           <div className="mt-2 space-y-2">
             {items.filter((a) => a.folderId === folder.id).map((a) => (
               <FileLine canEdit={canEdit} key={a.id} cardId={cardId} att={a} hasCert={hasCert} folders={folders} />
             ))}
-            {!items.some((a) => a.folderId === folder.id) && <p className="text-sm text-slate-500">Keine weiteren PDFs in diesem Ordner.</p>}
+            {!items.some((a) => a.folderId === folder.id) && <p className="text-sm text-muted">Keine weiteren PDFs in diesem Ordner.</p>}
           </div>
         </details>
       ))}

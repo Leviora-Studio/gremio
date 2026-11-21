@@ -3,6 +3,8 @@
 
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
+import { GripVertical } from "lucide-react";
 import { useActionState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -40,11 +42,11 @@ export function TemplateStatusRow({
         type="button"
         {...attributes}
         {...listeners}
-        className="cursor-grab touch-none px-1 text-slate-400 hover:text-slate-600 active:cursor-grabbing"
+        className="cursor-grab touch-none px-1 text-muted hover:text-slate-600 active:cursor-grabbing"
         aria-label="Zum Sortieren ziehen"
         title="Ziehen zum Sortieren"
       >
-        ⠿
+        <Icon icon={GripVertical} />
       </button>
 
       <form action={action} className="flex flex-1 items-center gap-2">

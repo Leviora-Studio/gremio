@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Leviora Studio
 
 import { requireAdmin } from "@/lib/auth";
-import { Nav } from "@/components/Nav";
+import { AppShell } from "@/components/shell/AppShell";
 import { AdminTabs } from "@/components/AdminTabs";
 
 export const metadata = { title: "Admin Panel — Gremio" };
@@ -14,13 +14,15 @@ export default async function AdminLayout({
 }) {
   const user = await requireAdmin();
   return (
-    <div className="min-h-screen">
-      <Nav user={user} />
-      <div className="mx-auto w-full px-4 pb-24 pt-6 sm:px-6 lg:px-8 md:pb-6">
-        <h1 className="mb-4 text-2xl font-bold">Admin Panel</h1>
-        <AdminTabs />
-        {children}
+    <AppShell user={user}>
+      <div className="mx-auto max-w-wide">
+        <h1 className="text-2xl font-semibold text-primary">Admin Panel</h1>
+        <p className="mt-1 text-sm text-secondary">Nutzer, Ressourcen, öffentliche Formulare und Systemeinstellungen verwalten.</p>
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-8">
+          <AdminTabs />
+          <div className="min-w-0">{children}</div>
+        </div>
       </div>
-    </div>
+    </AppShell>
   );
 }

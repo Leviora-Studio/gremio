@@ -147,19 +147,20 @@ export const DEFAULT_PRIORITIES: { label: string; color: string }[] = [
 // Auswählbare Badge-Farben für Prioritäten (im Admin-Panel anpassbar).
 // Die Klassen müssen statisch im Quelltext stehen, damit Tailwind sie behält.
 export const PRIORITY_COLOR_OPTIONS = [
-  { value: "slate", label: "Grau", badge: "bg-slate-100 text-slate-600" },
-  { value: "blue", label: "Blau", badge: "bg-blue-100 text-blue-700" },
-  { value: "green", label: "Grün", badge: "bg-green-100 text-green-700" },
-  { value: "amber", label: "Gelb", badge: "bg-amber-100 text-amber-700" },
-  { value: "orange", label: "Orange", badge: "bg-orange-100 text-orange-700" },
-  { value: "red", label: "Rot", badge: "bg-red-100 text-red-700" },
-  { value: "violet", label: "Violett", badge: "bg-violet-100 text-violet-700" },
+  // Weiches Badge-Schema (DESIGN.md §3.3): Fläche 50, Text 800, Ring 200.
+  { value: "slate", label: "Grau", badge: "bg-slate-50 text-slate-700 ring-1 ring-inset ring-slate-200" },
+  { value: "blue", label: "Blau", badge: "bg-blue-50 text-blue-800 ring-1 ring-inset ring-blue-200" },
+  { value: "green", label: "Grün", badge: "bg-green-50 text-green-800 ring-1 ring-inset ring-green-200" },
+  { value: "amber", label: "Gelb", badge: "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200" },
+  { value: "orange", label: "Orange", badge: "bg-orange-50 text-orange-800 ring-1 ring-inset ring-orange-200" },
+  { value: "red", label: "Rot", badge: "bg-red-50 text-red-800 ring-1 ring-inset ring-red-200" },
+  { value: "violet", label: "Violett", badge: "bg-violet-50 text-violet-800 ring-1 ring-inset ring-violet-200" },
 ] as const;
 
 export function priorityBadgeClass(color: string): string {
   return (
     PRIORITY_COLOR_OPTIONS.find((o) => o.value === color)?.badge ??
-    "bg-slate-100 text-slate-600"
+    "bg-slate-50 text-slate-700 ring-1 ring-inset ring-slate-200"
   );
 }
 

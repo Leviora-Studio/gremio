@@ -65,7 +65,7 @@ export async function ApplicationLocationsSettings({module}:{module:ApplicationM
       <CreateLocationForm module={module}/>
 
       {allBoards.length === 0 && (
-        <p className="rounded bg-amber-50 p-3 text-sm text-amber-700">
+        <p className="rounded-lg border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800">
           {module==="finance"?"Es gibt noch keine Antragsboards. Erstelle zuerst ein Antragsboard im Admin Panel.":"Es gibt noch keine Boards. Lege zuerst ein Board an, um Standorte darauf zu routen."}
         </p>
       )}

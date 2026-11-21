@@ -3,6 +3,8 @@
 
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
+import { CircleCheck, Send } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FileInput } from "@/components/FileInput";
@@ -57,7 +59,7 @@ export function PublicContractSection({
   return (
     <div className="card mt-6 space-y-4 p-6">
       <div>
-        <h2 className="font-semibold">Leihvertrag</h2>
+        <h2 className="text-base font-semibold text-primary">Leihvertrag</h2>
         <p className="text-sm text-slate-500">
           {isPast
             ? "Hier findest du weiterhin die Vertragsunterlagen zu diesem Vorgang."
@@ -125,7 +127,7 @@ export function PublicContractSection({
                   filename={d.filename}
                   mime={d.mime}
                   src={`/api/inventar/status/${token}/attachment/${d.id}`}
-                  label={`📎 ${d.filename}`}
+                  label={d.filename}
                   className="text-sm text-brand-600 hover:underline"
                 />
               </li>
@@ -145,7 +147,7 @@ export function PublicContractSection({
             Vertrag ein.
           </p>
           <SubmitButton className="btn-success" disabled={signed.length === 0}>
-            ✓ Vertrag einsenden
+            <Icon icon={Send} /> Vertrag einsenden
           </SubmitButton>
           {signed.length === 0 && (
             <p className="text-xs text-slate-500">
@@ -159,8 +161,8 @@ export function PublicContractSection({
       )}
 
       {submitted && (
-        <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
-          ✓ Vertrag eingesendet — vielen Dank! Deine Unterlagen werden geprüft.
+        <div className="rounded-lg border border-success-200 bg-success-50 px-4 py-3 text-sm text-success-800">
+          <Icon icon={CircleCheck} size={14} className="mr-1 inline align-[-2px]" />Vertrag eingesendet — vielen Dank! Deine Unterlagen werden geprüft.
         </div>
       )}
     </div>

@@ -70,7 +70,7 @@ export function LoanContractUpload({
                 label={`${KIND_LABEL[d.kind] ?? "Datei"}: ${d.filename}`}
                 className="truncate text-brand-600 hover:underline"
               />
-              <span className="flex shrink-0 items-center gap-2 text-xs text-slate-400">
+              <span className="flex shrink-0 items-center gap-2 text-xs text-muted">
                 {d.uploadedBy == null ? "vom Entleiher" : "bereitgestellt"}
                 {canEdit && <DeleteConfirm action={deleteInventoryAttachmentConfirmedAction.bind(null,d.id)} wordInModal recycleBin={false} compact buttonLabel="löschen" buttonClassName="text-slate-400 hover:text-red-600" title="Inventardatei endgültig löschen" message="Diese Datei wird endgültig entfernt. Diese Aktion kann nicht rückgängig gemacht werden."/>}
               </span>

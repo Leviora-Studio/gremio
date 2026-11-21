@@ -38,7 +38,7 @@ export default async function FinanceTemplatesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="mb-1 text-lg font-semibold">Finanz-Templates</h2>
+        <h2 className="mb-1 text-lg font-semibold text-primary">Finanz-Templates</h2>
         <p className="text-sm text-slate-500">
           Haushaltsplan-Vorlagen, die beim Anlegen einer Finanzübersicht
           ausgewählt werden können.
@@ -70,7 +70,7 @@ export default async function FinanceTemplatesPage() {
               {t.description && (
                 <div className="text-sm text-slate-500">{t.description}</div>
               )}
-              <div className="text-xs text-slate-400">
+              <div className="text-xs text-muted">
                 {t.items} Position(en)
               </div>
             </div>

@@ -40,7 +40,7 @@ export function InstructionFormSettings({
       </p>
 
       {hasTemplate && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-slate-200 px-3 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2">
           <div className="min-w-0 text-sm">
             <a
               href={`/api/board/${boardId}/instruction-template`}
@@ -51,7 +51,7 @@ export function InstructionFormSettings({
               {config.filename}
             </a>
             {config.size != null && (
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-muted">
                 {Math.max(1, Math.round(config.size / 1024))} KB
               </span>
             )}
@@ -70,13 +70,13 @@ export function InstructionFormSettings({
       )}
 
       <form action={action} className="space-y-4">
-        <label className="flex items-center gap-2 text-sm font-medium">
+        <label className="flex items-center gap-3 text-sm font-medium">
           <input
             type="checkbox"
             name="enabled"
             defaultChecked={config.enabled}
             disabled={pending || (!hasTemplate && !selected)}
-            className="h-4 w-4"
+            className="switch"
           />
           Anweisungsformular für dieses Board aktiv
         </label>
@@ -98,7 +98,7 @@ export function InstructionFormSettings({
             disabled={pending}
             onSelect={() => setSelected(true)}
           />
-          <p className="mt-1 text-xs text-slate-400">PDF, maximal 25 MB</p>
+          <p className="mt-1 text-xs text-muted">PDF, maximal 25 MB</p>
         </div>
 
         <SubmitButton className="btn-primary">

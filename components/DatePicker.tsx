@@ -5,6 +5,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { Icon } from "./ui/Icon";
 import { AnchoredPopover } from "./AnchoredPopover";
 
 const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
@@ -135,46 +137,45 @@ export function DatePicker({
         disabled={disabled}
         onClick={() => !disabled && setOpen((o) => !o)}
         className={clsx(
-          "flex h-10 w-full items-center justify-between gap-2 rounded-md border border-slate-300 bg-white px-3 text-left text-sm shadow-sm focus-visible:border-brand-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-500",
-          disabled && "cursor-not-allowed bg-slate-50 opacity-60",
+          "flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-strong bg-surface px-3 text-left text-sm tabular-nums text-primary shadow-xs transition-[border-color,box-shadow] duration-fast hover:border-neutral-400 focus:outline-none focus-visible:border-brand-500 focus-visible:shadow-focus",
+          open && "border-brand-500 shadow-focus",
+          disabled && "cursor-not-allowed border-subtle bg-neutral-50 text-secondary hover:border-subtle",
         )}
       >
-        <span className={clsx(!current && "text-slate-400")}>
+        <span className={clsx(!current && "text-disabled")}>
           {current ? formatDE(current) : placeholder}
         </span>
-        <span aria-hidden className="text-slate-400">
-          📅
-        </span>
+        <Icon icon={CalendarDays} className="text-muted" />
       </button>
 
       {open && (
         <AnchoredPopover anchor={ref} width={288} enabled={portal}>
-        <div ref={menuRef} role="dialog" aria-label={ariaLabel ? `${ariaLabel}: Kalender` : "Kalender"} onKeyDown={e => { if (e.key === "Escape") { e.stopPropagation(); setOpen(false); ref.current?.querySelector("button")?.focus(); } }} className={`${portal ? "w-full" : "absolute z-30 mt-1 w-72"} rounded-md border border-slate-200 bg-white p-3 shadow-lg`}>
+        <div ref={menuRef} role="dialog" aria-label={ariaLabel ? `${ariaLabel}: Kalender` : "Kalender"} onKeyDown={e => { if (e.key === "Escape") { e.stopPropagation(); setOpen(false); ref.current?.querySelector("button")?.focus(); } }} className={`${portal ? "w-full" : "absolute z-popover mt-1 w-72"} animate-pop-in rounded-xl border border-subtle bg-surface p-3 shadow-lg`}>
           <div className="mb-2 flex items-center justify-between">
             <button
               type="button"
               onClick={() => setView(new Date(year, month - 1, 1))}
-              className="rounded p-1 text-slate-500 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-30"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-secondary hover:bg-neutral-100 hover:text-primary disabled:cursor-not-allowed disabled:opacity-30"
               aria-label="Vorheriger Monat"
               disabled={!!minDate&&toISO(new Date(year,month,0))<minDate}
             >
-              ‹
+              <Icon icon={ChevronLeft} />
             </button>
-            <span className="text-sm font-medium">
+            <span className="text-sm font-semibold text-primary">
               {MONTHS[month]} {year}
             </span>
             <button
               type="button"
               onClick={() => setView(new Date(year, month + 1, 1))}
-              className="rounded p-1 text-slate-500 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-30"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-secondary hover:bg-neutral-100 hover:text-primary disabled:cursor-not-allowed disabled:opacity-30"
               aria-label="Nächster Monat"
               disabled={!!maxDate&&toISO(new Date(year,month+1,1))>maxDate}
             >
-              ›
+              <Icon icon={ChevronRight} />
             </button>
           </div>
 
-          <div className="mb-1 grid grid-cols-7 gap-1 text-center text-xs text-slate-400">
+          <div className="mb-1 grid grid-cols-7 gap-1 text-center text-xs font-medium text-muted">
             {WEEKDAYS.map((w) => (
               <div key={w}>{w}</div>
             ))}
@@ -189,13 +190,13 @@ export function DatePicker({
                   disabled={!allowed(toISO(d))}
                   onClick={() => commit(toISO(d))}
                   className={clsx(
-                    "h-8 rounded text-sm disabled:cursor-not-allowed disabled:text-slate-300",
+                    "h-9 rounded-lg text-sm tabular-nums transition-colors duration-fast disabled:cursor-not-allowed disabled:text-disabled disabled:hover:bg-transparent",
                     sameDay(d, selected)
-                      ? "bg-brand-600 font-medium text-white"
-                      : "hover:bg-brand-50",
+                      ? "bg-brand-600 font-semibold text-white"
+                      : "text-primary hover:bg-neutral-100",
                     !sameDay(d, selected) &&
                       sameDay(d, today) &&
-                      "ring-1 ring-brand-300",
+                      "font-semibold text-brand-700 ring-1 ring-inset ring-brand-300",
                   )}
                 >
                   {d.getDate()}
@@ -206,19 +207,19 @@ export function DatePicker({
             )}
           </div>
 
-          <div className="mt-2 flex justify-between border-t border-slate-100 pt-2">
+          <div className="mt-2 flex justify-between border-t border-subtle pt-2">
             <button
               type="button"
               disabled={!allowed(toISO(today))}
               onClick={() => commit(toISO(new Date()))}
-              className="text-xs font-medium text-brand-600 hover:underline disabled:cursor-not-allowed disabled:text-slate-300 disabled:no-underline"
+              className="rounded-md px-2 py-1 text-small font-medium text-link hover:bg-brand-50 disabled:cursor-not-allowed disabled:text-disabled disabled:hover:bg-transparent"
             >
               Heute
             </button>
             <button
               type="button"
               onClick={() => commit("")}
-              className="text-xs text-slate-500 hover:underline"
+              className="rounded-md px-2 py-1 text-small text-secondary hover:bg-neutral-100 hover:text-primary"
             >
               Löschen
             </button>

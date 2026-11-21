@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
+import { BackLink } from "@/components/ui/BackLink";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
-import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { financePlanItems } from "@/lib/db/schema";
@@ -14,8 +14,8 @@ export default async function FinancePlanPage({ params }: { params: Promise<{ id
   const { fb } = await requireFinanceWrite(Number((await params).id));
   const items = await db.select().from(financePlanItems).where(trashAnd(activeRows.financePlanItems, eq(financePlanItems.financeBoardId, fb.id))).orderBy(asc(financePlanItems.position));
   return <div className="space-y-5">
-    <Link href={`/finanzen/${fb.id}`} className="text-sm text-brand-600">← {fb.name}</Link>
-    <h1 className="text-2xl font-bold">Haushaltsplan bearbeiten</h1>
+    <BackLink href={`/finanzen/${fb.id}`}>{fb.name}</BackLink>
+    <h1 className="text-2xl font-semibold text-primary">Haushaltsplan bearbeiten</h1>
     <FinancePlanConfirmation boardId={fb.id}><FinancePlanEditor fbId={fb.id} items={items} /></FinancePlanConfirmation>
   </div>;
 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { BackLink } from "@/components/ui/BackLink";
 import Link from "next/link";
 import { requireInventoryBoardAccess } from "@/lib/inventory";
 import { listInventoryItems } from "@/lib/inventory-items";
@@ -25,13 +26,8 @@ export default async function InventoryArchivePage({
   return (
     <div className="space-y-5">
       <div>
-        <Link
-          href={`/intern/inventar/${board.id}`}
-          className="text-sm text-brand-600"
-        >
-          ← {board.name}
-        </Link>
-        <h1 className="text-2xl font-bold">Archiv</h1>
+        <BackLink href={`/intern/inventar/${board.id}`}>{board.name}</BackLink>
+        <h1 className="text-2xl font-semibold text-primary">Archiv</h1>
         <p className="text-sm text-slate-500">
           Defekte und verloren gegangene Gegenstände — zur Nachvollziehbarkeit.
           Über den Gegenstand lässt sich der Zustand wieder ändern.
@@ -39,14 +35,14 @@ export default async function InventoryArchivePage({
       </div>
 
       {items.length === 0 ? (
-        <div className="card p-8 text-center text-slate-500">
+        <div className="card px-6 py-12 text-center text-sm text-muted">
           Keine archivierten Gegenstände.
         </div>
       ) : (
         <div className="card overflow-x-auto p-0">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
                 <th className="px-3 py-2 font-medium">Bezeichnung</th>
                 <th className="px-3 py-2 font-medium">Inv.-Nr.</th>
                 <th className="px-3 py-2 font-medium">Zustand</th>

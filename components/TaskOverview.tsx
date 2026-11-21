@@ -3,6 +3,9 @@
 
 "use client";
 
+import { CalendarDays, ChevronDown, Clock, Columns3, GripVertical, ListChecks, SlidersHorizontal } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
+import { EmptyState } from "@/components/ui/EmptyState";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -154,92 +157,87 @@ export function TaskOverview({
       <Link
         key={c.id}
         href={`/intern/card/${c.id}`}
-        className="block rounded-md border border-slate-200 bg-white p-3 transition hover:border-brand-300 hover:bg-brand-50/40"
+        className="group flex flex-col gap-1.5 px-4 py-3 transition-colors duration-fast hover:bg-surface-hover focus-visible:bg-selected focus-visible:outline-none sm:flex-row sm:items-center sm:gap-4"
       >
-        <p className="truncate font-medium text-slate-800">
-          {has("number") && c.number ? (
-            <span className="text-slate-400">{c.number} · </span>
-          ) : null}
-          {c.title}
-        </p>
-        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="rounded bg-brand-100 px-1.5 py-0.5 font-medium text-brand-700">
-            {c.boardName}
-          </span>
-          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-600">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-primary group-hover:text-brand-700">
+            {has("number") && c.number ? (
+              <span className="font-mono text-small font-normal text-muted">{c.number} · </span>
+            ) : null}
+            {c.title}
+          </p>
+          <p className="mt-0.5 truncate text-xs text-muted">
             {c.statusName}
-          </span>
+            {has("applicant") && c.applicant ? ` · ${c.applicant}` : ""}
+            {has("budget_title") && c.budgetTitle ? ` · HHT ${c.budgetTitle}` : ""}
+            {has("account") && c.accountName ? ` · ${c.accountName}` : ""}
+          </p>
+          {has("notes") && c.notes && (
+            <p className="mt-1 line-clamp-2 text-xs text-muted">{c.notes}</p>
+          )}
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5 text-xs">
           {has("priority") && prio && (
             <span
-              className={`rounded px-1.5 py-0.5 font-medium ${priorityBadgeClass(prio.color)}`}
+              className={`inline-flex h-6 items-center rounded-md px-2 font-medium ${priorityBadgeClass(prio.color)}`}
             >
               {prio.label}
             </span>
           )}
           {has("deadline") && c.deadline && (
             <span
-              className={`rounded px-1.5 py-0.5 ${
+              className={`inline-flex h-6 items-center gap-1 rounded-md px-2 tabular-nums ${
                 overdue
-                  ? "bg-red-100 font-medium text-red-700"
-                  : "bg-slate-100 text-slate-600"
+                  ? "bg-danger-50 font-medium text-danger-800 ring-1 ring-inset ring-danger-200"
+                  : "bg-neutral-100 text-secondary"
               }`}
+              title={overdue ? "Überfällig" : "Deadline"}
             >
-              ⏱ {c.deadline}
+              <Icon icon={Clock} size={14} /> {c.deadline}
             </span>
           )}
           {has("meeting") && c.meeting && (
-            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-600">
-              🗓 {c.meeting}
+            <span className="inline-flex h-6 items-center gap-1 rounded-md bg-neutral-100 px-2 tabular-nums text-secondary" title="Sitzung">
+              <Icon icon={CalendarDays} size={14} /> {c.meeting}
             </span>
           )}
-          {has("applicant") && c.applicant && (
-            <span className="text-slate-500">{c.applicant}</span>
-          )}
-          {has("budget_title") && c.budgetTitle && (
-            <span className="text-slate-500">HHT {c.budgetTitle}</span>
-          )}
-          {has("account") && c.accountName && (
-            <span className="text-slate-500">{c.accountName}</span>
-          )}
           {has("approved_amount") && c.approvedAmount != null && (
-            <span className="text-slate-500">gen. {formatCents(c.approvedAmount)}</span>
+            <span className="tabular-nums text-muted">gen. {formatCents(c.approvedAmount)}</span>
           )}
           {has("actual_amount") && c.actualAmount != null && (
-            <span className="text-slate-500">getät. {formatCents(c.actualAmount)}</span>
+            <span className="tabular-nums text-muted">getät. {formatCents(c.actualAmount)}</span>
           )}
         </div>
-        {has("notes") && c.notes && (
-          <p className="mt-1 line-clamp-2 text-xs text-slate-500">{c.notes}</p>
-        )}
       </Link>
     );
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold">Meine Aufgaben</h2>
-          <p className="text-sm text-slate-500">
+          <h2 className="text-lg font-semibold text-primary">Meine Aufgaben</h2>
+          <p className="mt-0.5 text-small text-muted">
             {filtered.length} von {cards.length} mir zugewiesenen Karten
           </p>
         </div>
         <button
           type="button"
           onClick={() => setShowSettings((v) => !v)}
-          className="btn-secondary"
+          aria-expanded={showSettings}
+          className="btn-ghost btn-sm"
         >
-          ⚙ Anzeige anpassen
+          <Icon icon={SlidersHorizontal} />
+          Anzeige anpassen
         </button>
       </div>
 
       {showSettings && (
-        <div className="card space-y-3 p-4">
-          <p className="text-sm text-slate-600">
-            Wähle, welche Boards einbezogen werden, und ziehe sie am{" "}
-            <span className="font-mono">⠿</span> in deine{" "}
-            <strong>Wunschreihenfolge</strong> (gilt für „Sortieren: Board").{" "}
-            <strong>Klicke ein Board</strong>, um Spalten &amp; Felder zu wählen.
+        <div className="card animate-pop-in space-y-3 p-4">
+          <p className="text-small text-secondary">
+            Wähle, welche Boards einbezogen werden, und ziehe sie am Griff in deine{" "}
+            <strong className="font-semibold text-primary">Wunschreihenfolge</strong> (gilt für „Sortieren: Board").{" "}
+            <strong className="font-semibold text-primary">Klicke ein Board</strong>, um Spalten &amp; Felder zu wählen.
           </p>
           <DndContext
             id="dnd-task-overview"
@@ -268,23 +266,26 @@ export function TaskOverview({
       )}
 
       {filtered.length === 0 ? (
-        <div className="card p-8 text-center text-slate-500">
-          {cards.length === 0
-            ? "Dir sind aktuell keine Karten zugewiesen."
-            : "Keine Karten passen zu deiner Auswahl (Einstellungen anpassen)."}
+        <div className="card">
+          <EmptyState
+            icon={ListChecks}
+            title={cards.length === 0 ? "Keine Aufgaben" : "Keine Treffer"}
+            description={cards.length === 0
+              ? "Dir sind aktuell keine Karten zugewiesen."
+              : "Keine Karten passen zu deiner Auswahl (Einstellungen anpassen)."}
+          />
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {boardGroups.map((g) => (
-            <div key={g.board.id} className="space-y-2">
-              <div className="flex items-center gap-2 border-b border-slate-200 pb-1">
-                <span className="rounded bg-brand-100 px-2 py-0.5 text-sm font-semibold text-brand-700">
-                  {g.board.name}
-                </span>
-                <span className="text-xs text-slate-400">{g.items.length}</span>
+            <section key={g.board.id} className="card overflow-hidden" aria-label={g.board.name}>
+              <div className="flex items-center gap-2 border-b border-subtle bg-neutral-25 px-4 py-2.5">
+                <Icon icon={Columns3} className="text-muted" />
+                <span className="truncate text-sm font-semibold text-primary">{g.board.name}</span>
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-neutral-150 px-1.5 text-2xs font-semibold tabular-nums text-secondary">{g.items.length}</span>
               </div>
-              {g.items.map(renderCard)}
-            </div>
+              <div className="divide-y divide-subtle">{g.items.map(renderCard)}</div>
+            </section>
           ))}
         </div>
       )}
@@ -317,20 +318,20 @@ function SortableBoardRow({
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`rounded-md border border-slate-200 bg-white ${isDragging ? "opacity-60 shadow-lg" : ""}`}
+      className={`rounded-lg border border-subtle bg-surface ${isDragging ? "shadow-md ring-2 ring-brand-400" : ""}`}
     >
       <details className="collapsible">
-        <summary className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm font-medium hover:bg-slate-50">
+        <summary className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-primary hover:bg-surface-hover">
           <span
             ref={setActivatorNodeRef}
             {...attributes}
             {...listeners}
             onClick={(e) => e.stopPropagation()}
-            className="cursor-grab select-none text-slate-400 active:cursor-grabbing"
+            className="inline-flex cursor-grab touch-none select-none text-disabled hover:text-secondary active:cursor-grabbing"
             title="Ziehen zum Sortieren"
             aria-label="Board sortieren"
           >
-            ⠿
+            <Icon icon={GripVertical} />
           </span>
           <input
             type="checkbox"
@@ -341,16 +342,14 @@ function SortableBoardRow({
           />
           <span className="flex-1">{board.name}</span>
           {bp.enabled && (
-            <span className="text-xs font-normal text-brand-600">
+            <span className="text-xs font-normal text-link">
               Spalten &amp; Felder
             </span>
           )}
-          <span className="chev text-slate-400 transition-transform" aria-hidden>
-            ▾
-          </span>
+          <Icon icon={ChevronDown} className="chev text-muted transition-transform duration-base" />
         </summary>
         {bp.enabled && (
-          <div className="space-y-3 border-t border-slate-100 px-3 py-3">
+          <div className="space-y-3 border-t border-subtle px-3 py-3">
             <CheckGroup
               title="Spalten"
               onAll={() => onChange({ ...bp, excludedStatusIds: [] })}
@@ -406,18 +405,18 @@ function CheckGroup({
   return (
     <div>
       <div className="mb-1 flex items-center gap-2">
-        <p className="text-xs font-semibold uppercase text-slate-400">{title}</p>
+        <p className="text-xs font-medium text-muted">{title}</p>
         <button
           type="button"
-          className="text-xs text-brand-600 hover:underline"
+          className="text-xs font-medium text-link hover:underline"
           onClick={onAll}
         >
           alle
         </button>
-        <span className="text-xs text-slate-300">·</span>
+        <span className="text-xs text-disabled">·</span>
         <button
           type="button"
-          className="text-xs text-slate-500 hover:underline"
+          className="text-xs text-secondary hover:underline"
           onClick={onNone}
         >
           keine
@@ -425,7 +424,7 @@ function CheckGroup({
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
         {items.map((it) => (
-          <label key={it.key} className="flex items-center gap-1.5 text-sm">
+          <label key={it.key} className="flex items-center gap-1.5 text-sm text-primary">
             <input
               type="checkbox"
               checked={it.checked}

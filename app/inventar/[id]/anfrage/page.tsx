@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
-import Link from "next/link";
+import { BackLink } from "@/components/ui/BackLink";
 import { notFound } from "next/navigation";
 import { makeFormGuard } from "@/lib/antispam";
 import { getPublicInventoryBoardById } from "@/lib/inventory-public";
@@ -83,26 +83,24 @@ export default async function PublicLoanRequestPage({
   const guard = await makeFormGuard();
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
+    <main className="mx-auto max-w-public px-4 pb-16 pt-8 sm:pt-10">
       <div className="mb-6">
-        <Link href={`/inventar/${board.id}`} className="text-sm text-brand-600">
-          ← {board.name}
-        </Link>
-        <h1 className="text-2xl font-bold">Ausleihe anfragen</h1>
+        <BackLink href={`/inventar/${board.id}`}>{board.name}</BackLink>
+        <h1 className="text-3xl font-semibold text-primary">Ausleihe anfragen</h1>
       </div>
-      <p className="mb-6 text-slate-600">
+      <p className="mb-8 mt-2 max-w-prose text-base text-secondary">
         Du fragst <strong className="text-slate-800">{target.name}</strong> an.
         Nach dem Absenden erhältst du einen Link, über den du den Status
         verfolgen kannst.
       </p>
 
       {target.available === 0 ? (
-        <div className="card p-6 text-slate-600">
+        <div className="card px-6 py-10 text-center text-sm text-muted">
           Von diesem Gegenstand ist aktuell nichts verfügbar. Schau später noch
           einmal vorbei.
         </div>
       ) : (
-        <div className="card p-6">
+        <div className="card p-5 sm:p-7">
           <PublicLoanRequestForm
             boardId={board.id}
             target={target}

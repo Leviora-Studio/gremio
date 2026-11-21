@@ -37,6 +37,9 @@ import type { PriorityOption } from "@/lib/priorities";
 import { Avatar } from "@/components/Avatar";
 import { Select } from "@/components/Select";
 import { BoardViews, type BoardView } from "./BoardViews";
+import { Banknote, CalendarDays, CircleCheckBig, Clock, CloudUpload, FilePlus2, Lock, LockKeyhole, Receipt, RotateCcw, Search, X } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
+import { segmentClass, segmentedGroupClass } from "@/components/ui/Segmented";
 
 type PriorityMap = Record<number, { label: string; color: string }>;
 
@@ -56,7 +59,13 @@ export type KanbanCard = {
   searchText: string; // serverseitig: alle durchsuchbaren Felder, lowercase
 };
 
-type StatusCol = { id: number; name: string; isArchiveTrigger: boolean };
+type StatusCol = {
+  id: number;
+  name: string;
+  isArchiveTrigger: boolean;
+  /** Display-only column markers (DESIGN.md §8.5). */
+  markers?: { lock?: boolean; done?: boolean; receipt?: boolean; receiptTarget?: boolean; completed?: boolean };
+};
 type Member = {
   id: number;
   username: string;
@@ -305,21 +314,26 @@ export function KanbanBoard({
 
   return (
     <div data-live-refresh-block={activeId!=null}>
-      <div className="mb-4 flex flex-wrap gap-1" role="group" aria-label="Board-Ansicht">
-        {([["kanban", "Kanban"], ["list", "Liste"], ["table", "Tabelle"], ["calendar", "Kalender"]] as const).map(([key, label]) => (
-          <button key={key} type="button" aria-pressed={view === key}
-            className={view === key ? "btn-primary" : "btn-secondary"} onClick={() => changeView(key)}>{label}</button>
-        ))}
-      </div>
-      <div data-live-refresh-filter className="mb-3 flex flex-wrap items-end gap-2">
-        <div className="w-full sm:w-56">
-          <label className="label">Suche</label>
-          <input
-            className="input"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Alle Felder durchsuchen …"
-          />
+      <div data-live-refresh-filter className="mb-4 flex flex-wrap items-end gap-x-3 gap-y-3">
+        <div className={segmentedGroupClass} role="group" aria-label="Board-Ansicht">
+          {([["kanban", "Kanban"], ["list", "Liste"], ["table", "Tabelle"], ["calendar", "Kalender"]] as const).map(([key, label]) => (
+            <button key={key} type="button" aria-pressed={view === key}
+              className={segmentClass(view === key)} onClick={() => changeView(key)}>{label}</button>
+          ))}
+        </div>
+        <div className="w-full sm:w-64">
+          <label className="sr-only" htmlFor="board-search">Suche</label>
+          <div className="relative">
+            <Icon icon={Search} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+            <input
+              id="board-search"
+              className="input pl-9"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Alle Felder durchsuchen …"
+              aria-label="Suche"
+            />
+          </div>
         </div>
         {showAssigneeFilter && (
           <div className="w-full sm:w-48">
@@ -343,10 +357,10 @@ export function KanbanBoard({
         {(showPriorityFilter || showOverdueFilter) && (
           <div className="flex w-full items-end gap-2 sm:contents">
             {showPriorityFilter && (
-              <div className="flex-1 sm:w-40 sm:flex-none">
+              <div className="flex-1 sm:w-44 sm:flex-none">
                 <label className="label">Priorität</label>
                 <Select
-                  value={fPriority}
+                      value={fPriority}
                   onChange={setFPriority}
                   options={[
                     { value: "", label: "Alle" },
@@ -359,10 +373,13 @@ export function KanbanBoard({
               </div>
             )}
             {showOverdueFilter && (
-              <label className="btn-secondary shrink-0 cursor-pointer select-none">
+              <label className={clsx(
+                "inline-flex h-10 shrink-0 cursor-pointer select-none items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors duration-fast",
+                fOverdue ? "border-danger-200 bg-danger-50 text-danger-800" : "border-strong bg-surface text-secondary hover:text-primary",
+              )}>
                 <input
                   type="checkbox"
-                  className="mr-2"
+                  className="h-4 w-4"
                   checked={fOverdue}
                   onChange={(e) => setFOverdue(e.target.checked)}
                 />
@@ -374,7 +391,7 @@ export function KanbanBoard({
         {filtersActive && (
           <button
             type="button"
-            className="btn-secondary"
+            className="btn-ghost"
             onClick={() => {
               setQ("");
               setFPriority("");
@@ -382,13 +399,14 @@ export function KanbanBoard({
               setFOverdue(false);
             }}
           >
+            <Icon icon={RotateCcw} />
             Zurücksetzen
           </button>
         )}
       </div>
 
       {moveError && <p role="alert" className="mb-3 text-sm text-red-700">{moveError}</p>}
-      {view === "kanban" && filtersActive && firstMatchingStatus == null && <p role="status" className="mb-3 text-sm text-slate-500">Keine Karten für die aktuelle Auswahl.</p>}
+      {view === "kanban" && filtersActive && firstMatchingStatus == null && <p role="status" className="mb-3 flex items-center gap-2 text-sm text-muted"><Icon icon={X} />Keine Karten für die aktuelle Auswahl.</p>}
       {view !== "kanban" ? (
         <BoardViews officeMoveRules={officeMoveRules} canEdit={canEdit} resultFocusKey={resultFocusKey} view={view} cards={statuses.flatMap(st => (cols[st.id] ?? []).flatMap(id => {
           const card = cardById.get(id);
@@ -414,7 +432,7 @@ export function KanbanBoard({
           justDragged.current = false;
         }}
       >
-        <div ref={kanbanViewport} className="flex gap-4 overflow-x-auto pb-4" aria-label="Kanban-Spalten">
+        <div ref={kanbanViewport} className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-4 md:-mx-6 md:px-6 xl:-mx-8 xl:px-8" aria-label="Kanban-Spalten">
           {statuses.map((st) => {
             const ids = (cols[st.id] ?? []).filter((id) => {
               const c = cardById.get(id);
@@ -470,23 +488,38 @@ function Column({
   onOpen: (id: number) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `col-${status.id}` });
+  const markers: { icon: typeof Lock; label: string }[] = [
+    ...(status.isArchiveTrigger ? [{ icon: CloudUpload, label: "Nextcloud-Archiv-Trigger" }] : []),
+    ...(status.markers?.lock ? [{ icon: Lock, label: "Sperrspalte" }] : []),
+    ...(status.markers?.completed ? [{ icon: Banknote, label: "Zahlungsabschluss" }] : []),
+    ...(status.markers?.done ? [{ icon: CircleCheckBig, label: "Done-Spalte (automatisches Archiv)" }] : []),
+    ...(status.markers?.receipt ? [{ icon: Receipt, label: "Quittungsquelle" }] : []),
+    ...(status.markers?.receiptTarget ? [{ icon: Receipt, label: "Ziel nach Quittungseinreichung" }] : []),
+  ];
   return (
     <div
       ref={setNodeRef}
       data-status-id={status.id}
       className={clsx(
-        "flex w-80 shrink-0 flex-col rounded-lg border bg-slate-100/60 p-2",
-        isOver ? "border-brand-400 bg-brand-50" : "border-slate-200",
+        "flex w-[296px] shrink-0 flex-col rounded-xl p-2 transition-[background-color,box-shadow] duration-fast md:max-h-[calc(100vh-15rem)]",
+        isOver ? "bg-brand-50/70 ring-1 ring-brand-200" : "bg-sunken",
       )}
     >
-      <div className="mb-2 flex items-center justify-between px-1">
-        <h3 className="text-sm font-semibold text-slate-700">{status.name}</h3>
-        <span className="rounded bg-slate-200 px-1.5 text-xs text-slate-600">
-          {cardIds.length}
-        </span>
+      <div className="mb-2 flex h-8 shrink-0 items-center justify-between gap-2 px-1.5">
+        <h3 className="min-w-0 truncate text-sm font-semibold text-primary" title={status.name}>{status.name}</h3>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {markers.map((marker) => (
+            <span key={marker.label} title={marker.label} aria-label={marker.label} role="img" className="text-muted">
+              <Icon icon={marker.icon} size={14} />
+            </span>
+          ))}
+          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-neutral-150 px-1.5 text-2xs font-semibold tabular-nums text-secondary">
+            {cardIds.length}
+          </span>
+        </div>
       </div>
       <SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
-        <div className="flex min-h-[60px] flex-1 flex-col gap-2">
+        <div className="-mx-1 flex min-h-[64px] flex-1 flex-col gap-2 px-1 pb-1 md:overflow-y-auto">
           {cardIds.map((id) => {
             const c = cardById.get(id);
             return c ? (
@@ -535,15 +568,15 @@ function SortableCard({
       {...listeners}
       onClick={() => onOpen(card.id)}
       className={clsx(
-        "rounded-md border p-3 shadow-sm",
+        "rounded-lg border bg-surface p-3 shadow-xs transition-[border-color,box-shadow] duration-fast hover:shadow-sm",
         canEdit ? "cursor-grab touch-none active:cursor-grabbing" : "cursor-pointer",
-        card.pendingLock ? "border-red-500 bg-red-50 ring-1 ring-red-400" : card.resubmitted
-          ? "border-amber-400 bg-amber-50 hover:border-amber-500"
-          : "border-slate-200 bg-white hover:border-brand-300",
-        isDragging && "opacity-40",
+        card.pendingLock ? "border-danger-600 ring-1 ring-danger-600/30" : card.resubmitted
+          ? "border-warning-200 hover:border-warning-600/60"
+          : "border-subtle hover:border-neutral-300",
+        isDragging && "border-2 border-dashed border-brand-300 bg-brand-50/50 shadow-none [&>*]:invisible",
       )}
     >
-      {card.pendingLock && <p className="mb-2 text-xs font-semibold text-red-700">Sperrbestätigung ausstehend</p>}
+      {card.pendingLock && <p className="mb-2 inline-flex h-6 items-center gap-1 rounded-md bg-danger-50 px-2 text-xs font-semibold text-red-700 ring-1 ring-inset ring-danger-200"><Icon icon={LockKeyhole} size={14} />Sperrbestätigung ausstehend</p>}
       <CardView card={card} visibleSet={visibleSet} priorityMap={priorityMap} />
     </div>
   );
@@ -564,71 +597,91 @@ function CardView({
     card.priorityId != null ? priorityMap[card.priorityId] : undefined;
   const overdue =
     card.deadline != null && card.deadline < todayInBerlin();
+  const short = (value: string) => {
+    const [y, m, d] = value.split("-");
+    return y && m && d ? (y === String(new Date().getFullYear()) ? `${d}.${m}.` : `${d}.${m}.${y}`) : value;
+  };
+  const hasMeta =
+    (visibleSet.has("deadline") && !!card.deadline) ||
+    (visibleSet.has("meeting") && !!card.meeting) ||
+    (visibleSet.has("assignee") && card.assignees.length > 0);
   return (
     <div
       className={clsx(
         dragging &&
-          "cursor-grabbing rounded-md border border-slate-200 bg-white p-3 shadow-lg ring-2 ring-brand-400",
+          "rotate-1 cursor-grabbing rounded-lg border border-subtle bg-surface p-3 shadow-md ring-2 ring-brand-400",
       )}
     >
       {visibleSet.has("number") && card.number && (
-        <div className="text-xs font-semibold text-brand-600">{card.number}</div>
+        <div className="mb-0.5 font-mono text-xs text-muted">{card.number}</div>
       )}
-      <div className="text-sm font-medium text-slate-800">{card.title}</div>
+      <div className="line-clamp-3 break-words text-sm font-medium text-primary">{card.title}</div>
       {visibleSet.has("applicant") && card.applicant && (
-        <div className="text-xs text-slate-500">{card.applicant}</div>
+        <div className="mt-0.5 truncate text-small text-secondary">{card.applicant}</div>
       )}
       {visibleSet.has("submitter_email") && card.fields?.submitter_email && (
-        <div className="break-all text-xs text-slate-500">{card.fields.submitter_email}</div>
+        <div className="break-all text-xs text-muted">{card.fields.submitter_email}</div>
       )}
-      <div className="mt-2 flex flex-wrap items-center gap-1">
-        {card.resubmitted && (
-          <span className="rounded bg-amber-200 px-1.5 py-0.5 text-xs font-medium text-amber-800">
-            ● Nachgereicht
-          </span>
-        )}
-        {visibleSet.has("priority") && prio && (
-          <span
-            className={clsx(
-              "rounded px-1.5 py-0.5 text-xs font-medium",
-              priorityBadgeClass(prio.color),
-            )}
-          >
-            {prio.label}
-          </span>
-        )}
-        {visibleSet.has("deadline") && card.deadline && (
-          <span
-            className={clsx(
-              "rounded px-1.5 py-0.5 text-xs",
-              overdue
-                ? "bg-red-100 font-medium text-red-700"
-                : "bg-slate-100 text-slate-600",
-            )}
-          >
-            ⏱ {card.deadline}
-          </span>
-        )}
-        {visibleSet.has("meeting") && card.meeting && (
-          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">
-            📅 {card.meeting}
-          </span>
-        )}
-        {visibleSet.has("assignee") &&
-          card.assignees.map((a) => (
-            <span
-              key={a.id}
-              className="inline-flex items-center gap-1 rounded bg-brand-50 px-1.5 py-0.5 text-xs text-brand-700"
-            >
-              <Avatar
-                username={a.name}
-                src={a.avatarPath ? `/api/avatar/${a.id}` : null}
-                size={16}
-              />
-              {a.name}
+      {(card.resubmitted || (visibleSet.has("priority") && prio)) && (
+        <div className="mt-2 flex flex-wrap items-center gap-1">
+          {card.resubmitted && (
+            <span className="inline-flex h-6 items-center gap-1 rounded-md bg-warning-50 px-2 text-xs font-medium text-warning-800 ring-1 ring-inset ring-warning-200">
+              <Icon icon={FilePlus2} size={14} />
+              Nachgereicht
             </span>
-          ))}
-      </div>
+          )}
+          {visibleSet.has("priority") && prio && (
+            <span
+              className={clsx(
+                "inline-flex h-6 items-center rounded-md px-2 text-xs font-medium",
+                priorityBadgeClass(prio.color),
+              )}
+            >
+              {prio.label}
+            </span>
+          )}
+        </div>
+      )}
+      {hasMeta && (
+        <div className="mt-2.5 flex items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+            {visibleSet.has("deadline") && card.deadline && (
+              <span
+                title={overdue ? `Überfällig · Deadline ${card.deadline}` : `Deadline ${card.deadline}`}
+                className={clsx("inline-flex items-center gap-1 tabular-nums", overdue ? "font-medium text-danger-700" : "text-muted")}
+              >
+                <Icon icon={Clock} size={14} />
+                {short(card.deadline)}
+              </span>
+            )}
+            {visibleSet.has("meeting") && card.meeting && (
+              <span title={`Sitzung ${card.meeting}`} className="inline-flex items-center gap-1 tabular-nums text-muted">
+                <Icon icon={CalendarDays} size={14} />
+                {short(card.meeting)}
+              </span>
+            )}
+          </div>
+          {visibleSet.has("assignee") && card.assignees.length > 0 && (
+            <div className="flex shrink-0 -space-x-1.5" title={card.assignees.map((a) => a.name).join(", ")}>
+              {card.assignees.slice(0, 3).map((a) => (
+                <span key={a.id} className="rounded-full ring-2 ring-surface">
+                  <Avatar
+                    username={a.name}
+                    src={a.avatarPath ? `/api/avatar/${a.id}` : null}
+                    size={24}
+                  />
+                </span>
+              ))}
+              {card.assignees.length > 3 && (
+                <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-neutral-150 px-1 text-2xs font-semibold text-secondary ring-2 ring-surface">
+                  +{card.assignees.length - 3}
+                </span>
+              )}
+              <span className="sr-only">Zugewiesen: {card.assignees.map((a) => a.name).join(", ")}</span>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

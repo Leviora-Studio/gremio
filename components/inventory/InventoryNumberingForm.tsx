@@ -85,12 +85,12 @@ export function InventoryNumberingForm({
         werden übersprungen).
       </p>
 
-      <label className="flex items-center gap-2 text-sm font-medium">
+      <label className="flex items-center gap-3 text-sm font-medium">
         <input
           type="checkbox"
           checked={c.enabled}
           onChange={(e) => set({ enabled: e.target.checked })}
-          className="h-4 w-4"
+          className="switch"
         />
         Automatische Nummerierung aktiv
       </label>

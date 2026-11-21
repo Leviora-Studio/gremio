@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { Icon } from "@/components/ui/Icon";
+import { UsersRound } from "lucide-react";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
 import { ACCESS_LEVEL_OPTIONS } from "@/lib/access-level";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -33,6 +34,8 @@ import { Avatar } from "@/components/Avatar";
 import { LockColumnsForm } from "@/components/board/LockColumnsForm";
 import { RenameBoardForm } from "@/components/board/RenameBoardForm";
 import { CollapsibleSection } from "@/components/board/CollapsibleSection";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { SettingsLayout } from "@/components/ui/SettingsLayout";
 import { BoardEmailSettings } from "@/components/board/BoardEmailSettings";
 import { OfficeRoleForm } from "@/components/board/OfficeRoleForm";
 import { StatusList } from "@/components/board/StatusList";
@@ -185,19 +188,43 @@ export default async function BoardSettingsPage({
     );
   };
 
+  const nav = [
+    { label: "Allgemein", items: fullManagement ? [{ id: "allgemein", label: "Allgemein" }] : [] },
+    { label: "Struktur", items: [
+      { id: "spalten", label: "Spalten", hint: statuses.length },
+      { id: "kartenfelder", label: "Kartenfelder", hint: Object.values(visibility).filter(Boolean).length },
+    ] },
+    { label: "Automatik", items: [
+      { id: "antragsnummer", label: "Automatische Antragsnummer", hint: numbering.enabled ? "An" : "Aus" },
+      { id: "trigger", label: "Trigger-Spalten" },
+      ...(board.isApplicationBoard ? [{ id: "sperrspalten", label: "Sperrspalten", hint: statuses.filter((status) => status.isLockColumn).length || "Aus" }] : []),
+      { id: "standardkonto", label: "Standardkonto" },
+    ] },
+    { label: "Zugriff", items: [
+      { id: "freigaben", label: "Freigaben", hint: access.length },
+      ...(fullManagement ? [{ id: "buerokraft", label: "Bürokraft", hint: officeRole?.enabled ? "An" : "Aus" }] : []),
+      ...(managementPeople ? [{ id: "verwaltungsrechte", label: "Verwaltungsrechte" }] : []),
+      ...(fullManagement ? [{ id: "eigentum", label: board.isApplicationBoard ? "Eigentümerschaft" : "Eigentum & Löschen" }] : []),
+    ] },
+    { label: "Integrationen", items: [
+      { id: "email", label: "Email-Settings" },
+      { id: "nextcloud", label: "Nextcloud-Archiv", hint: archiveCfg?.enabled ? "An" : "Aus" },
+      ...(fullManagement ? [{ id: "anweisungsformular", label: "Anweisungsformular", hint: instructionForm?.enabled ? "An" : "Aus" }] : []),
+    ] },
+  ];
+
   return (
-    <div className="mx-auto max-w-5xl space-y-8 py-2">
-      <div>
-        <Link href={`/intern/board/${boardId}`} className="text-sm text-brand-600">
-          ← Zurück zum Board
-        </Link>
-        <h1 className="text-2xl font-bold">Board-Einstellungen</h1>
-      </div>
+    <div className="mx-auto max-w-settings py-2">
+      <PageHeader
+        breadcrumbs={[{ label: "Boards", href: "/intern/boards" }, { label: board.name, href: `/intern/board/${boardId}` }, { label: "Einstellungen" }]}
+        title="Board-Einstellungen"
+        meta={<span>{board.name}</span>}
+      />
 
-      {!fullManagement && <p className="rounded-lg border border-brand-100 bg-brand-50 px-4 py-3 text-sm text-slate-700">Du hast begrenzte Verwaltungsrechte für dieses Board. Hier siehst du die dafür freigegebenen Einstellungen.</p>}
+      <SettingsLayout nav={nav}>
+      {!fullManagement && <p className="rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900">Du hast begrenzte Verwaltungsrechte für dieses Board. Hier siehst du die dafür freigegebenen Einstellungen.</p>}
 
-      {/* 1. Allgemein */}
-      {fullManagement && <CollapsibleSection title="Allgemein">
+      {fullManagement && <CollapsibleSection id="allgemein" title="Allgemein">
         <RenameBoardForm
           boardId={boardId}
           name={board.name}
@@ -206,17 +233,17 @@ export default async function BoardSettingsPage({
         />
       </CollapsibleSection>}
 
-      {board.isApplicationBoard && <CollapsibleSection title="Sperrspalten und Zahlungsabschluss"><LockColumnsForm boardId={boardId} statuses={statuses} completedStatusId={board.completedStatusId}/></CollapsibleSection>}
-      <CollapsibleSection title="Email-Settings"><BoardEmailSettings boardId={boardId} /></CollapsibleSection>
+      {board.isApplicationBoard && <CollapsibleSection id="sperrspalten" title="Sperrspalten und Zahlungsabschluss"><LockColumnsForm boardId={boardId} statuses={statuses} completedStatusId={board.completedStatusId}/></CollapsibleSection>}
 
-      {fullManagement && <CollapsibleSection title="Bürokraft aktivieren">
+      <CollapsibleSection id="email" title="Email-Settings"><BoardEmailSettings boardId={boardId} /></CollapsibleSection>
+
+      {fullManagement && <CollapsibleSection id="buerokraft" title="Bürokraft aktivieren">
         <OfficeRoleForm boardId={boardId} people={people} statuses={statuses} initial={{ enabled: officeRole?.enabled ?? false, userId: officeRole?.userId ?? null,
           sourceStatusIds: officeStatuses.filter(row => row.direction === "source").map(row => row.statusId),
           targetStatusIds: officeStatuses.filter(row => row.direction === "target").map(row => row.statusId) }} />
       </CollapsibleSection>}
 
-      {/* 2. Freigaben */}
-      <CollapsibleSection title="Freigaben">
+      <CollapsibleSection id="freigaben" title="Freigaben">
         <p className="mb-3 text-sm text-slate-500">
           Lege fest, welche Nutzer und Gruppen dieses Board lesen oder lesen und bearbeiten dürfen. Eigentümer und Admins haben immer Zugriff.
         </p>
@@ -280,7 +307,7 @@ export default async function BoardSettingsPage({
           {access.map((a) => (
             <div
               key={a.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded border border-slate-200 px-3 py-2"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2"
             >
               <span className="inline-flex items-center gap-2 text-sm">
                 {a.userId ? (
@@ -293,7 +320,7 @@ export default async function BoardSettingsPage({
                     {a.userName}
                   </>
                 ) : (
-                  <>👥 {a.groupName} (Gruppe)</>
+                  <><Icon icon={UsersRound} size={14} className="text-muted" /> {a.groupName} (Gruppe)</>
                 )}
               </span>
               <form action={updateAccessLevelAction.bind(null, boardId, a.id)} className="flex flex-wrap items-center gap-2">
@@ -310,10 +337,9 @@ export default async function BoardSettingsPage({
         </div>
       </CollapsibleSection>
 
-      {/* 3. Spalten */}
-      <CollapsibleSection title="Spalten">
+      <CollapsibleSection id="spalten" title="Spalten">
         <p className="mb-2 text-xs text-slate-500">
-          Spalten anlegen, umbenennen, löschen und am Griff (⠿) sortieren.
+          Spalten anlegen, umbenennen, löschen und am Griff sortieren.
           Trigger-Funktionen einzelner Spalten findest du unter „Trigger-Spalten".
         </p>
         <StatusList
@@ -336,8 +362,7 @@ export default async function BoardSettingsPage({
         </form>
       </CollapsibleSection>
 
-      {/* 4. Kartenfelder */}
-      <CollapsibleSection title="Kartenfelder">
+      <CollapsibleSection id="kartenfelder" title="Kartenfelder">
         <p className="mb-3 text-sm text-slate-500">
           Lege fest, welche Felder auf den Karten dieses Boards sichtbar sind und
           in welcher Reihenfolge.
@@ -351,13 +376,11 @@ export default async function BoardSettingsPage({
         />
       </CollapsibleSection>
 
-      {/* 5. Automatische Antragsnummer */}
-      <CollapsibleSection title="Automatische Antragsnummer">
+      <CollapsibleSection id="antragsnummer" title="Automatische Antragsnummer">
         <BoardNumberingForm boardId={boardId} config={numbering} />
       </CollapsibleSection>
 
-      {/* 6. Anweisungsformular */}
-      {fullManagement && <CollapsibleSection title="Anweisung Formular">
+      {fullManagement && <CollapsibleSection id="anweisungsformular" title="Anweisung Formular">
         <InstructionFormSettings
           boardId={boardId}
           config={{
@@ -368,8 +391,7 @@ export default async function BoardSettingsPage({
         />
       </CollapsibleSection>}
 
-      {/* 7. Trigger-Spalten (Nachreichung, Quittung, Done) */}
-      <CollapsibleSection title="Trigger-Spalten">
+      <CollapsibleSection id="trigger" title="Trigger-Spalten">
         <p className="mb-4 text-sm text-slate-500">
           Diese Spalten lösen beim Erreichen automatische Aktionen aus oder
           schalten Funktionen frei. Ohne Auswahl ist die jeweilige Funktion
@@ -448,8 +470,7 @@ export default async function BoardSettingsPage({
         </div>}
       </CollapsibleSection>
 
-      {/* 8. Standardkonto */}
-      <CollapsibleSection title="Standardkonto">
+      <CollapsibleSection id="standardkonto" title="Standardkonto">
         <p className="mb-3 text-sm text-slate-500">
           Wird bei neuen Karten dieses Boards automatisch als „Konto"
           vorausgewählt (beim Bearbeiten änderbar).
@@ -467,8 +488,7 @@ export default async function BoardSettingsPage({
         />
       </CollapsibleSection>
 
-      {/* 9. Nextcloud-Archiv (inkl. Trigger-Spalte) */}
-      <CollapsibleSection title="Nextcloud-Archiv">
+      <CollapsibleSection id="nextcloud" title="Nextcloud-Archiv">
         <div className="mb-4 space-y-1 border-b border-slate-100 pb-4">
           <h3 className="text-sm font-semibold text-slate-700">
             Nextcloud-Trigger-Spalten
@@ -502,8 +522,7 @@ export default async function BoardSettingsPage({
         />
       </CollapsibleSection>
 
-      {/* 10. Eigentum & Löschen */}
-      {fullManagement && <CollapsibleSection title={board.isApplicationBoard ? "Eigentümerschaft" : "Eigentum & Löschen"}>
+      {fullManagement && <CollapsibleSection id="eigentum" title={board.isApplicationBoard ? "Eigentümerschaft" : "Eigentum & Löschen"}>
         <div className="mb-4">
 
           <OwnerSettings kind="board" id={boardId}/>
@@ -518,9 +537,11 @@ export default async function BoardSettingsPage({
         />
         </>}
       </CollapsibleSection>}
-      {managementPeople && <CollapsibleSection title="Verwaltungsrechte vergeben">
+
+      {managementPeople && <CollapsibleSection id="verwaltungsrechte" title="Verwaltungsrechte vergeben">
         <BoardManagementSettings boardId={boardId} {...managementPeople} />
       </CollapsibleSection>}
+      </SettingsLayout>
     </div>
   );
 }

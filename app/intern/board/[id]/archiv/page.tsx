@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { Icon } from "@/components/ui/Icon";
+import { Undo2 } from "lucide-react";
+import { BackLink } from "@/components/ui/BackLink";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
 import Link from "next/link";
@@ -41,10 +44,8 @@ export default async function BoardArchivePage({
   return (
     <div className="mx-auto max-w-3xl space-y-5 py-2">
       <div>
-        <Link href={`/intern/board/${boardId}`} className="text-sm text-brand-600">
-          ← Zurück zum Board
-        </Link>
-        <h1 className="text-2xl font-bold">Archiv: {board.name}</h1>
+        <BackLink href={`/intern/board/${boardId}`}>Zurück zum Board</BackLink>
+        <h1 className="text-2xl font-semibold text-primary">Archiv: {board.name}</h1>
         <p className="text-sm text-slate-500">
           Erledigte Karten aus der Done-Spalte. Sie sind ausgeblendet, aber nicht
           gelöscht — über „Zurückholen" landen sie wieder auf dem Board.
@@ -52,7 +53,7 @@ export default async function BoardArchivePage({
       </div>
 
       {rows.length === 0 ? (
-        <div className="card p-8 text-center text-slate-500">
+        <div className="card px-6 py-12 text-center text-sm text-muted">
           Noch keine archivierten Karten.
         </div>
       ) : (
@@ -68,7 +69,7 @@ export default async function BoardArchivePage({
                   className="font-medium text-slate-800 hover:text-brand-600"
                 >
                   {c.number ? (
-                    <span className="text-slate-400">{c.number} · </span>
+                    <span className="text-muted">{c.number} · </span>
                   ) : null}
                   {c.title}
                 </Link>
@@ -88,7 +89,7 @@ export default async function BoardArchivePage({
               </div>
               {canEdit && <form action={restoreCardAction.bind(null, boardId, c.id)}>
                 <SubmitButton className="btn-secondary btn-sm shrink-0">
-                  ↩ Zurückholen
+                  <Icon icon={Undo2} /> Zurückholen
                 </SubmitButton>
               </form>}
             </div>

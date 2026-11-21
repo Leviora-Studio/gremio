@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
-import Link from "next/link";
+import { BackLink } from "@/components/ui/BackLink";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
 import { getAccessibleBoards } from "@/lib/authz";
@@ -37,10 +37,8 @@ export default async function ConnectionsPage() {
     date.toLocaleString("de-DE", { timeZone: "Europe/Berlin" });
   return (
     <div className="max-w-3xl space-y-6">
-      <Link href="/intern/konto" className="text-sm text-blue-700">
-        ← Mein Konto
-      </Link>
-      <h1 className="text-2xl font-bold">Verbundene Anwendungen</h1>
+      <BackLink href="/intern/konto">Mein Konto</BackLink>
+      <h1 className="text-2xl font-semibold text-primary">Verbundene Anwendungen</h1>
       <p>
         Füge diese MCP-Adresse in deiner Anwendung hinzu und melde dich
         anschließend mit deinem Gremien-Konto an:

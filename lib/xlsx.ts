@@ -64,7 +64,7 @@ function sheetName(name: string, i: number): string {
   return name.replace(/[[\]:*?/\\]/g, " ").slice(0, 31) || `Tabelle${i + 1}`;
 }
 
-// cellXfs-Indizes: 0 default | 1 fett(Kopf) | 2 Geld | 3 Abschnitt-Text
+// cellXfs-Indizes: 0 default | 1 Kopfzeile (fett, #EDF0F4, Linie unten) | 2 Geld | 3 Abschnitt-Text
 // | 4 Abschnitt-Geld | 5 Summe-Text | 6 Summe-Geld | 7 Oberpunkt-Text
 // | 8 Oberpunkt-Geld. „sub" (Unterpunkt) = normal (Einrückung im Titel).
 function cellStyle(
@@ -154,12 +154,12 @@ const STYLES_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 <numFmts count="3"><numFmt numFmtId="164" formatCode="#,##0.00\\ &quot;€&quot;"/><numFmt numFmtId="165" formatCode="dd.mm.yyyy"/><numFmt numFmtId="166" formatCode="dd.mm.yyyy hh:mm"/></numFmts>
 <fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>
-<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E1F2"/><bgColor rgb="FFD9E1F2"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEDF2FB"/><bgColor rgb="FFEDF2FB"/></patternFill></fill></fills>
-<borders count="3"><border/><border><top style="thin"><color rgb="FF000000"/></top></border><border><left style="thin"><color rgb="FF9BA6B8"/></left><right style="thin"><color rgb="FF9BA6B8"/></right><top style="thin"><color rgb="FF9BA6B8"/></top></border></borders>
+<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9E1F2"/><bgColor rgb="FFD9E1F2"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEDF2FB"/><bgColor rgb="FFEDF2FB"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEDF0F4"/><bgColor rgb="FFEDF0F4"/></patternFill></fill></fills>
+<borders count="4"><border/><border><top style="thin"><color rgb="FF000000"/></top></border><border><left style="thin"><color rgb="FF9BA6B8"/></left><right style="thin"><color rgb="FF9BA6B8"/></right><top style="thin"><color rgb="FF9BA6B8"/></top></border><border><bottom style="thin"><color rgb="FFC9D0DA"/></bottom></border></borders>
 <cellStyleXfs count="1"><xf/></cellStyleXfs>
 <cellXfs count="11">
 <xf/>
-<xf fontId="1" applyFont="1"/>
+<xf fontId="1" fillId="4" borderId="3" applyFont="1" applyFill="1" applyBorder="1"/>
 <xf numFmtId="164" applyNumberFormat="1"/>
 <xf fontId="1" fillId="2" applyFont="1" applyFill="1"/>
 <xf numFmtId="164" fontId="1" fillId="2" applyNumberFormat="1" applyFont="1" applyFill="1"/>

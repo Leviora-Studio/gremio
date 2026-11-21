@@ -3,6 +3,9 @@
 
 "use client";
 
+import { SaveState } from "@/components/ui/SaveState";
+import { Icon } from "@/components/ui/Icon";
+import { TriangleAlert } from "lucide-react";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import type { PriorityOption } from "@/lib/priorities";
 import type { AccountOption } from "@/lib/accounts";
@@ -386,7 +389,7 @@ export function CardEditor({
           onBlur={flushNow}
         />
         <p className="mt-1 text-xs text-amber-700">
-          ⚠ Dieser Text ist über den Status-Link öffentlich für den
+          <Icon icon={TriangleAlert} size={14} className="mr-1 inline align-[-2px]" />Dieser Text ist über den Status-Link öffentlich für den
           Antragsteller sichtbar.
         </p>
       </div>
@@ -398,7 +401,7 @@ export function CardEditor({
       <div className="relative sm:col-span-2">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <label className="label">Titel *</label>
-          {readOnly ? <span className="text-xs text-slate-500">Lesender Zugriff</span> : <SaveIndicator status={status} errorMsg={errorMsg} />}
+          {readOnly ? <span className="text-xs text-muted">Lesender Zugriff</span> : <SaveIndicator status={status} errorMsg={errorMsg} />}
         </div>
         <input
           defaultValue={valuesRef.current.title}
@@ -426,11 +429,7 @@ function SaveIndicator({
   status: Status;
   errorMsg: string;
 }) {
-  if (status === "saving")
-    return <span className="text-xs text-slate-400">Speichert…</span>;
-  if (status === "saved")
-    return <span className="text-xs text-green-600">Gespeichert ✓</span>;
-  if (status === "error")
-    return <span className="text-xs text-red-600">{errorMsg}</span>;
-  return <span className="text-xs text-slate-300">Automatisches Speichern</span>;
+  if (status !== "idle")
+    return <SaveState status={status} error={errorMsg} />;
+  return <span className="text-xs text-muted">Automatisches Speichern</span>;
 }

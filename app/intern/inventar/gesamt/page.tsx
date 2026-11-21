@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { BackLink } from "@/components/ui/BackLink";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { getOverviewItems } from "@/lib/inventory-overview";
@@ -27,10 +28,8 @@ export default async function InventoryOverviewViewPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/intern/inventar" className="text-sm text-brand-600">
-            ← Inventar
-          </Link>
-          <h1 className="text-2xl font-bold">
+          <BackLink href="/intern/inventar">Inventar</BackLink>
+          <h1 className="text-2xl font-semibold text-primary">
             Gesamtinventar (Anlagenverzeichnis)
           </h1>
           <p className="text-sm text-slate-500">
@@ -49,14 +48,14 @@ export default async function InventoryOverviewViewPage() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">
+        <h2 className="text-base font-semibold text-primary">
           Artikel ({overview.items.length}) — Gesamtwert {euro(overview.total)}
         </h2>
         <OverviewExport />
       </div>
 
       {overview.items.length === 0 ? (
-        <div className="card p-8 text-center text-slate-500">
+        <div className="card px-6 py-12 text-center text-sm text-muted">
           Keine Artikel im Anlagenverzeichnis. Der Admin legt unter{" "}
           <code>Einstellungen</code> fest, welche Inventare ab welchem
           Mindestpreis einfließen.
@@ -65,7 +64,7 @@ export default async function InventoryOverviewViewPage() {
         <div className="card overflow-x-auto p-0">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr className="border-b border-slate-200 text-left text-xs text-slate-500">
                 <th className="px-3 py-2 font-medium">Inventar</th>
                 <th className="px-3 py-2 font-medium">Inv.-Nr.</th>
                 <th className="px-3 py-2 font-medium">Bezeichnung</th>

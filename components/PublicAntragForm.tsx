@@ -61,8 +61,11 @@ export function PublicAntragForm({
   // „Danke"-Bestätigung (auch für still verworfene Bot-Einsendungen).
   if (state.ok) {
     return (
-      <div className="text-center">
-        <p className="text-lg font-semibold text-green-700">
+      <div className="py-6 text-center">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-success-50 text-success-600">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21.8 10A10 10 0 1 1 17 3.3"/><path d="m9 11 3 3L22 4"/></svg>
+        </span>
+        <p className="mt-3 text-lg font-semibold text-primary">
           Vielen Dank — dein Antrag wurde übermittelt.
         </p>
       </div>
@@ -71,6 +74,7 @@ export function PublicAntragForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
+      <p className="text-small text-muted">Pflichtfelder sind mit * gekennzeichnet.</p>
       {/* Zeitfalle (signiert). Nach einem abgelaufenen Token liefert die Action
           ein frisches mit — sonst scheiterte der zweite Versuch genauso. */}
       <input type="hidden" name="ts" value={aktuellerGuard.ts} />
@@ -83,6 +87,10 @@ export function PublicAntragForm({
         </label>
       </div>
 
+      <div className="flex items-start gap-3 border-t border-subtle pt-6 first:border-t-0 first:pt-0">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700">1</span>
+        <div><h2 className="text-base font-semibold text-primary">Standort</h2><p className="mt-0.5 text-small text-muted">Wähle den Standort, an den sich dein Antrag richtet.</p></div>
+      </div>
       <div className="grid gap-2 sm:grid-cols-2 sm:items-end sm:gap-4">
         <div>
           <label className="label">Standort *</label>
@@ -104,6 +112,10 @@ export function PublicAntragForm({
         </p>}
       </div>
 
+      <div className="flex items-start gap-3 border-t border-subtle pt-6 first:border-t-0 first:pt-0">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700">2</span>
+        <div><h2 className="text-base font-semibold text-primary">Angaben zum Antrag</h2></div>
+      </div>
       <div>
         <label htmlFor="ag" className="label">
           Antragsgegenstand *
@@ -136,7 +148,11 @@ export function PublicAntragForm({
         />
       </div>
 
-      {financeModule&&!selected&&<p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">Bitte zuerst einen Standort auswählen. Danach werden die benötigten Unterlagen angezeigt.</p>}
+      <div className="flex items-start gap-3 border-t border-subtle pt-6 first:border-t-0 first:pt-0">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700">3</span>
+        <div><h2 className="text-base font-semibold text-primary">Unterlagen</h2><p className="mt-0.5 text-small text-muted">PDF-Dateien bis 25 MB; der Studierendenausweis auch als PNG oder JPG.</p></div>
+      </div>
+      {financeModule&&!selected&&<p className="rounded-lg bg-neutral-50 px-4 py-3 text-sm text-muted">Bitte zuerst einen Standort auswählen. Danach werden die benötigten Unterlagen angezeigt.</p>}
       {enabledSlots.includes("finance_request")&&<div>
         <label className="label">Finanzantrag (PDF) *</label>
         <FileInput name="finance_request" accept="application/pdf,.pdf" />
@@ -152,11 +168,11 @@ export function PublicAntragForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         {enabledSlots.includes("annex_a")&&<div>
-          <label className="label">Anlage A (PDF, optional)</label>
+          <label className="label">Anlage A (PDF) <span className="font-normal text-muted">(optional)</span></label>
           <FileInput name="annex_a" accept="application/pdf,.pdf" />
         </div>}
         {enabledSlots.includes("annex_b")&&<div>
-          <label className="label">Anlage B (PDF, optional)</label>
+          <label className="label">Anlage B (PDF) <span className="font-normal text-muted">(optional)</span></label>
           <FileInput name="annex_b" accept="application/pdf,.pdf" />
         </div>}
       </div>
@@ -164,13 +180,13 @@ export function PublicAntragForm({
       {/* Clientseitige „bitte ergänzen"-Meldung — Eingaben bleiben erhalten. */}
       {missing.length > 0 && (
         <div
-          className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+          className="rounded-lg border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800"
           role="alert"
         >
           <p className="font-medium">
             Bitte ergänze noch: {missing.join(", ")}.
           </p>
-          <p className="mt-1 text-amber-800">
+          <p className="mt-1">
             Deine bereits gemachten Eingaben und ausgewählten Dateien bleiben
             erhalten — du musst nichts erneut eingeben.
           </p>
@@ -179,14 +195,16 @@ export function PublicAntragForm({
 
       {/* Serverseitiger Fehler (z. B. ungültiger Dateityp) — ebenfalls ohne Verlust. */}
       {missing.length === 0 && state.error && (
-        <p className="text-sm text-red-600" role="alert">
+        <p className="rounded-lg border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-red-700" role="alert">
           {state.error}
         </p>
       )}
 
-      <button type="submit" disabled={pending} className="btn-primary w-full">
-        Antrag einreichen
-      </button>
+      <div className="border-t border-subtle pt-6">
+        <button type="submit" disabled={pending} className="btn-primary h-12 w-full text-base">
+          {pending ? "Wird übermittelt …" : "Antrag einreichen"}
+        </button>
+      </div>
     </form>
   );
 }

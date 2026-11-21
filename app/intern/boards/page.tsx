@@ -3,6 +3,10 @@
 
 import { additionalOwnedIds } from "@/lib/board-ownership";
 import Link from "next/link";
+import { Columns3, Plus } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { requireUser } from "@/lib/auth";
 import { getAccessibleBoards } from "@/lib/authz";
 import { sortByUserBoardOrder } from "@/lib/board-order";
@@ -21,38 +25,39 @@ export default async function BoardsPage() {
   );
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Deine Boards</h1>
-        <Link href="/intern/board/neu" className="btn-primary">
-          + Neues Board
-        </Link>
-      </div>
+    <div className="mx-auto max-w-wide">
+      <PageHeader
+        title="Deine Boards"
+        description="Alle Kanban-Boards, auf die du Zugriff hast. Ziehe Kacheln am Griff, um deine Reihenfolge festzulegen."
+        actions={
+          <Link href="/intern/board/neu" className="btn-primary">
+            <Icon icon={Plus} />
+            Neues Board
+          </Link>
+        }
+      />
 
       {boards.length === 0 ? (
-        <div className="card p-8 text-center text-slate-500">
-          <p>Du hast noch keine Boards.</p>
-          <p className="mt-1 text-sm">
-            Erstelle ein eigenes Board oder lass dir eines freigeben.
-          </p>
+        <div className="card">
+          <EmptyState
+            icon={Columns3}
+            title="Du hast noch keine Boards."
+            description="Erstelle ein eigenes Board oder lass dir eines freigeben."
+            action={<Link href="/intern/board/neu" className="btn-primary"><Icon icon={Plus} />Neues Board</Link>}
+          />
         </div>
       ) : (
-        <>
-          <p className="text-xs text-slate-400">
-            Tipp: Karten am Griff (⠿) ziehen, um deine Reihenfolge festzulegen.
-          </p>
-          <SortableBoardGrid
-            hrefBase="/intern/board/"
-            action={reorderBoardsAction}
-            boards={boards.map((b) => ({
-              id: b.id,
-              name: b.name,
-              description: b.description,
-              isOwner: b.ownerId === user.id || boardOwnerships.has(b.id),
-              isSystemBoard: b.inventoryBoardId != null,
-            }))}
-          />
-        </>
+        <SortableBoardGrid
+          hrefBase="/intern/board/"
+          action={reorderBoardsAction}
+          boards={boards.map((b) => ({
+            id: b.id,
+            name: b.name,
+            description: b.description,
+            isOwner: b.ownerId === user.id || boardOwnerships.has(b.id),
+            isSystemBoard: b.inventoryBoardId != null,
+          }))}
+        />
       )}
     </div>
   );

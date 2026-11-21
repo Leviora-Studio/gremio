@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
-import Link from "next/link";
+import { BackLink } from "@/components/ui/BackLink";
 import { requireUser } from "@/lib/auth";
 import { CreateInventoryBoardForm } from "@/components/inventory/CreateInventoryBoardForm";
 
@@ -11,10 +11,8 @@ export default async function NewInventoryBoardPage() {
   await requireUser();
   return (
     <div className="space-y-4">
-      <Link href="/intern/inventar" className="text-sm text-brand-600">
-        ← Inventar
-      </Link>
-      <h1 className="text-2xl font-bold">Neues Inventar erstellen</h1>
+      <BackLink href="/intern/inventar">Inventar</BackLink>
+      <h1 className="text-2xl font-semibold text-primary">Neues Inventar erstellen</h1>
       <CreateInventoryBoardForm />
     </div>
   );

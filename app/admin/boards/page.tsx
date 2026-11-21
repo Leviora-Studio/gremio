@@ -54,7 +54,7 @@ export default async function AdminBoardsPage() {
                       {b.name}
                     </Link>
                     {b.inventoryBoardId != null && (
-                      <span className="ml-2 rounded bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-700">
+                      <span className="ml-2 inline-flex h-6 items-center rounded-md bg-warning-50 px-2 text-xs font-medium text-warning-800 ring-1 ring-inset ring-warning-200">
                         System-Board · Leihvorgänge
                       </span>
                     )}

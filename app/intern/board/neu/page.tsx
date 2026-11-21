@@ -2,12 +2,13 @@
 // Copyright (C) 2026 Leviora Studio
 
 import { activeRows } from "@/lib/trash-visibility";
-import Link from "next/link";
 import { asc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { boardTemplates } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth";
 import { CreateBoardForm } from "@/components/CreateBoardForm";
+
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export const metadata = { title: "Neues Board — Gremio" };
 
@@ -19,11 +20,12 @@ export default async function NewBoardPage() {
     .orderBy(asc(boardTemplates.name));
 
   return (
-    <div className="space-y-4">
-      <Link href="/intern" className="text-sm text-brand-600">
-        ← Alle Boards
-      </Link>
-      <h1 className="text-2xl font-bold">Neues Board erstellen</h1>
+    <div className="mx-auto max-w-form">
+      <PageHeader
+        title="Neues Board erstellen"
+        breadcrumbs={[{ label: "Boards", href: "/intern/boards" }, { label: "Neues Board" }]}
+        description="Lege Name und Spalten-Vorlage fest. Alles Weitere stellst du danach in den Board-Einstellungen ein."
+      />
       <CreateBoardForm templates={templates} />
     </div>
   );

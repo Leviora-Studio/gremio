@@ -5,6 +5,7 @@
 
 import { useState, useTransition, type ReactNode } from "react";
 import { Modal } from "@/components/Modal";
+import { ConfirmError, ConfirmFooter, ConfirmInput, ConfirmLead, Kbd } from "@/components/ui/ConfirmParts";
 
 /**
  * Button, der eine Aktion erst nach Bestätigung im In-App-Modal ausführt
@@ -56,24 +57,24 @@ export function ConfirmButton({
       </button>
 
       <Modal open={open} onClose={close} title={title}>
-        {message && <p className="text-sm text-slate-600">{message}</p>}
+        {message && <ConfirmLead tone={confirmClassName.includes("danger") ? "danger" : "brand"}><p>{message}</p></ConfirmLead>}
         {requireTyped && (
-          <div className="mt-3">
-            <label className="mb-1 block text-sm text-slate-600">
-              Zum Bestätigen <strong>{requireTyped}</strong> eingeben:
+          <div className="mt-5">
+            <label className="label">
+              Zum Bestätigen <Kbd>{requireTyped}</Kbd> eingeben:
             </label>
-            <input
-              className="input w-48"
+            <ConfirmInput
+              matched={unlocked}
+              className="w-full sm:w-64"
               placeholder={`${requireTyped} eingeben`}
               value={typed}
-              autoComplete="off"
               disabled={pending}
               onChange={(e) => setTyped(e.target.value)}
             />
           </div>
         )}
-        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
-        <div className="mt-5 flex justify-end gap-2">
+        {error && <ConfirmError>{error}</ConfirmError>}
+        <ConfirmFooter>
           <button type="button" onClick={close} className="btn-secondary">
             Abbrechen
           </button>
@@ -94,7 +95,7 @@ export function ConfirmButton({
           >
             {confirmLabel}
           </button>
-        </div>
+        </ConfirmFooter>
       </Modal>
     </>
   );

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { Icon } from "@/components/ui/Icon";
+import { FileText } from "lucide-react";
 import { asc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { formDocuments } from "@/lib/db/schema";
@@ -25,29 +27,19 @@ export default async function Home() {
   const guard = await makeFormGuard();
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
+    <main className="mx-auto max-w-public px-4 pb-16 pt-8 sm:pt-10">
       <PublicNav current="antrag" />
       <div className="mb-6">
-        <h1 className="text-2xl font-bold">Antrag einreichen</h1>
+        <h1 className="text-3xl font-semibold text-primary">Antrag einreichen</h1>
       </div>
-      <p className="mb-6 text-slate-600">
+      <p className="mb-8 mt-2 max-w-prose text-base text-secondary">
         Reiche hier deinen Antrag ein. Nach dem Absenden erhältst du einen Link,
         über den du den Status verfolgen kannst.
       </p>
 
-      {enabled.length === 0 ? (
-        <div className="card p-6 text-slate-600">
-          Aktuell ist keine Antragstellung möglich.
-        </div>
-      ) : (
-        <div className="card p-6">
-          <PublicAntragForm locations={enabled} guard={guard} financeModule={moduleState.activeModule==="finance"} />
-        </div>
-      )}
-
       {docs.length > 0 && (
-        <div className="card mt-6 p-6">
-          <h2 className="mb-3 text-lg font-semibold">Wichtige Dokumente</h2>
+        <div className="card mb-6 p-5">
+          <h2 className="mb-3 text-base font-semibold text-primary">Wichtige Dokumente</h2>
           <ul className="space-y-2 text-sm">
             {docs.map((d) => (
               <li key={d.id}>
@@ -55,15 +47,25 @@ export default async function Home() {
                   href={`/api/form-document/${d.id}`}
                   target="_blank"
                   rel="noopener"
-                  className="text-brand-600 hover:underline"
+                  className="inline-flex items-center gap-2 text-link hover:underline"
                 >
-                  📄 {d.filename}
+                  <Icon icon={FileText} className="text-muted" /> {d.filename}
                 </a>
               </li>
             ))}
           </ul>
         </div>
       )}
+      {enabled.length === 0 ? (
+        <div className="card px-6 py-10 text-center text-sm text-muted">
+          Aktuell ist keine Antragstellung möglich.
+        </div>
+      ) : (
+        <div className="card p-5 sm:p-7">
+          <PublicAntragForm locations={enabled} guard={guard} financeModule={moduleState.activeModule==="finance"} />
+        </div>
+      )}
+
     </main>
   );
 }

@@ -20,11 +20,11 @@ export default async function FinanzenPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold">Finanzübersichten</h1>
+        <h1 className="text-2xl font-semibold text-primary">Finanzübersichten</h1>
       </div>
 
       {boards.length === 0 ? (
-        <div className="card p-8 text-center text-slate-500">
+        <div className="card px-6 py-12 text-center text-sm text-muted">
           <p>Noch keine Finanzübersicht.</p>
           <p className="mt-1 text-sm">
             Finanzübersichten werden von Administrationskonten im Admin-Panel angelegt und freigegeben.
@@ -32,8 +32,8 @@ export default async function FinanzenPage() {
         </div>
       ) : (
         <>
-          <p className="text-xs text-slate-400">
-            Tipp: Karten am Griff (⠿) ziehen, um deine Reihenfolge festzulegen.
+          <p className="text-xs text-muted">
+            Tipp: Kacheln am Griff ziehen, um deine Reihenfolge festzulegen.
           </p>
           <SortableBoardGrid
             hrefBase="/finanzen/"

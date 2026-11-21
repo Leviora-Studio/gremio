@@ -23,6 +23,11 @@ import { SortableBoardGrid } from "@/components/SortableBoardGrid";
 import { TaskOverview } from "@/components/TaskOverview";
 import { HomeDashboard } from "@/components/HomeDashboard";
 import { reorderBoardsAction } from "./actions";
+import { Plus, Columns3, ChartPie, Package, CloudAlert, CircleCheckBig, Clock, CalendarClock } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Callout } from "@/components/ui/Callout";
+import { todayInBerlin } from "@/lib/dates";
 import { reorderFinanceBoardsAction } from "../finanzen/actions";
 import { reorderInventoryBoardsAction } from "./inventar/actions";
 import type { TaskPrefs } from "./aufgaben/actions";
@@ -86,15 +91,19 @@ export default async function InternHome() {
     : [];
   const boardsNode = (
     <div className="space-y-3">
-      <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-2xl font-bold">Deine Boards</h2>
-        <Link href="/intern/board/neu" className="btn-primary">
-          + Neues Board
-        </Link>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <h2 className="text-lg font-semibold text-primary">Deine Boards</h2>
+        <div className="flex items-center gap-2">
+          <Link href="/intern/boards" className="btn-ghost btn-sm">Alle anzeigen</Link>
+          <Link href="/intern/board/neu" className="btn-secondary btn-sm">
+            <Icon icon={Plus} />
+            Neues Board
+          </Link>
+        </div>
       </div>
       {boards.length === 0 ? (
-        <div className="card p-8 text-center text-slate-500">
-          Du hast noch keine Boards.
+        <div className="card">
+          <EmptyState icon={Columns3} title="Du hast noch keine Boards." description="Boards sammeln Anträge und Aufgaben in Spalten. Lege dein erstes Board an oder lass dir eines freigeben." />
         </div>
       ) : (
         <SortableBoardGrid
@@ -119,12 +128,12 @@ export default async function InternHome() {
   );
   const financesNode = (
     <div className="space-y-3">
-      <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-2xl font-bold">Finanzübersichten</h2>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <h2 className="text-lg font-semibold text-primary">Finanzübersichten</h2>
       </div>
       {financeBoards.length === 0 ? (
-        <div className="card p-8 text-center text-slate-500">
-          Noch keine Finanzübersicht.
+        <div className="card">
+          <EmptyState icon={ChartPie} title="Noch keine Finanzübersicht." description="Finanzübersichten zeigen Haushaltsplan und Ausgaben. Sie werden von der Administration angelegt und freigegeben." />
         </div>
       ) : (
         <SortableBoardGrid
@@ -148,12 +157,15 @@ export default async function InternHome() {
   );
   const inventoriesNode = (
     <div className="space-y-3">
-      <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-2xl font-bold">Deine Inventare</h2>
-        <Link href="/intern/inventar/neu" className="btn-primary">+ Neues Inventar</Link>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <h2 className="text-lg font-semibold text-primary">Deine Inventare</h2>
+        <div className="flex items-center gap-2">
+          <Link href="/intern/inventar" className="btn-ghost btn-sm">Alle anzeigen</Link>
+          <Link href="/intern/inventar/neu" className="btn-secondary btn-sm"><Icon icon={Plus} />Neues Inventar</Link>
+        </div>
       </div>
       {inventoryBoards.length === 0 ? (
-        <div className="card p-8 text-center text-slate-500">Du hast noch kein Inventar.</div>
+        <div className="card"><EmptyState icon={Package} title="Du hast noch kein Inventar." description="Inventare verwalten Gegenstände und deren Ausleihe." /></div>
       ) : (
         <SortableBoardGrid
           hrefBase="/intern/inventar/"
@@ -164,28 +176,33 @@ export default async function InternHome() {
     </div>
   );
 
+  // „Heute“: handlungsrelevante Zeilen aus bereits geladenen Aufgaben.
+  const today = todayInBerlin();
+  const weekAhead = new Date(`${today}T12:00:00Z`);
+  weekAhead.setUTCDate(weekAhead.getUTCDate() + 7);
+  const weekLimit = weekAhead.toISOString().slice(0, 10);
+  const overdueCount = taskData.cards.filter((card) => card.deadline != null && card.deadline < today).length;
+  const dueSoonCount = taskData.cards.filter((card) => card.deadline != null && card.deadline >= today && card.deadline <= weekLimit).length;
+
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-wide space-y-6">
       {archiveFailures.length > 0 && (
-        <div className="card border-red-300 bg-red-50 p-4">
-          <h2 className="text-sm font-semibold text-red-800">
-            ⚠ Nextcloud-Archivierung seit über 24 h fehlgeschlagen
-          </h2>
-          <p className="mt-1 text-sm text-red-700">
+        <Callout tone="danger" icon={CloudAlert} title="Nextcloud-Archivierung seit über 24 h fehlgeschlagen">
+          <p>
             Diese Anträge konnten nicht ins Nextcloud-Archiv hochgeladen werden
             (die App versucht es weiter automatisch). Bitte Verbindung und
             Zugangsdaten in den Board-Einstellungen prüfen.
           </p>
-          <ul className="mt-2 space-y-1 text-sm">
+          <ul className="mt-2 space-y-1">
             {archiveFailures.map((f) => (
               <li key={f.id}>
                 <Link
                   href={`/intern/card/${f.id}`}
-                  className="font-medium text-red-800 hover:underline"
+                  className="font-medium text-danger-800 underline-offset-2 hover:underline"
                 >
                   {f.title}
                 </Link>
-                <span className="text-red-600">
+                <span className="text-danger-700">
                   {" — "}
                   {f.boardName}
                   {f.error ? `: ${f.error}` : ""}
@@ -193,9 +210,39 @@ export default async function InternHome() {
               </li>
             ))}
           </ul>
-        </div>
+        </Callout>
       )}
       <HomeDashboard
+        today={(
+          <section aria-label="Heute" className="card px-5 py-4">
+        <h2 className="text-base font-semibold text-primary">Heute</h2>
+        {overdueCount === 0 && dueSoonCount === 0 ? (
+          <p className="mt-2 flex items-center gap-2 text-sm text-secondary">
+            <Icon icon={CircleCheckBig} className="text-success-600" />
+            Alles im Plan. Keine überfälligen oder bald fälligen Aufgaben.
+          </p>
+        ) : (
+          <ul className="mt-2 divide-y divide-subtle">
+            {overdueCount > 0 && (
+              <li>
+                <Link href="/intern/aufgaben" className="flex items-center gap-3 py-2 text-sm text-primary hover:text-brand-700">
+                  <Icon icon={Clock} className="text-danger-600" />
+                  <span className="flex-1"><strong className="font-semibold tabular-nums">{overdueCount}</strong> {overdueCount === 1 ? "Aufgabe ist" : "Aufgaben sind"} überfällig</span>
+                </Link>
+              </li>
+            )}
+            {dueSoonCount > 0 && (
+              <li>
+                <Link href="/intern/aufgaben" className="flex items-center gap-3 py-2 text-sm text-primary hover:text-brand-700">
+                  <Icon icon={CalendarClock} className="text-warning-600" />
+                  <span className="flex-1"><strong className="font-semibold tabular-nums">{dueSoonCount}</strong> {dueSoonCount === 1 ? "Aufgabe wird" : "Aufgaben werden"} in den nächsten 7 Tagen fällig</span>
+                </Link>
+              </li>
+            )}
+          </ul>
+        )}
+      </section>
+        )}
         home={home}
         tasks={tasksNode}
         boards={boardsNode}

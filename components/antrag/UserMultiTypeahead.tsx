@@ -137,7 +137,7 @@ export function UserMultiTypeahead({
 
   return (
     <div ref={rootRef} className="relative">
-      <div className="flex min-h-10 flex-wrap items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm shadow-sm focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500">
+      <div className="flex min-h-10 flex-wrap items-center gap-1.5 rounded-md border border-strong bg-white px-2 py-1.5 text-sm shadow-sm focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500">
         {selected.map((u) => (
           <span
             key={u.id}
@@ -169,7 +169,7 @@ export function UserMultiTypeahead({
         />
       </div>
       {open && candidates.length > 0 && (
-        <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-md border border-slate-200 bg-white shadow-lg">
+        <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-md border border-subtle bg-white shadow-lg">
           {candidates.map((u, idx) => (
             <li key={u.id}>
               <button
@@ -177,7 +177,7 @@ export function UserMultiTypeahead({
                 type="button"
                 className={
                   "flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm" +
-                  (idx === active ? " bg-brand-50" : " hover:bg-slate-50")
+                  (idx === active ? " bg-brand-50" : " hover:bg-sunken")
                 }
                 onMouseEnter={() => setActive(idx)}
                 onClick={() => add(u)}

@@ -3,6 +3,8 @@
 
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
+import { GripVertical } from "lucide-react";
 import { useActionState, useState, useTransition } from "react";
 import {
   DndContext,
@@ -123,12 +125,12 @@ export function ArchiveSettings({
       </p>
 
       <div className="space-y-3">
-        <label className="flex items-center gap-2 text-sm font-medium">
+        <label className="flex items-center gap-3 text-sm font-medium">
           <input
             type="checkbox"
             checked={archiveEnabled}
             onChange={(e) => setArchiveEnabled(e.target.checked)}
-            className="h-4 w-4"
+            className="switch"
           />
           Archivierung für dieses Board aktiv
         </label>
@@ -178,7 +180,7 @@ export function ArchiveSettings({
           <label className="label">Ordnername je Antrag</label>
           <p className="text-xs text-slate-500">
             Hake die Felder an, aus denen der Unterordner-Name gebaut wird, und
-            ziehe sie am <span className="font-mono">⠿</span> in die gewünschte
+            ziehe sie am Griff in die gewünschte
             Reihenfolge. Leere Felder werden übersprungen.
           </p>
 
@@ -222,7 +224,7 @@ export function ArchiveSettings({
               placeholder="Leerzeichen"
               className="input w-28"
             />
-            <span className="text-xs text-slate-400">leer = Leerzeichen</span>
+            <span className="text-xs text-muted">leer = Leerzeichen</span>
           </div>
           <p className="text-xs text-slate-500">
             Beispiel-Ordner:{" "}
@@ -295,11 +297,11 @@ function SortableField({
         ref={setActivatorNodeRef}
         {...attributes}
         {...listeners}
-        className="cursor-grab select-none text-slate-400 active:cursor-grabbing"
+        className="cursor-grab select-none text-muted active:cursor-grabbing"
         title="Ziehen zum Sortieren"
         aria-label="Sortieren"
       >
-        ⠿
+        <Icon icon={GripVertical} />
       </span>
       <input
         type="checkbox"

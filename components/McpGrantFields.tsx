@@ -50,7 +50,7 @@ export function McpGrantFields({
           />
           <span>Alle meine Boards, einschließlich zukünftiger</span>
         </label>
-        <div className="max-h-64 space-y-2 overflow-y-auto rounded border p-3">
+        <div className="max-h-64 space-y-2 overflow-y-auto rounded-lg border p-3 border-subtle">
           {boards.length ? (
             boards.map((b) => (
               <label

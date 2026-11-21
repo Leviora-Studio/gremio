@@ -61,13 +61,13 @@ export default async function UmfragenPage() {
       <CreateFeedbackAreaForm />
 
       {allBoards.length === 0 && (
-        <p className="rounded bg-amber-50 p-3 text-sm text-amber-700">
+        <p className="rounded-lg border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800">
           Es gibt noch keine Boards. Lege zuerst ein Board an, um Bereiche darauf
           zu routen.
         </p>
       )}
       {allAreas.length === 0 && allBoards.length > 0 && (
-        <p className="card p-6 text-center text-sm text-slate-500">
+        <p className="card px-6 py-12 text-center text-sm text-muted">
           Noch keine Bereiche angelegt.
         </p>
       )}

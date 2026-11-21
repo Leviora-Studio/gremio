@@ -69,21 +69,21 @@ export function BudgetPlanEditor({ cardId, initial, revision, readOnly, locked, 
   }
   const total = initial.reduce((sum, row) => sum + row.amount, 0);
   function summary(items:BudgetPlanAllocation[], muted=false) {
-    return items.length ? <ol className="divide-y divide-slate-200 rounded-lg border border-slate-200">
-      {items.map((row,index)=><li key={index} className={`space-y-2 p-4 ${muted?"bg-slate-50":""}`}>
+    return items.length ? <ol className="divide-y divide-subtle rounded-lg border border-subtle">
+      {items.map((row,index)=><li key={index} className={`space-y-2 p-4 ${muted?"bg-sunken":""}`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <span className="text-sm font-medium text-slate-600">Haushaltstitel {row.budgetTitle}</span>
-          <span className="font-semibold tabular-nums text-slate-900">{formatCents(row.amount)}</span>
+          <span className="text-sm font-medium text-secondary">Haushaltstitel {row.budgetTitle}</span>
+          <span className="font-semibold tabular-nums text-primary">{formatCents(row.amount)}</span>
         </div>
-        <p className="break-words text-sm text-slate-500">Konto: {accountName(row.accountId)}</p>
+        <p className="break-words text-sm text-muted">Konto: {accountName(row.accountId)}</p>
       </li>)}
-    </ol> : <p className="rounded-lg border border-dashed border-slate-200 p-4 text-sm text-slate-500">Noch keine Haushaltstitel eingeplant.</p>;
+    </ol> : <p className="rounded-lg border border-dashed border-subtle p-4 text-sm text-muted">Noch keine Haushaltstitel eingeplant.</p>;
   }
   const editor = <fieldset disabled={saving} className="min-w-0 space-y-4">
-    {rows.map((row,index)=><div key={index} className="min-w-0 space-y-4 rounded-lg border border-slate-200 bg-white p-4">
+    {rows.map((row,index)=><div key={index} className="min-w-0 space-y-4 rounded-lg border border-subtle bg-white p-4">
       <div className="flex items-center justify-between gap-3">
         <h4 className="text-sm font-semibold">Position {index+1}</h4>
-        <button type="button" className="text-sm text-slate-500 hover:text-red-700" aria-label={`Haushaltstitel ${index+1} entfernen`} onClick={()=>setRemoveIndex(index)}>Entfernen</button>
+        <button type="button" className="text-sm text-muted hover:text-red-700" aria-label={`Haushaltstitel ${index+1} entfernen`} onClick={()=>setRemoveIndex(index)}>Entfernen</button>
       </div>
       <div className="grid min-w-0 gap-4 sm:grid-cols-2">
         <label className="min-w-0 text-sm">Betrag (€)<input aria-label={`Betrag Zeile ${index+1}`} className="input mt-1 tabular-nums" inputMode="decimal" value={row.amount} onChange={event=>change(rows.map((r,i)=>i===index?{...r,amount:event.target.value}:r))}/></label>
@@ -94,27 +94,27 @@ export function BudgetPlanEditor({ cardId, initial, revision, readOnly, locked, 
     </div>)}
     <button type="button" className="btn-secondary w-full border-dashed" disabled={rows.length>=MAX_BUDGET_POSITIONS} onClick={addRow}>Weiteren Titel hinzufügen</button>
   </fieldset>;
-  const actions = <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-4">
+  const actions = <div className="flex flex-wrap justify-end gap-3 border-t border-subtle pt-4">
     <button type="button" disabled={saving} className="btn-secondary" onClick={cancel}>Abbrechen</button>
     <button type="button" disabled={saving||!dirty} className="btn-primary" onClick={()=>locked?preview():void save()}>{saving?"Wird gespeichert …":locked?"Korrektureintrag prüfen":"Einplanung speichern"}</button>
   </div>;
   return <section className="card space-y-4 p-5" data-live-refresh-managed data-live-refresh-dirty={dirty} data-live-refresh-block={dirty||saving||open}>
     <div className="flex flex-wrap items-baseline justify-between gap-2">
       <h2 className="text-lg font-semibold">Haushaltstitel einplanen</h2>
-      {!!initial.length&&<span className="text-sm text-slate-600">Gesamt: <strong className="font-semibold tabular-nums text-slate-900">{formatCents(total)}</strong></span>}
+      {!!initial.length&&<span className="text-sm text-secondary">Gesamt: <strong className="font-semibold tabular-nums text-primary">{formatCents(total)}</strong></span>}
     </div>
     {summary(initial)}
     {(!open||locked)&&!readOnly&&<button type="button" className="btn-secondary" onClick={()=>locked?setStartCorrection(true):begin()}>{locked?"Korrektureintrag anlegen":"Haushaltstitel einplanen"}</button>}
     {open&&!readOnly&&!locked&&<div className="space-y-4">{editor}{actions}</div>}
-    {message&&!open&&<p role={error?"alert":"status"} className={`whitespace-pre-wrap text-sm ${error?"text-red-700":"text-slate-600"}`}>{message}</p>}
+    {message&&!open&&<p role={error?"alert":"status"} className={`whitespace-pre-wrap text-sm ${error?"text-red-700":"text-secondary"}`}>{message}</p>}
     {open&&!locked&&message&&<p role={error?"alert":"status"} className="text-sm text-red-700">{message}</p>}
     <ConfirmDialog open={startCorrection} title="Korrektureintrag anlegen" message="Die Karte bleibt gesperrt. Du kannst ausschließlich die eingeplanten Beträge, Konten und Haushaltstitel korrigieren. Die bisherigen Werte bleiben mit Begründung und Person nachvollziehbar erhalten." confirmLabel="Korrektur vorbereiten" onClose={()=>setStartCorrection(false)} onConfirm={()=>{setStartCorrection(false);begin();}}/>
     <Modal portal manageFocus open={open&&locked&&!readOnly&&!review} onClose={()=>{if(!saving)setOpen(false);}} title="Einplanung korrigieren" maxWidth="max-w-6xl">
       <div className="space-y-6">
-        <p className="text-sm leading-relaxed text-slate-600">Vergleiche die bisherige Einplanung mit deinen neuen Angaben. Die gesperrte Karte und der bisherige Stand bleiben erhalten. Anschließend prüfst und bestätigst du die Änderungen.</p>
+        <p className="text-sm leading-relaxed text-secondary">Vergleiche die bisherige Einplanung mit deinen neuen Angaben. Die gesperrte Karte und der bisherige Stand bleiben erhalten. Anschließend prüfst und bestätigst du die Änderungen.</p>
         <div className="grid min-w-0 gap-6 lg:grid-cols-[2fr_3fr]">
-          <div className="min-w-0 space-y-3"><div><h3 className="font-semibold">Bisherige Einplanung</h3><p className="mt-1 text-sm text-slate-500">Unveränderlicher Ausgangsstand · {formatCents(total)}</p></div>{summary(initial,true)}</div>
-          <div className="min-w-0 space-y-3"><div><h3 className="font-semibold">Neue Einplanung</h3><p className="mt-1 text-sm text-slate-500">Beträge, Konten und Titel hier korrigieren.</p></div>{editor}</div>
+          <div className="min-w-0 space-y-3"><div><h3 className="font-semibold">Bisherige Einplanung</h3><p className="mt-1 text-sm text-muted">Unveränderlicher Ausgangsstand · {formatCents(total)}</p></div>{summary(initial,true)}</div>
+          <div className="min-w-0 space-y-3"><div><h3 className="font-semibold">Neue Einplanung</h3><p className="mt-1 text-sm text-muted">Beträge, Konten und Titel hier korrigieren.</p></div>{editor}</div>
         </div>
         <label className="block text-sm font-medium">Begründung (Pflichtfeld)<textarea disabled={saving} rows={3} maxLength={4000} className="input mt-2 font-normal" placeholder="Was wird korrigiert und warum?" value={reason} onChange={event=>{setReason(event.target.value);setDirty(true);}}/></label>
         {message&&<p role="alert" className="text-sm text-red-700">{message}</p>}
@@ -125,15 +125,15 @@ export function BudgetPlanEditor({ cardId, initial, revision, readOnly, locked, 
     <ConfirmDialog open={removeIndex!=null} title="Einplanung entfernen" message="Diese Zeile entfernen? Die Änderung wird erst beim Speichern übernommen." confirmLabel="Entfernen" onClose={()=>setRemoveIndex(null)} onConfirm={()=>{change(rows.filter((_,index)=>index!==removeIndex));setRemoveIndex(null);}}/>
     <Modal portal manageFocus open={review} onClose={()=>{if(!saving)setReview(false);}} title="Korrektureintrag verbindlich bestätigen" maxWidth="max-w-4xl">
       <div className="space-y-5">
-        <p className="text-sm text-slate-600">Nur die folgenden Angaben ändern sich. Der bisherige Stand bleibt vollständig im Verlauf erhalten.</p>
-        <div className="overflow-hidden rounded-lg border border-slate-200">
-          <div className="hidden grid-cols-3 gap-4 bg-slate-50 px-4 py-3 text-sm font-semibold sm:grid"><span>Geänderte Angabe</span><span>Vorher</span><span>Nachher</span></div>
-          <dl className="divide-y divide-slate-200">{changes.map((item,index)=><div key={index} className="grid gap-3 p-4 text-sm sm:grid-cols-3 sm:gap-4"><dt className="font-medium">{item.label}</dt><dd className="min-w-0 break-words text-slate-500"><span className="mb-1 block text-xs font-medium sm:hidden">Vorher</span>{item.before}</dd><dd className="min-w-0 break-words font-medium text-slate-900"><span className="mb-1 block text-xs text-slate-500 sm:hidden">Nachher</span>{item.after}</dd></div>)}</dl>
+        <p className="text-sm text-secondary">Nur die folgenden Angaben ändern sich. Der bisherige Stand bleibt vollständig im Verlauf erhalten.</p>
+        <div className="overflow-hidden rounded-lg border border-subtle">
+          <div className="hidden grid-cols-3 gap-4 bg-sunken px-4 py-3 text-sm font-semibold sm:grid"><span>Geänderte Angabe</span><span>Vorher</span><span>Nachher</span></div>
+          <dl className="divide-y divide-subtle">{changes.map((item,index)=><div key={index} className="grid gap-3 p-4 text-sm sm:grid-cols-3 sm:gap-4"><dt className="font-medium">{item.label}</dt><dd className="min-w-0 break-words text-muted"><span className="mb-1 block text-xs font-medium sm:hidden">Vorher</span>{item.before}</dd><dd className="min-w-0 break-words font-medium text-primary"><span className="mb-1 block text-xs text-muted sm:hidden">Nachher</span>{item.after}</dd></div>)}</dl>
         </div>
-        <div className="rounded-lg bg-slate-50 p-4"><h3 className="text-sm font-semibold">Begründung</h3><p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-600">{reason}</p></div>
+        <div className="rounded-lg bg-sunken p-4"><h3 className="text-sm font-semibold">Begründung</h3><p className="mt-1 whitespace-pre-wrap break-words text-sm text-secondary">{reason}</p></div>
         <label className="block text-sm">Zur Bestätigung BESTÄTIGEN eingeben<input disabled={saving} autoComplete="off" className="input mt-2" value={confirmation} onChange={event=>setConfirmation(event.target.value)}/></label>
         {error&&message&&<p role="alert" className="text-sm text-red-700">{message}</p>}
-        <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-4"><button type="button" className="btn-secondary" disabled={saving} onClick={()=>setReview(false)}>Zurück zur Bearbeitung</button><button className="btn-primary" disabled={saving||confirmation!=="BESTÄTIGEN"} onClick={()=>void save()}>{saving?"Wird gespeichert …":"Korrektureintrag anlegen"}</button></div>
+        <div className="flex flex-wrap justify-end gap-3 border-t border-subtle pt-4"><button type="button" className="btn-secondary" disabled={saving} onClick={()=>setReview(false)}>Zurück zur Bearbeitung</button><button className="btn-primary" disabled={saving||confirmation!=="BESTÄTIGEN"} onClick={()=>void save()}>{saving?"Wird gespeichert …":"Korrektureintrag anlegen"}</button></div>
       </div>
     </Modal>
   </section>;

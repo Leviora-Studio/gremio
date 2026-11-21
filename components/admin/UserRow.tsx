@@ -61,19 +61,19 @@ export function UserRow({
             size={36}
           />
           <div>
-            <span className="font-medium">{name}</span>
-            <span className="ml-2 text-xs text-slate-400">{user.username}</span>
-            <span className="ml-2 rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+            <span className="font-semibold text-primary">{name}</span>
+            <span className="ml-2 font-mono text-xs text-muted">{user.username}</span>
+            <span className={`ml-2 inline-flex h-6 items-center rounded-md px-2 text-xs font-medium ring-1 ring-inset ${user.role === "admin" ? "bg-brand-50 text-brand-800 ring-brand-200" : "bg-neutral-50 text-neutral-700 ring-neutral-200"}`}>
               {ROLE_LABEL[user.role]}
             </span>
             {!user.isActive && (
-              <span className="ml-2 rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+              <span className="ml-2 inline-flex h-6 items-center rounded-md bg-warning-50 px-2 text-xs font-medium text-warning-800 ring-1 ring-inset ring-warning-200">
                 inaktiv
               </span>
             )}
-            {isSelf && <span className="ml-2 text-xs text-slate-400">(du)</span>}
+            {isSelf && <span className="ml-2 text-xs text-muted">(du)</span>}
             {user.email && (
-              <div className="text-xs text-slate-400">{user.email}</div>
+              <div className="text-xs text-muted">{user.email}</div>
             )}
           </div>
         </div>
@@ -81,7 +81,7 @@ export function UserRow({
         <div className="flex flex-wrap gap-2">
           {(!user.isActive || (!isSelf && !isProtectedAdmin)) && <ConfirmButton
             action={setUserActiveAction.bind(null,user.id,!user.isActive)}
-            className={user.isActive ? "btn-danger px-3 py-1.5" : "btn-secondary px-3 py-1.5"}
+            className={user.isActive ? "btn-danger-outline btn-sm" : "btn-secondary btn-sm"}
             label={user.isActive ? "Deaktivieren" : "Reaktivieren"}
             title={`„${name}“ ${user.isActive ? "deaktivieren" : "reaktivieren"}`}
             message={user.isActive ? "Der Zugriff auf Gremio wird gesperrt. Bestehende Browsersitzungen werden ungültig. Inhalte bleiben erhalten. Das SSO-Konto wird nicht verändert." : "Der Nutzer darf sich wieder über das SSO anmelden. Frühere Browsersitzungen werden nicht wieder freigeschaltet."}
@@ -97,7 +97,7 @@ export function UserRow({
               <ConfirmButton
                 key={r}
                 action={setRoleAction.bind(null, user.id, r)}
-                className="btn-secondary px-3 py-1.5"
+                className="btn-secondary btn-sm"
                 label={`Zu ${ROLE_LABEL[r]}`}
                 title={`„${name}" zu ${ROLE_LABEL[r]} machen`}
                 message={ROLE_MESSAGE[r]}

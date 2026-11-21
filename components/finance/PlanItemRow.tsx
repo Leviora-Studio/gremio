@@ -3,6 +3,7 @@
 
 "use client";
 
+import { SaveState } from "@/components/ui/SaveState";
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DeleteConfirm } from "@/components/DeleteConfirm";
@@ -117,11 +118,11 @@ export function PlanItemRow({
           />
         </div>
         <div className="w-full text-xs" aria-live="polite" role="status">
-          {saveStatus === "idle" && <span className="text-slate-500">Automatisches Speichern aktiv</span>}
-          {saveStatus === "pending" && <span className="text-slate-500">Änderungen werden automatisch gespeichert …</span>}
-          {saveStatus === "saving" && <span className="text-slate-500">Wird gespeichert …</span>}
-          {saveStatus === "saved" && <span className="text-green-700">✓ Automatisch gespeichert</span>}
-          {saveStatus === "error" && <><span className="text-red-700">{error}</span> <button type="button" className="text-brand-700 underline" onClick={() => void flush()}>Erneut versuchen</button></>}
+          {saveStatus === "idle" && <span className="text-muted">Automatisches Speichern aktiv</span>}
+          {saveStatus === "pending" && <SaveState status="dirty" dirtyLabel="Änderungen werden automatisch gespeichert …" />}
+          {saveStatus === "saving" && <SaveState status="saving" savingLabel="Wird gespeichert …" />}
+          {saveStatus === "saved" && <SaveState status="saved" savedLabel="Automatisch gespeichert" />}
+          {saveStatus === "error" && <SaveState status="error" error={error} onRetry={() => void flush()} />}
         </div>
       </form>
       <DeleteConfirm

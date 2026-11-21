@@ -6,65 +6,25 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { clsx } from "clsx";
+import { ChevronRight, Ellipsis, LogOut } from "lucide-react";
 import { Avatar } from "./Avatar";
+import { Icon } from "./ui/Icon";
 import { logoutAction } from "@/lib/auth/actions";
+import { NavIcon } from "./shell/NavIcon";
+import { isNavActive, navGroups, type NavKey, type NavRole } from "./shell/nav-items";
 
 /**
  * Mobile-App-Navigation (< md): feste untere Tab-Leiste statt der Desktop-
- * Linkleiste — gibt der App auf dem Handy ein natives Gefühl. Auf Desktop
- * komplett ausgeblendet (`md:hidden`); dort bleibt die Leiste in Nav.tsx.
+ * Seitenleiste — gibt der App auf dem Handy ein natives Gefühl. Auf Desktop
+ * komplett ausgeblendet (`md:hidden`). DESIGN.md §4.2.
  */
 
-type Role = "admin" | "template_manager" | "user";
-
-const TABS: {
-  href: string;
-  label: string;
-  match: (p: string) => boolean;
-  icon: React.ReactNode;
-}[] = [
-  {
-    href: "/intern",
-    label: "Start",
-    match: (p) => p === "/intern",
-    icon: (
-      <Icon>
-        <path d="M4 10.5 12 4l8 6.5M6 9.5V19a1 1 0 0 0 1 1h3v-5h4v5h3a1 1 0 0 0 1-1V9.5" />
-      </Icon>
-    ),
-  },
-  {
-    href: "/intern/aufgaben",
-    label: "Aufgaben",
-    match: (p) => p.startsWith("/intern/aufgaben"),
-    icon: (
-      <Icon>
-        <path d="M10 7h9M10 12h9M10 17h9M4 6.6l1.3 1.3 2.2-2.4M4 11.6l1.3 1.3 2.2-2.4M4 16.6l1.3 1.3 2.2-2.4" />
-      </Icon>
-    ),
-  },
-  {
-    href: "/intern/boards",
-    label: "Boards",
-    match: (p) => p.startsWith("/intern/board") || p.startsWith("/intern/card"),
-    icon: (
-      <Icon>
-        <rect x="3.5" y="4.5" width="5" height="15" rx="1.2" />
-        <rect x="9.5" y="4.5" width="5" height="9" rx="1.2" />
-        <rect x="15.5" y="4.5" width="5" height="15" rx="1.2" />
-      </Icon>
-    ),
-  },
-  {
-    href: "/finanzen",
-    label: "Finanzen",
-    match: (p) => p.startsWith("/finanzen"),
-    icon: (
-      <Icon>
-        <path d="M16.8 6.3a6.5 6.5 0 1 0 0 11.4M4.5 10.3h8M4.5 13.7h6.5" />
-      </Icon>
-    ),
-  },
+const TABS: { key: NavKey; href: string; label: string }[] = [
+  { key: "home", href: "/intern", label: "Start" },
+  { key: "tasks", href: "/intern/aufgaben", label: "Aufgaben" },
+  { key: "boards", href: "/intern/boards", label: "Boards" },
+  { key: "finance", href: "/finanzen", label: "Finanzen" },
 ];
 
 export function BottomNav({
@@ -74,7 +34,7 @@ export function BottomNav({
   displayName,
   avatarSrc,
 }: {
-  role: Role;
+  role: NavRole;
   hasCashbook?: boolean;
   hasFinance?: boolean;
   displayName: string;
@@ -112,65 +72,72 @@ export function BottomNav({
     return () => document.removeEventListener("keydown", onKey);
   }, [moreOpen]);
 
+  const tabKeys = new Set(TABS.map((tab) => tab.key));
+  const moreGroups = navGroups({ role, hasCashbook, hasFinance })
+    .map((group) => ({ ...group, items: group.items.filter((item) => !tabKeys.has(item.key)) }))
+    .filter((group) => group.items.length > 0);
   const moreActive =
-    pathname.startsWith("/intern/kassenbuch") ||
-    pathname.startsWith("/intern/sitzungen") ||
-    pathname.startsWith("/admin") ||
-    pathname.startsWith("/vorlagen") ||
-    pathname.startsWith("/intern/inventar") ||
+    moreGroups.some((group) => group.items.some((item) => isNavActive(item.key, pathname))) ||
     pathname.startsWith("/intern/konto");
 
-  const moreLinks = [
-    ...(hasCashbook ? [{href:"/intern/kassenbuch",label:"Kassenbuch"}] : []),
-    { href: "/intern/sitzungen", label: "Sitzungen" },
-    { href: "/intern/inventar", label: "Inventar" },
-    ...(role === "admin" || role === "template_manager"
-      ? [{ href: "/vorlagen", label: "Vorlagen" }]
-      : []),
-    ...(role === "admin" ? [{ href: "/admin", label: "Admin Panel" }] : []),
-  ];
+  const tabClass = (active: boolean) =>
+    clsx(
+      "relative flex flex-1 flex-col items-center gap-0.5 pb-1.5 pt-2 text-2xs font-semibold transition-colors duration-fast",
+      active ? "text-brand-600" : "text-muted",
+    );
 
   return (
     <div className="md:hidden">
       {/* „Mehr"-Sheet */}
       {moreOpen && (
-        <div
-          className="fixed inset-0 z-40"
-          onClick={() => setMoreOpen(false)}
-          role="presentation"
-        >
-          <div className="absolute inset-0 bg-slate-900/20" />
+        <div className="fixed inset-0 z-modal" onClick={() => setMoreOpen(false)} role="presentation">
+          <div className="absolute inset-0 animate-fade-in bg-overlay" />
           <div
-            className="absolute inset-x-3 bottom-[calc(3.75rem_+_env(safe-area-inset-bottom))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+            role="dialog"
+            aria-label="Weitere Bereiche"
+            className="absolute inset-x-0 bottom-0 max-h-[85vh] animate-sheet-in overflow-y-auto rounded-t-2xl bg-surface pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <Link
-              href="/intern/konto"
-              className="flex items-center gap-3 border-b border-slate-100 px-4 py-3 hover:bg-slate-50"
-            >
-              <Avatar username={displayName} src={avatarSrc} size={36} />
-              <div className="min-w-0">
-                <div className="truncate text-sm font-semibold text-slate-800">
-                  {displayName}
-                </div>
-                <div className="text-xs text-slate-500">Konto & Profil</div>
+            <div className="flex justify-center pb-1 pt-2.5" aria-hidden>
+              <span className="h-1 w-9 rounded-full bg-neutral-300" />
+            </div>
+            <Link href="/intern/konto" className="mx-3 mt-1 flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-neutral-50">
+              <Avatar username={displayName} src={avatarSrc} size={40} />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-semibold text-primary">{displayName}</div>
+                <div className="text-xs text-muted">Konto & Profil</div>
               </div>
+              <Icon icon={ChevronRight} className="text-disabled" />
             </Link>
-            {moreLinks.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="block px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              >
-                {l.label}
-              </Link>
+            {moreGroups.map((group) => (
+              <div key={group.label ?? "root"} className="mt-2 border-t border-subtle px-3 pt-2">
+                {group.label && <div className="px-3 pb-1 pt-1 text-xs font-medium text-muted">{group.label}</div>}
+                {group.items.map((item) => {
+                  const active = isNavActive(item.key, pathname);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={clsx(
+                        "flex h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium",
+                        active ? "bg-selected text-brand-800" : "text-primary hover:bg-neutral-50",
+                      )}
+                    >
+                      <NavIcon navKey={item.key} size={20} className={active ? "text-brand-600" : "text-muted"} />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
             ))}
-            <form action={logoutAction} className="border-t border-slate-100">
+            <form action={logoutAction} className="mt-2 border-t border-subtle px-3 pt-2">
               <button
                 type="submit"
-                className="block w-full px-4 py-3 text-left text-sm font-medium text-red-600 hover:bg-slate-50"
+                className="flex h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-danger-700 hover:bg-danger-50"
               >
-                Logout
+                <Icon icon={LogOut} size={20} />
+                Abmelden
               </button>
             </form>
           </div>
@@ -179,24 +146,20 @@ export function BottomNav({
 
       {/* Tab-Leiste — bei offener Tastatur ausgeblendet (s. keyboardOpen). */}
       <nav
-        className={`fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] ${
-          keyboardOpen ? "hidden" : ""
-        }`}
+        aria-label="Hauptnavigation"
+        className={clsx(
+          "fixed inset-x-0 bottom-0 z-sidebar border-t border-subtle bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm",
+          keyboardOpen && "hidden",
+        )}
       >
         <div className="flex">
-          {TABS.filter(t => hasFinance || t.href !== "/finanzen").map((t) => {
-            const active = t.match(pathname);
+          {TABS.filter((tab) => hasFinance || tab.key !== "finance").map((tab) => {
+            const active = isNavActive(tab.key, pathname);
             return (
-              <Link
-                key={t.href}
-                href={t.href}
-                aria-current={active ? "page" : undefined}
-                className={`flex flex-1 flex-col items-center gap-0.5 py-1.5 text-[11px] font-medium ${
-                  active ? "text-brand-600" : "text-slate-500"
-                }`}
-              >
-                {t.icon}
-                <span>{t.label}</span>
+              <Link key={tab.href} href={tab.href} aria-current={active ? "page" : undefined} className={tabClass(active)}>
+                {active && <span className="absolute top-0 h-[3px] w-6 rounded-full bg-brand-600" aria-hidden />}
+                <NavIcon navKey={tab.key} size={22} />
+                <span>{tab.label}</span>
               </Link>
             );
           })}
@@ -205,37 +168,14 @@ export function BottomNav({
             onClick={() => setMoreOpen((o) => !o)}
             aria-label="Mehr"
             aria-expanded={moreOpen}
-            className={`flex flex-1 flex-col items-center gap-0.5 py-1.5 text-[11px] font-medium ${
-              moreActive || moreOpen ? "text-brand-600" : "text-slate-500"
-            }`}
+            className={tabClass(moreActive || moreOpen)}
           >
-            <Icon>
-              <circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none" />
-              <circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none" />
-              <circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none" />
-            </Icon>
+            {(moreActive || moreOpen) && <span className="absolute top-0 h-[3px] w-6 rounded-full bg-brand-600" aria-hidden />}
+            <Icon icon={Ellipsis} size={22} />
             <span>Mehr</span>
           </button>
         </div>
       </nav>
     </div>
-  );
-}
-
-function Icon({ children }: { children: React.ReactNode }) {
-  return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      {children}
-    </svg>
   );
 }

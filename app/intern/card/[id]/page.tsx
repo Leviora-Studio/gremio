@@ -48,7 +48,10 @@ import { AttachmentSlot, WeitereAttachments, AttachmentFolders } from "@/compone
 import { CreateInstructionButton } from "@/components/antrag/CreateInstructionButton";
 import { Avatar } from "@/components/Avatar";
 import { DeleteConfirm } from "@/components/DeleteConfirm";
-import { BackButton } from "@/components/BackButton";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Badge, StatusPill } from "@/components/ui/Badge";
+import { Icon } from "@/components/ui/Icon";
+import { Download, ExternalLink, CalendarPlus, MessageSquareText, BookOpenText, FilePlus2, Lock, LockKeyhole } from "lucide-react";
 import type { AttachmentKind } from "@/lib/constants";
 import { getFeedbackByCardId } from "@/lib/public-feedback-submission";
 import { deleteCardAction, deleteCommentAction } from "./actions";
@@ -230,72 +233,109 @@ export default async function AntragDetailPage({
     .where(trashAnd(activeRows.cardActivity, eq(cardActivity.cardId, card.id)))
     .orderBy(desc(cardActivity.createdAt), desc(cardActivity.id));
 
+  const currentStatus = statuses.find(s => s.id === card.statusId);
+  const pendingLock = board.isApplicationBoard && !card.lockedAt && !!currentStatus?.isLockColumn;
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-          <BackButton label="Zurück" />
-          <Link
-            href={`/intern/board/${board.id}`}
-            className="text-slate-500 hover:text-brand-600"
+    <div className="mx-auto max-w-detail">
+      <PageHeader
+        breadcrumbs={[{ label: "Boards", href: "/intern/boards" }, { label: board.name, href: `/intern/board/${board.id}` }, { label: card.title }]}
+        title={card.title}
+        badges={<>
+          {currentStatus && <StatusPill tone="brand">{currentStatus.name}</StatusPill>}
+          {card.lockedAt && <Badge tone="locked" icon={Lock}>Dauerhaft gesperrt</Badge>}
+          {pendingLock && <Badge tone="danger" icon={LockKeyhole}>Sperre ausstehend</Badge>}
+          {card.resubmittedAt && <Badge tone="warning" icon={FilePlus2}>Nachgereicht</Badge>}
+          {feedback && <Badge icon={MessageSquareText}>Feedback</Badge>}
+        </>}
+        meta={<>
+          <span>Erstellt {fmt(card.createdAt)}</span>
+          <span>Geändert {fmt(card.updatedAt)}</span>
+        </>}
+        actions={visibleAtts.length > 0 ? (
+          <a
+            href={`/api/card/${card.id}/zip`}
+            className="btn-secondary"
+            title="Alle Dokumente dieses Antrags als ZIP herunterladen"
           >
-            ↗ Zum Board „{board.name}"
-          </Link>
-        </div>
-        <h1 className="mt-1 text-2xl font-bold">{card.title}</h1>
-      </div>
+            <Icon icon={Download} />
+            Alle als ZIP
+          </a>
+        ) : undefined}
+      />
 
-      {/* Meta + Status */}
-      <section className="card grid gap-3 p-4 text-sm sm:grid-cols-2">
-        <div>
-          <span className="text-slate-500">Erstellt:</span> {fmt(card.createdAt)}
-        </div>
-        <div>
-          <span className="text-slate-500">Letzte Änderung:</span> {fmt(card.updatedAt)}
-        </div>
-        {location && (
-          <div>
-            <span className="text-slate-500">Herkunft (Standort):</span> {location.name}
-          </div>
-        )}
-        {feedback && (
-          <>
-            <div>
-              <span className="text-slate-500">Herkunft:</span> Feedback
-            </div>
-            <div>
-              {/* Snapshot-Name: bleibt auch dann korrekt, wenn der Bereich
-                  später umbenannt oder gelöscht wurde. */}
-              <span className="text-slate-500">Bereich:</span> {feedback.areaName}
-            </div>
-          </>
-        )}
-        <div className="sm:col-span-2"><a href={`/intern/sitzungen?card=${card.id}`} className="text-brand-600 hover:underline">Für eine Sitzung vorschlagen</a></div>
-        {canMove && statusLink && (
-          <div className="sm:col-span-2">
-            <span className="text-slate-500">Status-Link:</span>{" "}
-            <a href={statusLink} className="break-all text-brand-600 hover:underline" target="_blank" rel="noopener">
-              {statusLink}
-            </a>
-          </div>
-        )}
-        <div className="sm:col-span-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      {/* Seitenleiste: Status, Herkunft, Sitzung, Sperre */}
+      <aside className="space-y-4 lg:sticky lg:top-20 lg:order-2" aria-label="Kartendetails">
+      <section className="card divide-y divide-subtle text-sm">
+        <div className="p-4">
           <label className="label">Status</label>
           <div>
             {canMove || statuses.some(status => officeCanMove(officeMoveRules, card.statusId, status.id)) ? <StatusSelect
               cardId={card.id}
               statuses={statuses.filter(status => canMove || status.id === card.statusId || officeCanMove(officeMoveRules, card.statusId, status.id)).map((s) => ({ id: s.id, name: s.name }))}
               current={card.statusId}
-            /> : <span className="text-sm">{statuses.find(s => s.id === card.statusId)?.name}</span>}
+            /> : <span className="text-sm text-primary">{currentStatus?.name}</span>}
           </div>
+        </div>
+        <dl className="space-y-3 p-4">
+          <div>
+            <dt className="text-xs font-medium text-muted">Erstellt:</dt>
+            <dd className="mt-0.5 text-primary">{fmt(card.createdAt)}</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-medium text-muted">Letzte Änderung:</dt>
+            <dd className="mt-0.5 text-primary">{fmt(card.updatedAt)}</dd>
+          </div>
+          {location && (
+            <div>
+              <dt className="text-xs font-medium text-muted">Herkunft (Standort):</dt>
+              <dd className="mt-0.5 text-primary">{location.name}</dd>
+            </div>
+          )}
+          {feedback && (
+            <>
+              <div>
+                <dt className="text-xs font-medium text-muted">Herkunft:</dt>
+                <dd className="mt-0.5 text-primary">Feedback</dd>
+              </div>
+              <div>
+                {/* Snapshot-Name: bleibt auch dann korrekt, wenn der Bereich
+                    später umbenannt oder gelöscht wurde. */}
+                <dt className="text-xs font-medium text-muted">Bereich:</dt>
+                <dd className="mt-0.5 text-primary">{feedback.areaName}</dd>
+              </div>
+            </>
+          )}
+          {canMove && statusLink && (
+            <div>
+              <dt className="text-xs font-medium text-muted">Status-Link:</dt>
+              <dd className="mt-0.5">
+                <a href={statusLink} className="inline-flex items-start gap-1 break-all text-link hover:underline" target="_blank" rel="noopener">
+                  {statusLink}
+                  <Icon icon={ExternalLink} size={14} className="mt-0.5" />
+                </a>
+              </dd>
+            </div>
+          )}
+        </dl>
+        <div className="p-4">
+          <a href={`/intern/sitzungen?card=${card.id}`} className="inline-flex items-center gap-2 font-medium text-link hover:underline">
+            <Icon icon={CalendarPlus} />
+            Für eine Sitzung vorschlagen
+          </a>
         </div>
       </section>
 
       <CardLockControls statusId={card.statusId} cardId={card.id} locked={!!card.lockedAt} pending={board.isApplicationBoard && !!statuses.find(s => s.id === card.statusId)?.isLockColumn} canEdit={canMove} />
       {board.isApplicationBoard && visible.includes("meeting") && <MeetingLinkSelect kind="card" id={card.id} revision={linkedSession!.revision} currentId={linkedSession!.id} currentLabel={linkedSession!.label} options={canMove?await meetingOptions(user):[]} canWrite={canMove} legacyDate={card.meeting}/>}
+
+      {bookings.length > 0 && <section className="card p-4"><h2 className="flex items-center gap-2 text-sm font-semibold text-primary"><Icon icon={BookOpenText} className="text-muted" />Im Kassenbuch vorhandene Buchungen</h2><p className="mt-1 text-xs text-muted">Lesende Übersicht. Zum Öffnen des Vorgangs sind zusätzliche Kassenbuchrechte erforderlich.</p><div className="mt-3 space-y-2">{bookings.map(entry=><Link className="block rounded-lg border border-subtle p-3 text-small transition-colors duration-fast hover:border-neutral-300 hover:bg-surface-hover" key={entry.id} href={`/intern/kassenbuch/vorgang/${entry.id}`}><strong className="block font-semibold text-primary">{entry.bookingNumber ? <span className="font-mono">{entry.bookingNumber} · </span> : ""}<span className="tabular-nums">{formatCents(entry.data.amount)}</span> · HT {entry.data.budgetTitle}</strong><span className="mt-0.5 block text-secondary">{entry.data.holder} · {entry.data.purpose||"Kein Verwendungszweck"}</span><span className="mt-0.5 block text-xs text-muted">Anweisung erteilt: {entry.authorizedAt?fmt(entry.authorizedAt):"—"} · Buchungstag: {entry.bookingDate||"Noch nicht festgelegt"}{entry.correctsId?` · Korrektur zu #${entry.correctsId}`:""}</span></Link>)}</div></section>}
+      </aside>
+
+      <div className="min-w-0 space-y-6 lg:order-1">
       {/* Felder (Auto-Speichern) */}
       <section className="card p-5">
-        <h2 className="mb-2 text-lg font-semibold">Felder</h2>
+        <h2 className="mb-3 text-lg font-semibold text-primary">Felder</h2>
         <fieldset disabled={!canEdit} className="min-w-0">
         <CardEditor
           readOnly={!canEdit}
@@ -345,16 +385,7 @@ export default async function AntragDetailPage({
       {/* Anhänge */}
       <section className="card space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold">Anhänge</h2>
-          {visibleAtts.length > 0 && (
-            <a
-              href={`/api/card/${card.id}/zip`}
-              className="btn-secondary btn-sm"
-              title="Alle Dokumente dieses Antrags als ZIP herunterladen"
-            >
-              ⬇ Alle als ZIP
-            </a>
-          )}
+          <h2 className="text-lg font-semibold text-primary">Anhänge</h2>
         </div>
         <AttachmentFolders canEdit={canEdit} cardId={card.id} folders={folders} />
         {visible.includes("finance_request") && (
@@ -418,7 +449,7 @@ export default async function AntragDetailPage({
           />
         )}
         {canEdit && instructionForm?.enabled && (
-          <div className="flex justify-end border-t border-slate-100 pt-4">
+          <div className="flex justify-end border-t border-subtle pt-4">
             <CreateInstructionButton
               cardId={card.id}
               boardId={board.id}
@@ -431,26 +462,25 @@ export default async function AntragDetailPage({
 
       {(board.attachmentFields == null || board.attachmentFields.includes("receipts")) && <ReceiptSection cardId={card.id} canEdit={canEdit} canUpload={canMove} items={visibleAtts.filter(a => a.uploadPurpose === "receipt").map(a => ({id:a.id,filename:a.filename,mime:a.mime}))} />}
 
-      {bookings.length > 0 && <section className="card space-y-3 p-5"><h2 className="text-lg font-semibold">Im Kassenbuch vorhandene Buchungen</h2><p className="text-sm text-slate-500">Lesende Übersicht. Zum Öffnen des Vorgangs sind zusätzliche Kassenbuchrechte erforderlich.</p>{bookings.map(entry=><Link className="block rounded-lg border border-slate-200 p-3 text-sm hover:border-brand-400" key={entry.id} href={`/intern/kassenbuch/vorgang/${entry.id}`}><strong>{entry.bookingNumber ? `${entry.bookingNumber} · ` : ""}{formatCents(entry.data.amount)} · HT {entry.data.budgetTitle}</strong><span className="block">{entry.data.holder} · {entry.data.purpose||"Kein Verwendungszweck"}</span><span className="block text-slate-500">Anweisung erteilt: {entry.authorizedAt?fmt(entry.authorizedAt):"—"} · Buchungstag: {entry.bookingDate||"Noch nicht festgelegt"}{entry.correctsId?` · Korrektur zu #${entry.correctsId}`:""}</span></Link>)}</section>}
       {/* Kommentare */}
       <section className="card space-y-4 p-5">
-        <h2 className="text-lg font-semibold">Kommentare</h2>
+        <h2 className="text-lg font-semibold text-primary">Kommentare</h2>
         {canEdit && <CommentForm cardId={card.id} />}
         <div className="space-y-3">
           {comments.length === 0 && (
-            <p className="text-sm text-slate-500">Noch keine Kommentare.</p>
+            <p className="text-sm text-muted">Noch keine Kommentare.</p>
           )}
           {comments.map((c) => (
-            <div key={c.id} className="flex gap-3">
+            <div key={c.id} className="flex gap-3 border-t border-subtle pt-3 first:border-t-0 first:pt-0">
               <Avatar
                 username={c.username ?? "?"}
                 src={c.userId && c.avatarPath ? `/api/avatar/${c.userId}` : null}
                 size={32}
               />
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 text-sm">
-                  <span className="font-medium">{c.username ?? "Unbekannt"}</span>
-                  <span className="text-slate-400">{fmt(c.createdAt)}</span>
+                  <span className="font-semibold text-primary">{c.username ?? "Unbekannt"}</span>
+                  <span className="text-xs text-muted">{fmt(c.createdAt)}</span>
                   {canEdit && (manage || c.userId === user.id) && (
                     <div className="ml-auto">
                       <DeleteConfirm
@@ -465,7 +495,7 @@ export default async function AntragDetailPage({
                     </div>
                   )}
                 </div>
-                <p className="whitespace-pre-wrap text-sm text-slate-700">
+                <p className="mt-1 whitespace-pre-wrap break-words text-sm text-primary">
                   {c.body}
                 </p>
               </div>
@@ -477,16 +507,22 @@ export default async function AntragDetailPage({
       <CardActivity activity={activity} visibleFields={visibleSet} applicationBoard={board.isApplicationBoard} />
 
       {/* Löschen */}
-      {canEdit && <section className="card border-red-200 p-4">
+      {canEdit && <section className="card flex flex-col gap-3 border-danger-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-base font-semibold text-danger-800">Gefahrenzone</h2>
+          <p className="mt-0.5 text-small text-muted">Die Karte kommt für 30 Tage in den Board-Papierkorb.</p>
+        </div>
         <DeleteConfirm
           action={deleteCardAction.bind(null, card.id)}
           wordInModal
           buttonLabel="Karte löschen"
-          buttonClassName="btn-danger"
+          buttonClassName="btn-danger-outline"
           title="Karte löschen"
           recycleBinMessage="Die Karte wird mit ihren Inhalten und Anhängen für 30 Tage in den Board-Papierkorb verschoben. Personen mit Schreibzugriff können sie dort wiederherstellen oder nach zusätzlicher Bestätigung endgültig löschen."
         />
       </section>}
+      </div>
+      </div>
     </div>
   );
 }

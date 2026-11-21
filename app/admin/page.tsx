@@ -2,6 +2,8 @@
 // Copyright (C) 2026 Leviora Studio
 
 import Link from "next/link";
+import { BookOpenText, ChartPie, ChevronRight, FileSignature } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { requireAdmin } from "@/lib/auth";
 import { count } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
@@ -39,25 +41,47 @@ export default async function AdminOverview() {
     },
     { label: "Karten", value: await tally(cards) },
   ];
+  const label = (value: number, singular: string, plural: string) => `${value.toLocaleString("de-DE")} ${value === 1 ? singular : plural}`;
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-      <Link href="/admin/antragsboards" className="card block p-5 font-semibold hover:border-brand-400">Antragsboards verwalten / erstellen</Link>
-      <Link href="/admin/kassenbuecher" className="card block p-5 font-semibold hover:border-brand-400">Kassenbücher verwalten / erstellen</Link>
-      {stats.map((s) => {
-        const inner = (
-          <div className="card p-5">
-            <div className="text-3xl font-bold">{s.value}</div>
-            <div className="mt-1 text-sm text-slate-500">{s.label}</div>
-          </div>
-        );
-        return s.href ? (
-          <Link key={s.label} href={s.href} className="block hover:opacity-80">
-            {inner}
-          </Link>
-        ) : (
-          <div key={s.label}>{inner}</div>
-        );
-      })}
+    <div className="space-y-6">
+      <section className="card p-5">
+        <h2 className="text-base font-semibold text-primary">Schnellzugriff</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link href="/admin/antragsboards" className="btn-secondary"><Icon icon={FileSignature} />Antragsboards verwalten / erstellen</Link>
+          <Link href="/admin/kassenbuecher" className="btn-secondary"><Icon icon={BookOpenText} />Kassenbücher verwalten / erstellen</Link>
+          <Link href="/admin/finanzboards" className="btn-secondary"><Icon icon={ChartPie} />Finanzboards</Link>
+        </div>
+      </section>
+      <section className="card overflow-hidden">
+        <div className="px-5 pb-3 pt-5">
+          <h2 className="text-base font-semibold text-primary">Bestand</h2>
+          <p className="mt-0.5 text-small text-muted">Anzahl der Einträge je Bereich, einschließlich Einträgen im Papierkorb.</p>
+        </div>
+        <ul className="divide-y divide-subtle border-t border-subtle">
+          {stats.map((s) => {
+            const inner = (
+              <>
+                <span className="text-sm text-primary">{s.label}</span>
+                <span className="flex items-center gap-3">
+                  <span className="text-sm font-semibold tabular-nums text-primary">{s.value.toLocaleString("de-DE")}</span>
+                  {s.href && <Icon icon={ChevronRight} className="text-disabled" />}
+                </span>
+              </>
+            );
+            return (
+              <li key={s.label}>
+                {s.href ? (
+                  <Link href={s.href} className="flex items-center justify-between gap-4 px-5 py-3 transition-colors duration-fast hover:bg-surface-hover" aria-label={`${s.label}: ${label(s.value, "Eintrag", "Einträge")}`}>
+                    {inner}
+                  </Link>
+                ) : (
+                  <div className="flex items-center justify-between gap-4 px-5 py-3">{inner}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     </div>
   );
 }

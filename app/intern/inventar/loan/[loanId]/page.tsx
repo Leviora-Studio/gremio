@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { Icon } from "@/components/ui/Icon";
+import { ArrowRight } from "lucide-react";
 import { DeleteConfirm } from "@/components/DeleteConfirm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -95,25 +98,13 @@ export default async function InventoryLoanPage({
     detail.push({ label: "Menge", value: `${loan.requestedQuantity} Stück` });
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-
+    <div className="mx-auto max-w-3xl space-y-5">
       <div>
-        <div className="flex flex-wrap items-center gap-1.5 text-sm">
-          <Link href={`/intern/inventar/${board.id}`} className="text-brand-600">
-            ← {board.name}
-          </Link>
-          <span className="text-slate-300">/</span>
-          <Link
-            href={`/intern/inventar/item/${item.id}`}
-            className="text-brand-600"
-          >
-            {item.name || "Gegenstand"}
-          </Link>
-        </div>
-        <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
+        <Breadcrumbs className="mb-2" items={[{ label: "Inventar", href: "/intern/inventar" }, { label: board.name, href: `/intern/inventar/${board.id}` }, { label: item.name || "Gegenstand", href: `/intern/inventar/item/${item.id}` }, { label: `Vorgang: ${loan.borrower}` }]} />
+        <h1 className="flex flex-wrap items-center gap-2.5 text-2xl font-semibold text-primary">
           Vorgang: {loan.borrower}
           <span
-            className={`rounded px-2.5 py-0.5 text-sm font-medium ${loanStageClass(loan.status)}`}
+            className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium ${loanStageClass(loan.status)}`}
           >
             {loanStageLabel(loan.status)}
           </span>
@@ -124,17 +115,17 @@ export default async function InventoryLoanPage({
         <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
           {detail.map((d) => (
             <div key={d.label}>
-              <dt className="text-xs uppercase tracking-wide text-slate-400">
+              <dt className="text-xs font-medium text-muted">
                 {d.label}
               </dt>
-              <dd className="text-sm text-slate-800">{d.value}</dd>
+              <dd className="mt-0.5 text-sm text-primary">{d.value}</dd>
             </div>
           ))}
         </dl>
 
         {canEdit && statusLink && (
           <div className="mt-3 border-t border-slate-100 pt-3">
-            <dt className="text-xs uppercase tracking-wide text-slate-400">
+            <dt className="text-xs text-muted">
               Status-Link (öffentlich)
             </dt>
             <dd>
@@ -155,7 +146,7 @@ export default async function InventoryLoanPage({
         {cardProgress && loan.cardId && (
           <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-slate-100 pt-4">
             <div className="text-sm">
-              <span className="text-xs uppercase tracking-wide text-slate-400">
+              <span className="text-xs text-muted">
                 Aktuelle Spalte
               </span>
               <div className="mt-1">
@@ -170,7 +161,7 @@ export default async function InventoryLoanPage({
               href={`/intern/board/${cardProgress.boardId}`}
               className="btn-secondary"
             >
-              Auf dem Board bearbeiten →
+              Auf dem Board bearbeiten <Icon icon={ArrowRight} />
             </Link>
           </div>
         )}
@@ -250,7 +241,7 @@ export default async function InventoryLoanPage({
       )}
 
       {/* Hinweise für den Entleiher (über den Status-Link sichtbar) */}
-      {canEdit ? <BorrowerNoteForm loanId={loan.id} initial={loan.borrowerNote ?? ""} /> : <section className="card p-5"><h2 className="font-semibold">Hinweise für den Entleiher</h2><p className="whitespace-pre-wrap text-sm">{loan.borrowerNote || "—"}</p></section>}
+      {canEdit ? <BorrowerNoteForm loanId={loan.id} initial={loan.borrowerNote ?? ""} /> : <section className="card p-5"><h2 className="text-base font-semibold text-primary">Hinweise für den Entleiher</h2><p className="whitespace-pre-wrap text-sm">{loan.borrowerNote || "—"}</p></section>}
 
       {/* Dokumente des Vorgangs (Leihvertrag/-antrag) */}
       <div className="card p-5">

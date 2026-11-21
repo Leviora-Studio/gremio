@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Icon } from "@/components/ui/Icon";
+import { FileStack, Pencil, Settings, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import {
   requireFinanceAccess,
@@ -45,7 +48,7 @@ export default async function FinanceBoardPage({
 
   // Hinweis in den Ausgaben-Tabs, wenn ein abweichender Konten-Override gilt.
   const expenseNote = expenseAccountsOverridden ? (
-    <p className="mb-3 rounded bg-blue-50 p-2 text-xs text-blue-700">
+    <p className="mb-3 rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-small text-brand-900">
       Berechnet nur aus {expenseAccountNames.length > 1 ? "Konten" : "Konto"}:{" "}
       {expenseAccountNames.join(", ")} (eingeschränkt in den Einstellungen).
     </p>
@@ -61,33 +64,33 @@ export default async function FinanceBoardPage({
       top.plannedAmount != null &&
       childSum !== top.plannedAmount;
     return (
-      <div key={top.id} className="rounded-md border border-slate-200 p-3">
-        <div className="flex items-center justify-between font-medium">
-          <span>
+      <div key={top.id} className="overflow-hidden rounded-lg border border-subtle bg-surface">
+        <div className="flex items-center justify-between gap-3 bg-neutral-25 px-4 py-2.5 font-semibold text-primary">
+          <span className="flex min-w-0 items-baseline gap-2">
             {top.haushaltstitel && (
-              <span className="text-slate-500">{top.haushaltstitel} </span>
+              <span className="font-mono text-small font-medium text-muted">{top.haushaltstitel}</span>
             )}
-            {top.title || "(ohne Bezeichnung)"}
+            <span className="min-w-0 break-words">{top.title || "(ohne Bezeichnung)"}</span>
           </span>
-          <span>{formatCents(top.plannedAmount)}</span>
+          <span className="tabular-nums">{formatCents(top.plannedAmount)}</span>
         </div>
         {mismatch && (
-          <p className="text-sm text-amber-700">
-            ⚠ Summe der Unterpunkte ({formatCents(childSum)}) weicht ab.
+          <p className="border-t border-warning-200 bg-warning-50 px-4 py-2 text-small text-warning-800">
+            <Icon icon={TriangleAlert} size={14} className="mr-1 inline align-[-2px]" />Summe der Unterpunkte ({formatCents(childSum)}) weicht ab.
           </p>
         )}
         {kids.map((k) => (
           <div
             key={k.id}
-            className="ml-4 flex items-center justify-between border-t border-slate-100 py-1 text-sm"
+            className="flex items-center justify-between gap-3 border-t border-subtle py-2 pl-10 pr-4 text-sm text-secondary"
           >
-            <span>
+            <span className="flex min-w-0 items-baseline gap-2">
               {k.haushaltstitel && (
-                <span className="text-slate-500">{k.haushaltstitel} </span>
+                <span className="font-mono text-small text-muted">{k.haushaltstitel}</span>
               )}
-              {k.title || "(ohne Bezeichnung)"}
+              <span className="min-w-0 break-words">{k.title || "(ohne Bezeichnung)"}</span>
             </span>
-            <span>{formatCents(k.plannedAmount)}</span>
+            <span className="tabular-nums">{formatCents(k.plannedAmount)}</span>
           </div>
         ))}
       </div>
@@ -102,14 +105,14 @@ export default async function FinanceBoardPage({
     const sum = groupTops.reduce((s, t) => s + (t.plannedAmount ?? 0), 0);
     return (
       <div className="space-y-2">
-        <div className="flex items-center justify-between border-b border-slate-200 pb-1">
-          <h3 className={`text-sm font-semibold uppercase tracking-wide ${labelClass}`}>
+        <div className="flex items-center justify-between border-b border-subtle pb-2">
+          <h3 className={`text-base font-semibold ${labelClass}`}>
             {label}
           </h3>
-          <span className="font-semibold">{formatCents(sum)}</span>
+          <span className="font-semibold tabular-nums text-primary">{formatCents(sum)}</span>
         </div>
         {groupTops.length === 0 ? (
-          <p className="text-xs text-slate-400">— keine —</p>
+          <p className="text-xs text-muted">— keine —</p>
         ) : (
           groupTops.map(planTopRow)
         )}
@@ -125,8 +128,8 @@ export default async function FinanceBoardPage({
         </p>
       ) : (
         <>
-          {planGroup("Einnahmen", incomeTops, "text-green-700")}
-          {planGroup("Ausgaben", expenseTops, "text-slate-600")}
+          {planGroup("Einnahmen", incomeTops, "text-success-700")}
+          {planGroup("Ausgaben", expenseTops, "text-primary")}
         </>
       )}
     </div>
@@ -136,38 +139,36 @@ export default async function FinanceBoardPage({
   const antraegeView = <AntraegeTable rows={cardRows} />;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link href="/finanzen" className="text-sm text-brand-600">
-            ← Finanzübersichten
-          </Link>
-          <h1 className="text-2xl font-bold">{fb.name}</h1>
-          <p className="text-sm text-slate-500">
-            {accountNames.length > 1 ? "Konten" : "Konto"}:{" "}
-            {accountNames.length ? accountNames.join(", ") : "— (in Einstellungen wählen)"} ·
-            Quell-Boards: {accessibleCount}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2"><Link href={`/finanzen/${fbId}/antragsexport`} className="btn-secondary">Antragsunterlagen exportieren</Link>
-        {canEdit && <Link href={`/finanzen/${fbId}/plan`} className="btn-secondary">Haushaltsplan bearbeiten</Link>}
-        {manage && (
-          <Link href={`/finanzen/${fbId}/einstellungen`} className="btn-secondary">
-            ⚙ Einstellungen
-          </Link>
-        )}
-        </div>
-      </div>
+    <div className="mx-auto max-w-wide space-y-5">
+      <PageHeader
+        className="mb-1"
+        breadcrumbs={[{ label: "Finanzübersichten", href: "/finanzen" }, { label: fb.name }]}
+        title={fb.name}
+        meta={<>
+          <span>{accountNames.length > 1 ? "Konten" : "Konto"}:{" "}{accountNames.length ? accountNames.join(", ") : "— (in Einstellungen wählen)"}</span>
+          <span>Quell-Boards: {accessibleCount}</span>
+        </>}
+        actions={<>
+          <Link href={`/finanzen/${fbId}/antragsexport`} className="btn-secondary"><Icon icon={FileStack} />Antragsunterlagen exportieren</Link>
+          {canEdit && <Link href={`/finanzen/${fbId}/plan`} className="btn-secondary"><Icon icon={Pencil} />Haushaltsplan bearbeiten</Link>}
+          {manage && (
+            <Link href={`/finanzen/${fbId}/einstellungen`} className="btn-secondary" aria-label="Einstellungen" title="Einstellungen">
+              <Icon icon={Settings} />
+              <span className="hidden lg:inline">Einstellungen</span>
+            </Link>
+          )}
+        </>}
+      />
 
       {accountNames.length === 0 && (
-        <p className="rounded bg-amber-50 p-3 text-sm text-amber-700">
+        <p className="rounded-lg border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800">
           Bitte in den Einstellungen mindestens ein „betroffenes Konto" und
           Quell-Boards wählen, damit Ausgaben geladen werden.
         </p>
       )}
       {inaccessible.length > 0 && (
-        <p className="rounded bg-amber-50 p-3 text-sm text-amber-700">
-          ⚠ Daten könnten fehlen: Der Eigentümer dieser Finanzübersicht hat
+        <p className="rounded-lg border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800">
+          <Icon icon={TriangleAlert} size={14} className="mr-1 inline align-[-2px]" />Daten könnten fehlen: Der Eigentümer dieser Finanzübersicht hat
           aktuell keinen Zugriff auf {inaccessible.length} verknüpfte(s)
           Quell-Board(s) ({inaccessible.map((s) => s.name).join(", ")}). Diese
           Karten werden nicht berücksichtigt.

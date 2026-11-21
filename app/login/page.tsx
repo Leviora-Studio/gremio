@@ -27,30 +27,44 @@ export default async function LoginPage({
   const loginHref = `/api/auth/login${next ? `?next=${encodeURIComponent(next)}` : ""}`;
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <div className="card w-full max-w-sm p-8 text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/logo.png"
-          alt="Gremio Logo"
-          className="mx-auto mb-3 h-14 w-auto"
-        />
-        <h1 className="mb-1 text-2xl font-bold">Gremio</h1>
-        <p className="mb-6 text-sm text-slate-500">
-          Interner Bereich — bitte anmelden
-        </p>
+    <main className="grid min-h-screen grid-cols-[minmax(0,1fr)] lg:grid-cols-[5fr_7fr]">
+      <section className="relative hidden flex-col justify-between overflow-hidden bg-brand-700 p-12 text-white lg:flex" aria-hidden="true">
+        <div className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="" className="h-9 w-9 rounded-lg bg-white/95 object-contain p-1" />
+          Gremio
+        </div>
+        <div className="max-w-md">
+          <p className="text-3xl font-semibold leading-tight">Anträge, Sitzungen und Finanzen deines Gremiums an einem Ort.</p>
+          <p className="mt-4 text-base text-brand-100">Kanban-Boards, Tagesordnungen, Haushaltsplan und Kassenbuch — nachvollziehbar und gemeinsam gepflegt.</p>
+        </div>
+        <p className="text-small text-brand-200">Anmeldung über das zentrale Gremien-Konto</p>
+      </section>
+      <section className="flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-sm">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo.png"
+            alt="Gremio Logo"
+            className="mb-6 h-12 w-auto lg:hidden"
+          />
+          <h1 className="text-2xl font-semibold text-primary">Gremio</h1>
+          <p className="mt-1 text-sm text-secondary">
+            Interner Bereich — bitte anmelden
+          </p>
 
-        {msg && (
-          <p className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">{msg}</p>
-        )}
+          {msg && (
+            <p role="alert" className="mt-6 rounded-lg border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-red-700">{msg}</p>
+          )}
 
-        <a href={loginHref} className="btn-primary w-full">
-          Mit Gremien-Konto anmelden
-        </a>
-        <p className="mt-4 text-xs text-slate-400">
-          Du wirst zur zentralen Anmeldung weitergeleitet.
-        </p>
-      </div>
+          <a href={loginHref} className="btn-primary mt-8 h-12 w-full text-base">
+            Mit Gremien-Konto anmelden
+          </a>
+          <p className="mt-4 text-small text-muted">
+            Du wirst zur zentralen Anmeldung weitergeleitet.
+          </p>
+        </div>
+      </section>
     </main>
   );
 }

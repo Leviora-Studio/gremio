@@ -51,13 +51,13 @@ export function LoanQuantityEditor({
     <div className="card space-y-4 p-5">
       <div className="flex flex-wrap gap-x-8 gap-y-2">
         <div>
-          <dt className="text-xs uppercase tracking-wide text-slate-400">
+          <dt className="text-xs text-muted">
             Angefragte Stückzahl
           </dt>
           <dd className="text-lg font-semibold text-slate-800">{requested}</dd>
         </div>
         <div>
-          <dt className="text-xs uppercase tracking-wide text-slate-400">
+          <dt className="text-xs text-muted">
             {confirmedLabel}
           </dt>
           <dd className="text-lg font-semibold text-emerald-700">{confirmed}</dd>
@@ -134,7 +134,7 @@ export function LoanQuantityEditor({
           </SubmitButton>
         </form>}</>
       ) : (
-        <p className="border-t border-slate-100 pt-3 text-xs text-slate-400">
+        <p className="border-t border-slate-100 pt-3 text-xs text-muted">
           Aktuell sind keine weiteren Einheiten dieser Obergruppe verfügbar.
         </p>
       )}

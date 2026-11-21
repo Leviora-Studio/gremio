@@ -3,6 +3,7 @@
 
 "use client";
 
+import { Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DeleteConfirm } from "@/components/DeleteConfirm";
@@ -89,9 +90,10 @@ export function NewCardButton({
       <button
         onClick={start}
         disabled={busy}
-        className="btn-primary flex-1 px-2 text-xs sm:flex-none sm:px-4 sm:text-sm"
+        className="btn-primary"
       >
-        {"+ Neue Karte"}
+        <Plus size={16} strokeWidth={1.75} aria-hidden />
+        {"Neue Karte"}
       </button>
 
       {/* Kein X-Button: Die Karte existiert bereits (Auto-Speichern), deshalb
@@ -149,8 +151,8 @@ export function NewCardButton({
               has("annex_a") ||
               has("annex_b") ||
               has("other_pdfs")) && (
-              <div className="space-y-4 border-t border-slate-100 pt-4">
-                <h3 className="text-sm font-semibold text-slate-700">Anhänge</h3>
+              <div className="space-y-4 border-t border-subtle pt-4">
+                <h3 className="text-sm font-semibold text-primary">Anhänge</h3>
                 {has("finance_request") && (
                   <AttachmentSlot
                     cardId={cardId}

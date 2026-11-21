@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { Icon } from "@/components/ui/Icon";
+import { TriangleAlert } from "lucide-react";
+import { BackLink } from "@/components/ui/BackLink";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -63,7 +65,7 @@ export default async function FinanceTemplateDetailPage({
         />
         {mismatch && (
           <p className="ml-1 text-sm text-amber-700">
-            ⚠ Summe der Unterpunkte ({formatCents(childSum)}) weicht ab.
+            <Icon icon={TriangleAlert} size={14} className="mr-1 inline align-[-2px]" />Summe der Unterpunkte ({formatCents(childSum)}) weicht ab.
           </p>
         )}
         {kids.map((k) => (
@@ -94,13 +96,11 @@ export default async function FinanceTemplateDetailPage({
 
   return (
     <div className="max-w-4xl space-y-6">
-      <Link href="/vorlagen/finanzen" className="text-sm text-brand-600">
-        ← Zurück zu Finanz-Templates
-      </Link>
-      <h1 className="text-2xl font-bold">Finanz-Template: {tpl.name}</h1>
+      <BackLink href="/vorlagen/finanzen">Zurück zu Finanz-Templates</BackLink>
+      <h2 className="text-xl font-semibold text-primary">Finanz-Template: {tpl.name}</h2>
 
       <section className="card p-5">
-        <h2 className="mb-3 text-lg font-semibold">Name</h2>
+        <h2 className="mb-3 text-lg font-semibold text-primary">Name</h2>
         <RenameFinanceTemplateForm
           id={tId}
           name={tpl.name}
@@ -109,7 +109,7 @@ export default async function FinanceTemplateDetailPage({
       </section>
 
       <section className="card space-y-4 p-5">
-        <h2 className="text-lg font-semibold">Haushaltsplan-Vorlage</h2>
+        <h2 className="text-lg font-semibold text-primary">Haushaltsplan-Vorlage</h2>
         <p className="text-sm text-slate-500">
           Getrennt nach Einnahmen und Ausgaben. Ober-/Unterpunkte mit geplanten
           Beträgen — wird beim Anlegen einer Finanzübersicht in deren

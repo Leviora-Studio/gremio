@@ -441,6 +441,9 @@ bewusst nicht.**
 | `DATABASE_URL` | PostgreSQL-Verbindung (im Container von docker-compose gesetzt). |
 | `UPLOAD_DIR` | Verzeichnis für Anhänge + Profilbilder (Default `/app/uploads` im Container). |
 | `CORS_ALLOWED_ORIGINS` | Optional: exakte Browser-Origins (kommagetrennt, z. B. `https://www.example.org,https://app.example.org`), die `/api/public/v1` und `/api/v1` cross-origin aufrufen dürfen. Leer = keine CORS-Header. `*` ist nicht erlaubt; Credentials werden nie freigegeben. Wird beim Containerstart gelesen, kein Rebuild nötig. |
+| `PDF_CHROMIUM_PATH` | Pfad zur Chromium-Binärdatei für die PDF-Erzeugung (Docker-Image: `/usr/bin/chromium`, bereits gesetzt). Lokal ohne Angabe: Browser-Cache von `playwright-core`. Fehlt Chromium, erzeugt die App PDFs mit dem bisherigen pdf-lib-Layout. |
+| `PDF_CHROMIUM_NO_SANDBOX` | `1` startet Chromium ohne Namespace-Sandbox (im Docker-Image gesetzt, weil Container meist keine User-Namespaces erlauben). Gerendert werden nur eigene, skript- und netzwerkfreie Templates. |
+| `PDF_RENDERER` | Optional `legacy`: PDFs immer mit dem bisherigen pdf-lib-Renderer erzeugen. |
 | `AUTH_TRUST_HOST` | Hinter Reverse-Proxy auf `true`. |
 
 ---
