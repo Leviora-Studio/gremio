@@ -11,7 +11,7 @@ export function CashbookArchiveSettings({bookId,initial,bookingExample}:{bookId:
  const dirty=enabled!==initial.enabled||ncUrl!==initial.ncUrl||ncUsername!==initial.ncUsername||!!ncPassword||targetFolder!==initial.targetFolder;
  return <section data-live-refresh-dirty={dirty} data-live-refresh-block={dirty||pending} className="card space-y-4 p-5">
   <h2 className="text-lg font-semibold">Nextcloud-Archivierung</h2>
-  <p className="text-sm leading-relaxed text-slate-600">Beim Erteilen der Anweisung werden alle Dateien der Buchung automatisch archiviert, einschließlich gespeicherter älterer Formularstände. Der Auftrag bleibt bei Fehlern oder einem Serverabbruch erhalten und wird erneut versucht. Bestehende Buchungen und Korrekturbuchungen werden nicht nachträglich archiviert.</p>
+  <p className="text-sm leading-relaxed text-slate-600">Die Archivierung beginnt erst, wenn der Buchungstag eingetragen ist. Dann werden der Buchungsbeleg und alle Unterlagen archiviert. Später ergänzte Ergebnisprotokolle werden nacharchiviert. Der Auftrag bleibt bei Fehlern oder einem Serverabbruch erhalten und wird erneut versucht.</p>
   <label className="flex items-center gap-3 text-sm font-medium"><input type="checkbox" className="h-4 w-4 accent-brand-600" checked={enabled} onChange={e=>setEnabled(e.target.checked)} disabled={pending}/>Archivierung für dieses Kassenbuch aktiv</label>
   <div className="grid gap-4 sm:grid-cols-2">
    <label className="text-sm sm:col-span-2">WebDAV-URL<input className="input mt-1" aria-label="Kassenbuch WebDAV-URL" type="text" maxLength={2048} placeholder="https://cloud.example.org/remote.php/dav/files/USER/" value={ncUrl} onChange={e=>setUrl(e.target.value)} disabled={pending}/></label>

@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, isNotNull, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { z } from "zod";
 import { db, pool, schema } from "@/lib/db";
-import { cashbookArchive, cashbookArchiveJobs, cashbookActivity, cashbookEntries, cashbooks, users, type User } from "@/lib/db/schema";
+import { cashbookArchive, cashbookArchiveJobs, cashbookActivity, cashbookEntries, cashbooks, cashbookSupplementArchives, cashbookSupplements, users, type User } from "@/lib/db/schema";
 import { encryptSecret, decryptSecret } from "@/lib/crypto";
 import { isSafeExternalUrl } from "@/lib/url-guard";
 import { uploadAntragArchive, testConnection } from "@/lib/nextcloud";
 import { sanitizeSegment } from "@/lib/attachment-organization";
 import { requireCashbook } from "./access";
 import { verifyCashbookFiles } from "./source-files";
+import { syncCashbookDocuments, entryWithDocuments } from "./documents";
 import { activeRows } from "@/lib/trash-visibility";
 
 export const cashbookArchiveConfigSchema = z.object({
@@ -68,6 +69,7 @@ export function cashbookArchiveFolder(bookingNumber:string, number:string) { ret
  * A missed/contended immediate call is recovered by the durable worker. */
 export async function maybeArchiveCashbookEntry(entryId:number) {
  if (!Number.isSafeInteger(entryId)||entryId<1||entryId>2147483647) return;
+ await syncCashbookDocuments(entryId);
  const client=await pool.connect();
  try {
   const lock=await client.query<{locked:boolean}>("select pg_try_advisory_lock($1,$2) as locked",[LOCK_NS,entryId]);
@@ -80,8 +82,8 @@ export async function maybeArchiveCashbookEntry(entryId:number) {
     .innerJoin(cashbookArchive,eq(cashbookArchive.cashbookId,cashbooks.id))
     .where(and(eq(cashbookArchiveJobs.entryId,entryId),isNull(cashbookArchiveJobs.archivedAt),activeRows.cashbooks));
    if (!row||!row.config.enabled) return; // disabled/trashed books pause pending work
-   const {entry,config}=row;
-   if(entry.state!=="posted"||entry.correctsId!=null||!entry.bookingNumber) return;
+   const {config}=row;const entry=await entryWithDocuments(row.entry);
+   if(entry.state!=="posted"||entry.correctsId!=null||!entry.bookingNumber||!entry.bookingDate||!entry.files.some(f=>f.kind==="voucher"&&!f.obsolete)) return;
    const now=new Date();
    await connection.update(cashbookArchiveJobs).set({attempts:sql`${cashbookArchiveJobs.attempts}+1`,lastAttemptAt:now}).where(eq(cashbookArchiveJobs.entryId,entryId));
    try {
@@ -95,6 +97,7 @@ export async function maybeArchiveCashbookEntry(entryId:number) {
      const [liveBook]=await tx.select({id:cashbooks.id}).from(cashbooks).where(and(activeRows.cashbooks,eq(cashbooks.id,entry.cashbookId))).for("share");
      if(!liveBook)throw new Error("Book no longer available for acknowledgement");
      await tx.update(cashbookArchiveJobs).set({archivedAt:new Date(),archivePath:folder,lastError:null}).where(and(eq(cashbookArchiveJobs.entryId,entryId),isNull(cashbookArchiveJobs.archivedAt)));
+     for(const file of entry.files.filter(f=>f.kind==="voucher"||f.kind==="protocol"||f.kind==="annex_a"||f.kind==="annex_b"))await tx.insert(cashbookSupplementArchives).values({entryId,fileId:file.id,archivedAt:new Date()}).onConflictDoUpdate({target:[cashbookSupplementArchives.entryId,cashbookSupplementArchives.fileId],set:{archivedAt:new Date()}});
      await tx.insert(cashbookActivity).values({cashbookId:entry.cashbookId,entryId,userId:row.job.requestedBy,type:"nextcloud_archived",detail:{comment:`Alle ${entry.files.length} Dateien nach Nextcloud archiviert: ${folder}`,archivePath:folder,archivedFiles:entry.files.map(file=>({filename:file.filename,sha256:file.sha256}))}});
     });
    } catch(error) {
@@ -113,5 +116,28 @@ export async function retryCashbookArchives() {
   .innerJoin(cashbooks,eq(cashbooks.id,cashbookArchiveJobs.cashbookId)).innerJoin(cashbookArchive,eq(cashbookArchive.cashbookId,cashbooks.id))
   .where(and(isNull(cashbookArchiveJobs.archivedAt),activeRows.cashbooks,eq(cashbookArchive.enabled,true))).orderBy(asc(cashbookArchiveJobs.requestedAt),asc(cashbookArchiveJobs.entryId));
  for(const job of jobs)await maybeArchiveCashbookEntry(job.id).catch(error=>console.error(`[cashbook-archive] Retry #${job.id}`,error instanceof Error?error.name:"Error"));
+ await archiveSupplementDocuments();
  return jobs.length;
+}
+
+/** Completed accounting archives stay immutable. Later documents have independent deliveries. */
+export async function archiveSupplementDocuments() {
+ const jobs=await db.select({job:cashbookSupplementArchives,entry:cashbookEntries,book:cashbooks,config:cashbookArchive,main:cashbookArchiveJobs,supplement:cashbookSupplements}).from(cashbookSupplementArchives)
+ .innerJoin(cashbookEntries,eq(cashbookEntries.id,cashbookSupplementArchives.entryId)).innerJoin(cashbooks,eq(cashbooks.id,cashbookEntries.cashbookId))
+ .innerJoin(cashbookArchive,eq(cashbookArchive.cashbookId,cashbooks.id)).innerJoin(cashbookArchiveJobs,eq(cashbookArchiveJobs.entryId,cashbookEntries.id))
+ .innerJoin(cashbookSupplements,eq(cashbookSupplements.entryId,cashbookEntries.id))
+ .where(and(activeRows.cashbooks,isNull(cashbookSupplementArchives.archivedAt),isNotNull(cashbookArchiveJobs.archivedAt),eq(cashbookArchive.enabled,true)));
+ for(const row of jobs){
+  const file=row.supplement.files.find(f=>f.id===row.job.fileId);if(!file||!row.entry.bookingDate||!row.config.ncUrl||!row.config.ncUsername||!row.config.ncPasswordEnc||!row.config.targetFolder)continue;
+  const client=await pool.connect();
+  try{const locked=await client.query<{locked:boolean}>("select pg_try_advisory_lock($1,$2) locked",[LOCK_NS,row.entry.id]);if(!locked.rows[0]?.locked)continue;
+   try{
+    const [fresh]=await db.select().from(cashbookSupplementArchives).where(and(eq(cashbookSupplementArchives.entryId,row.entry.id),eq(cashbookSupplementArchives.fileId,file.id)));
+    if(fresh?.archivedAt)continue;await verifyCashbookFiles([{...file,obsolete:false}]);
+    const target=row.main.archivePath!;const slash=target.lastIndexOf("/");
+    await uploadAntragArchive({creds:{url:row.config.ncUrl,username:row.config.ncUsername,password:decryptSecret(row.config.ncPasswordEnc)},targetFolder:slash<0?"/":target.slice(0,slash)||"/",subfolder:target.slice(slash+1),folders:[],files:[{id:1,relPath:file.path,filename:file.filename,folderId:null}]});
+    await db.transaction(async tx=>{await tx.update(cashbookSupplementArchives).set({archivedAt:new Date()}).where(and(eq(cashbookSupplementArchives.entryId,row.entry.id),eq(cashbookSupplementArchives.fileId,file.id)));await tx.insert(cashbookActivity).values({cashbookId:row.book.id,entryId:row.entry.id,userId:row.book.ownerId,type:"nextcloud_archived",detail:{comment:`Unterlage nacharchiviert: ${file.filename}`,sha256:file.sha256}});});
+   }finally{await client.query("select pg_advisory_unlock($1,$2)",[LOCK_NS,row.entry.id]);}
+  }catch(error){console.error("[cashbook-archive] Supplement delivery remains queued",error instanceof Error?error.name:"Error");}finally{client.release();}
+ }
 }

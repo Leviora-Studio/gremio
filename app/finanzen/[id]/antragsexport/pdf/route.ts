@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Leviora Studio
+import { getCurrentUser } from "@/lib/auth";
+import { buildFinanceApplications } from "@/lib/reports/applications";
+import { pdfResponse } from "@/lib/reports/pdf";
+export const dynamic="force-dynamic";
+export async function GET(_request:Request,{params}:{params:Promise<{id:string}>}){const headers={"Cache-Control":"private, no-store","Referrer-Policy":"no-referrer"};try{const user=await getCurrentUser();if(!user)return Response.json({error:"Bitte zuerst anmelden."},{status:401,headers});const id=Number((await params).id);return pdfResponse(await buildFinanceApplications(user,id),`Finanzen-${id}-Antragsunterlagen.pdf`);}catch(error){return Response.json({error:error instanceof Error?error.message:"Export nicht verfügbar."},{status:400,headers});}}

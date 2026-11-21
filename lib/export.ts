@@ -101,7 +101,7 @@ export async function tablesToPdf(docTitle: string, tables: Table[]): Promise<Ui
   doc.setTitle(pdfSafe(docTitle));doc.setProducer("Gremio");doc.setCreator("Gremio");doc.setLanguage("de-DE");
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
-  const ink = rgb(.12,.17,.25), muted = rgb(.38,.43,.5), brand = rgb(.2,.3,.66);
+  const ink = rgb(.12,.17,.25), muted = rgb(.38,.43,.5), brand = rgb(.12,.32,.48);
   const rule = rgb(.86,.89,.92), soft = rgb(.96,.97,.985), stripe = rgb(.982,.986,.993);
   const margin = 36, bottom = 48, padding = 9;
   const footerTitles: string[] = [];

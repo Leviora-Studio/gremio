@@ -1,4 +1,4 @@
-import type { CashbookConfig, CashbookPayment, CashbookFile, CashbookRole } from "@/lib/cashbook-types";
+import type { CashbookConfig, CashbookPayment, CashbookFile, CashbookRole, CashbookMeetingSnapshot } from "@/lib/cashbook-types";
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
@@ -1616,11 +1616,12 @@ export const receiptBranding = pgTable("receipt_branding", {
 
 // Cashbook content is session-bound; no bearer API expansion.
 export const cashbooks = pgTable("cashbooks", {
+ year:integer("year").notNull().default(sql`extract(year from CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Berlin')::integer`),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
   financeBoardId: integer("finance_board_id").references((): AnyPgColumn => financeBoards.id, { onDelete: "set null" }),
  id: serial("id").primaryKey(), name:text("name").notNull(), ownerId:integer("owner_id").notNull().references(()=>users.id,{onDelete:"restrict"}),
  config:jsonb("config").$type<CashbookConfig>().notNull(), revision:integer("revision").notNull().default(0), nextNumber:integer("next_number").notNull().default(1), nextBookingNumber:integer("next_booking_number").notNull().default(1), createdAt:createdAt(),
-}, t => ({financeBoardIdx:index("cashbooks_finance_board_idx").on(t.financeBoardId)}));
+}, t => ({yearCheck:check("cashbooks_year_check",sql`${t.year} between 1900 and 9998`),financeBoardIdx:index("cashbooks_finance_board_idx").on(t.financeBoardId)}));
 export const cashbookAccess = pgTable("cashbook_access", {
  id:serial("id").primaryKey(),cashbookId:integer("cashbook_id").notNull().references(()=>cashbooks.id,{onDelete:"restrict"}),userId:integer("user_id").references(()=>users.id,{onDelete:"restrict"}),groupId:integer("group_id").references(()=>groups.id,{onDelete:"restrict"}),accessLevel:text("access_level").notNull(),
 });
@@ -1674,3 +1675,26 @@ export const cashbookArchiveJobs = pgTable("cashbook_archive_jobs", {
  attempts: integer("attempts").notNull().default(0), lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true }), lastError: text("last_error"),
  archivedAt: timestamp("archived_at", { withTimezone: true }), archivePath: text("archive_path"),
 }, t => ({ attempts: check("cashbook_archive_jobs_attempts_check", sql`${t.attempts}>=0`), completion:check("cashbook_archive_jobs_check",sql`(${t.archivedAt} is null)=(${t.archivePath} is null)`),pending:index("cashbook_archive_jobs_pending").on(t.requestedAt,t.entryId).where(sql`${t.archivedAt} is null`) }));
+
+// Additional documents never rewrite the frozen accounting entry or signatures.
+export const cardMeetingLinks = pgTable("card_meeting_links", {
+ cardId: integer("card_id").primaryKey().references(()=>cards.id,{onDelete:"cascade"}),
+ meetingId: integer("meeting_id").references(()=>meetings.id,{onDelete:"set null"}),
+ revision: integer("revision").notNull().default(0), updatedBy: integer("updated_by").notNull().references(()=>users.id),
+});
+export const meetingResultProtocols = pgTable("meeting_result_protocols", {
+ id:serial("id").primaryKey(),meetingId:integer("meeting_id").notNull().references(()=>meetings.id,{onDelete:"cascade"}),
+ filename:text("filename").notNull(),path:text("path").notNull(),sha256:text("sha256").notNull(),uploadedBy:integer("uploaded_by").notNull().references(()=>users.id),createdAt:createdAt(),
+});
+export const cashbookSupplements = pgTable("cashbook_supplements", {
+ entryId:integer("entry_id").primaryKey().references(()=>cashbookEntries.id,{onDelete:"cascade"}),
+ meetingOverrideId:integer("meeting_override_id").references(()=>meetings.id,{onDelete:"set null"}),
+ meeting:jsonb("meeting").$type<CashbookMeetingSnapshot|null>(),files:jsonb("files").$type<CashbookFile[]>().notNull().default([]),revision:integer("revision").notNull().default(0),
+});
+export const cashbookDocumentJobs = pgTable("cashbook_document_jobs", {
+ entryId:integer("entry_id").primaryKey().references(()=>cashbookEntries.id,{onDelete:"cascade"}),
+ revision:integer("revision").notNull().default(1),completedRevision:integer("completed_revision").notNull().default(0),lastError:text("last_error"),
+});
+export const cashbookSupplementArchives = pgTable("cashbook_supplement_archives", {
+ entryId:integer("entry_id").notNull().references(()=>cashbookEntries.id,{onDelete:"cascade"}),fileId:text("file_id").notNull(),archivedAt:timestamp("archived_at",{withTimezone:true}),
+},t=>({pk:primaryKey({columns:[t.entryId,t.fileId]})}));

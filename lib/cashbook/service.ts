@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
+import { currentCashbookYear, validCashbookYear } from "./calendar-year";
+import { syncCashbookDocuments } from "./documents";
 import { maybeArchiveCashbookEntry } from "./archive";
 import { replaceInstructionFiles, removeReplacedInstructions } from "./instruction-files";
 import { activeRows } from "@/lib/trash-visibility";
@@ -18,10 +20,10 @@ import { cashbookWriters, requireCashbook, requireCashbookEntry } from "./access
 import { cashbookConfigSchema, validDate, validPurpose, validatePayment } from "./validation";
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export async function activity(tx: Tx, user: User, bookId: number, entryId: number | null, type: string, detail: Record<string, unknown>) { await tx.insert(cashbookActivity).values({ cashbookId: bookId, entryId, userId: user.id, type, detail }); }
-export async function createCashbook(user: User, name: string) { name = sanitizeSingleLine(name); if (user.role !== "admin" || !user.isActive)
+export async function createCashbook(user: User, name: string, year = currentCashbookYear()) { name = sanitizeSingleLine(name); if (user.role !== "admin" || !user.isActive)
     throw new Error("Nur Administrationskonten dürfen Kassenbücher erstellen."); if (!name.trim() || name.length > 120)
-    throw new Error("Bitte einen Namen mit höchstens 120 Zeichen eingeben."); return db.transaction(async (tx) => { const [book] = await tx.insert(cashbooks).values({ name: name.trim(), ownerId: user.id, config: defaultCashbookConfig }).returning(); await activity(tx, user, book.id, null, "created", { name: book.name }); return book.id; }); }
-export async function saveCashbookConfig(user: User, id: number, revision: number, config: CashbookConfig, financeBoardId?: number | null) { config = cashbookConfigSchema.parse(config); const mappingValues = Object.values(config.mapping).filter(Boolean); if (new Set(mappingValues).size !== mappingValues.length)
+    throw new Error("Bitte einen Namen mit höchstens 120 Zeichen eingeben."); if(!validCashbookYear(year))throw new Error("Bitte ein gültiges Kassenbuchjahr zwischen 1900 und 9998 eingeben."); return db.transaction(async (tx) => { const [book] = await tx.insert(cashbooks).values({ name: name.trim(), year, ownerId: user.id, config: defaultCashbookConfig }).returning(); await activity(tx, user, book.id, null, "created", { name: book.name, year:book.year }); return book.id; }); }
+export async function saveCashbookConfig(user: User, id: number, revision: number, config: CashbookConfig, financeBoardId?: number | null, year?:number) { config = cashbookConfigSchema.parse(config); const mappingValues = Object.values(config.mapping).filter(Boolean); if (new Set(mappingValues).size !== mappingValues.length)
     throw new Error("Jedes PDF-Feld darf nur einmal zugeordnet werden."); const { book } = await requireCashbook(user, id, "manage"); if (config.officeId && !(await db.select({ id: users.id }).from(users).where(and(eq(users.id, config.officeId), eq(users.isActive, true)))).length)
     throw new Error("Bitte eine aktive Person als Bürokraft auswählen."); const writers = await cashbookWriters(book); if ([config.speakerId, config.financeId].some(id => id != null && !writers.some(u => u.id === id)))
     throw new Error("Rollen erfordern aktuellen Schreibzugriff."); if (config.speakerId && config.speakerId === config.financeId)
@@ -38,7 +40,12 @@ if (financeBoardId !== undefined && financeBoardId !== null && financeBoardId !=
  if(!source||!await canAccessFinanceBoard(user,source))throw new Error("Bitte ein zugängliches Finanzboard auswählen.");
 }
 await db.transaction(async (tx) => { const [current] = await tx.select().from(cashbooks).where(trashAnd(activeRows.cashbooks, eq(cashbooks.id, id))).for("update"); if (current.revision !== revision)
-    throw new Error("Einstellungen wurden zwischenzeitlich geändert."); await tx.update(cashbooks).set({ config, revision: revision + 1, ...(financeBoardId !== undefined ? {financeBoardId} : {}) }).where(eq(cashbooks.id, id)); await activity(tx, user, id, null, "settings", { before: {...current.config,financeBoardId:current.financeBoardId}, after: {...config,financeBoardId:financeBoardId===undefined?current.financeBoardId:financeBoardId} }); }); }
+    throw new Error("Einstellungen wurden zwischenzeitlich geändert.");
+    const calendarYear=year??current.year;if(!validCashbookYear(calendarYear))throw new Error("Bitte ein gültiges Kassenbuchjahr zwischen 1900 und 9998 eingeben.");
+    if(calendarYear!==current.year){const [posted]=await tx.select({id:cashbookEntries.id}).from(cashbookEntries).where(and(eq(cashbookEntries.cashbookId,id),eq(cashbookEntries.state,"posted"))).limit(1);if(posted)throw new Error("Das Kassenbuchjahr ist nach der ersten verbindlichen Buchung unveränderlich.");}
+    if(config.bookingNumbering.year?.trim())config={...config,bookingNumbering:{...config.bookingNumbering,year:String(calendarYear)}};
+    if(config.numbering.year.trim())config={...config,numbering:{...config.numbering,year:String(calendarYear)}};
+    await tx.update(cashbooks).set({ config, year:calendarYear, revision: revision + 1, ...(financeBoardId !== undefined ? {financeBoardId} : {}) }).where(eq(cashbooks.id, id)); await activity(tx, user, id, null, "settings", { before: {...current.config,year:current.year,financeBoardId:current.financeBoardId}, after: {...config,year:calendarYear,financeBoardId:financeBoardId===undefined?current.financeBoardId:financeBoardId} }); }); }
 export async function saveCashbookGrant(user: User, id: number, kind: "user" | "group", subjectId: number, access: "read" | "write" | "remove") { await requireCashbook(user, id, "manage"); const [subject] = kind === "user" ? await db.select({ name: users.username }).from(users).where(eq(users.id, subjectId)) : await db.select({ name: groups.name }).from(groups).where(trashAnd(activeRows.groups, eq(groups.id, subjectId))); if (!subject)
     throw new Error("Die Person oder Gruppe ist nicht verfügbar."); await db.transaction(async (tx) => { await tx.select({ id: cashbooks.id }).from(cashbooks).where(trashAnd(activeRows.cashbooks, eq(cashbooks.id, id))).for("update"); const field = kind === "user" ? cashbookAccess.userId : cashbookAccess.groupId; const where = and(eq(cashbookAccess.cashbookId, id), eq(field, subjectId)); const before = await tx.select().from(cashbookAccess).where(trashAnd(activeRows.cashbookAccess, where)); await tx.delete(cashbookAccess).where(where); if (access !== "remove")
     await tx.insert(cashbookAccess).values({ cashbookId: id, ...(kind === "user" ? { userId: subjectId } : { groupId: subjectId }), accessLevel: access }); await activity(tx, user, id, null, "sharing", { kind, subjectId, subjectName: subject.name, before, after: access }); }); }
@@ -106,6 +113,7 @@ export async function saveCashbookDraft(user: User, bookId: number, entryId: num
         return entry.id;
     });
     if (previous) await removeReplacedInstructions(previous.files);
+    await syncCashbookDocuments(savedId).catch(()=>{});
     return savedId;
 }
 export async function transitionCashbook(user: User, id: number, revision: number, action: "submit" | "return" | "authorize" | "office" | "bookingDate" | "resolveFlag", options: {
@@ -159,13 +167,15 @@ export async function transitionCashbook(user: User, id: number, revision: numbe
         else {
             if (!writable || entry.state !== "posted" || entry.bookingDate || !options.date || !validDate(options.date))
                 throw new Error("Der Buchungstag kann nur einmal für einen gebuchten Vorgang festgelegt werden.");
+            if(Number(options.date.slice(0,4))!==liveAccess.book.year)throw new Error(`Der Buchungstag muss im Kassenbuchjahr ${liveAccess.book.year} liegen.`);
             update = { ...update, bookingDate: options.date };
         }
         await tx.update(cashbookEntries).set(update).where(eq(cashbookEntries.id, id));
         await activity(tx, user, book.id, id, action, { before: { state: entry.state, bookingDate: entry.bookingDate, officeDone: entry.officeDone, secondSignerId: entry.secondSignerId }, after: update, comment: options.comment ?? null });
     });
     if(action==="return")await removeReplacedInstructions(sourceEntry.files);
-    if(action==="authorize")await maybeArchiveCashbookEntry(id).catch(error=>console.error(`[cashbook-archive] Entry #${id} remains queued`,error instanceof Error?error.name:"Error"));
+    if(action==="bookingDate"||action==="authorize")await syncCashbookDocuments(id).catch(()=>{});
+    if(action==="bookingDate")await maybeArchiveCashbookEntry(id).catch(error=>console.error(`[cashbook-archive] Entry #${id} remains queued`,error instanceof Error?error.name:"Error"));
 }
 export async function correctCashbookEntry(user: User, id: number, revision: number, raw: unknown, reason: string, confirmation: string) { const { entry, book } = await requireCashbookEntry(user, id); await requireCashbook(user, book.id, "write"); if (!reason.trim() || reason.length > 4000 || confirmation !== "BESTÄTIGEN")
     throw new Error("Bitte die Korrektur begründen und BESTÄTIGEN eingeben."); const data = validatePayment(raw); if (!["amount", "budgetTitle", "holder", "iban", "bank", "purpose"].some(key => data[key as keyof CashbookPayment] !== entry.data[key as keyof CashbookPayment]))

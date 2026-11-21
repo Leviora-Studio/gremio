@@ -149,7 +149,7 @@ export default async function FinanceBoardPage({
             Quell-Boards: {accessibleCount}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2"><Link href={`/finanzen/${fbId}/antragsexport`} className="btn-secondary">Antragsunterlagen exportieren</Link>
         {canEdit && <Link href={`/finanzen/${fbId}/plan`} className="btn-secondary">Haushaltsplan bearbeiten</Link>}
         {manage && (
           <Link href={`/finanzen/${fbId}/einstellungen`} className="btn-secondary">

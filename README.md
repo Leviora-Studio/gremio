@@ -1,5 +1,27 @@
 # Gremio
 
+### V5-Arbeitsstand: Buchungsbelege, Sitzungsverknüpfung und Reportstudio
+
+Kassenbücher erhalten datumsabhängige Buchungsbelege, erweiterte Buchungsnummern,
+eine eigene Seite für offene Buchungstage und modulare Monats-/Jahresreports.
+Reports kombinieren Tabellen, Titel-/HHP-Auswertungen mit Diagrammen, Belege und
+deduplizierte Ergebnisprotokolle mit Deckblättern und PDF-Lesezeichen.
+Anträge lassen sich mit echten Sitzungen verknüpfen; Finanz-TOPs werden dabei
+automatisch angelegt. Sitzungen und Finanzübersichten bieten vollständige
+Antrags-Dateiexporte. Alle neuen Auswahlfelder verwenden die In-App-Komponenten.
+
+Migration `0114_linked_meetings_and_reports.sql` läuft beim Docker-Start automatisch;
+lokal ohne Docker vorher `npm run db:migrate` ausführen. Migration `0115` vereinheitlicht
+die Trennzeichen neuer Buchungsnummern auf Minus, z. B. `B-0001-2026-KÖT`. Bestehende Buchungswerte
+und Signaturen bleiben erhalten. Migration `0116` ergänzt ein festes Kalenderjahr je
+Kassenbuch: vor der ersten verbindlichen Buchung in den Einstellungen wählbar,
+danach unveränderlich. Reports übernehmen das Jahr automatisch. Buchungstage sind
+auf dieses Kalenderjahr begrenzt; spätere Nachträge bleiben möglich. Bestehende
+Bücher übernehmen das Jahr ihrer Buchungstage (sonst Nummernkonfiguration bzw.
+Erstellungsjahr); mehrjährige Altbücher benötigen vor dem Update eine Klärung.
+Die umfangreiche lokale V5-Demo ist in
+[docker/local-test/README.md](docker/local-test/README.md) beschrieben.
+
 Weitere PDF-Unterschriften werden als neue Revision angehängt, damit frühere
 Signaturen erhalten bleiben. Das gilt für Anhänge und Kassenbuchformulare.
 Bereits beschädigte Altdateien benötigen eine erneute Unterschrift auf Basis

@@ -440,7 +440,7 @@ Eine Karte (= Antrag) hat die folgenden Felder. **Welche Felder auf den Karten e
 | Letzte Änderung | Datum/Zeit | **automatisch** aktualisiert bei jeder Änderung an der Karte **oder** Statuswechsel (nicht editierbar) |
 | Deadline | Datum | Kalender-Auswahl |
 | Sitzung | Datum | frei wählbares Datum (Kalender-Auswahl), z.B. Termin der Gremiensitzung |
-| Beschlussreferenz | Text | optionales Freitextfeld (Spalte `decision_ref`), pro Board ab-/anschaltbar; z.B. „Beschluss 12/2026". In der Finanz-Anträge-Liste statt „Sitzung" angezeigt |
+| Beschlussreferenz | Text | optionales Freitextfeld (Spalte `decision_ref`), pro Board ab-/anschaltbar; z.B. „Beschluss 12/2026". Die Finanz-Antragsübersicht und ihre PDF-/Excel-Tabellenexporte lassen dieses Feld weg |
 | Priority | Auswahl | drei feste Stufen low / middle / high; **Bezeichnung + Farbe je Stufe im Admin-Panel anpassbar** (`/admin/priorities`, Tabelle `priorities`) |
 | Antragsnummer | Text (auto) | board-spezifische, automatisch vergebene Nummer (Spalte `number`); Konfiguration in den Board-Einstellungen (`board_numbering`). Anzeige-Toggle ist „nur optisch"; für alle Nutzer mit Board-Zugriff editierbar |
 | Haushaltstitel | Text | optionales Freitextfeld (Spalte `budget_title`), pro Board ab-/anschaltbar; Verknüpfungs-Schlüssel zur Finanzübersicht |
@@ -1248,7 +1248,7 @@ Die Quittungsauswahl zeigt jede Datei mit fest ausgerichteter Checkbox und separ
 „Ansehen“-Button. Die geschützte, schreibgeschützte In-App-PDF-Vorschau lässt sich
 vor der Auswahl öffnen; das Ansehen verändert die Auswahl nicht.
 
-Beim Speichern eines antragsbezogenen Entwurfs werden das Antrags-PDF und die
+Beim Speichern eines antragsbezogenen Entwurfs werden das Antrags-PDF, vorhandene freigegebene Anlagen A/B und die
 ausgewählten Quittungen in den eigenen Kassenbuchbereich kopiert. Die
 Formularerstellung ergänzt ein ausgefülltes, geglättetes PDF. Frühere Formulare und Unterschriften bleiben als frühere Stände
 erhalten. Änderungen oder Regenerierung entwerten die bisherigen Unterschrifts-
@@ -1282,7 +1282,7 @@ Paralleländerungen; Dateioperationen liegen außerhalb der Datenbanksperren.
 `posted`-Vorgänge erscheinen in der Tabelle und bleiben durch Datenbanktrigger
 unveränderlich. Ein Buchungstag kann genau einmal ergänzt werden. Der unabhängige
 Bürostatus kann beliebig zwischen offen/erledigt wechseln, ohne Buchungswerte zu
-ändern. Schreib-/Leseberechtigte sehen die Unterschriftsbereiche und offene erteilte
+ändern. Schreib-/Leseberechtigte sehen die Unterschriftsbereiche sowie offene und erledigte erteilte
 Anweisungen; die reine Bürokraft sieht offene und erledigte Anweisungen.
 Korrekturbuchungen erscheinen in keiner Büro-Aufgabenliste, auch nicht unter
 „Anweisung erteilt“ für die übrigen Berechtigten. Sie erhalten keine Büroaufgabe;
@@ -1319,8 +1319,8 @@ Kassenbuchdaten, IDs oder Kontoinformationen und schützen offene Eingabeentwür
 
 Migration `0096_cashbook_booking_numbers.sql` ergänzt eine unabhängige
 Buchungsnummer je verbindlich gebuchtem Vorgang. Kassenbucheinstellungen →
-Buchungsnummer enthält Kürzel (auch Umlaute) und Mindeststellenzahl (1–12), mit
-Live-Vorschau, z. B. `KÖT-0001`. Die Antrags- und Geschäftsbedarfsnummern bleiben
+Buchungsnummer enthält Präfix (auch Umlaute), Mindeststellenzahl (1–12), optional ein vierstelliges Jahr und ein Standortkürzel, mit
+Live-Vorschau, z. B. `B-0001-2026-KÖT`. Alle Bestandteile werden durch Minuszeichen getrennt (Migration `0115_cashbook_booking_number_separators`). Bereits vergebene Nummern bleiben unverändert. Der Zähler läuft auch beim Jahreswechsel fort. Die Antrags- und Geschäftsbedarfsnummern bleiben
 davon unabhängig. Die Vergabe erfolgt atomar beim Übergang zu `posted` bzw. beim
 Anlegen einer direkten Korrekturbuchung. Entwürfe reservieren keine Buchungsnummer.
 Der eigene Kassenbuchzähler wird nie durch Einstellungsänderungen zurückgesetzt;
@@ -1349,9 +1349,8 @@ die Anzeige in der Buchungsübersicht ab.
 
 `lib/cashbook/source-files.ts` archiviert beim Speichern eines antragsbezogenen
 Entwurfs die Datei aus dem sichtbaren Feld `finance_request` und ausschließlich die
-ausgewählten sichtbaren Quittungen. Fehlt ein freigegebenes Antrags-PDF, wird der
-Speichervorgang mit einer verständlichen Meldung abgewiesen. Andere Anhänge,
-insbesondere Studierendenausweise, werden nicht automatisch übernommen.
+ausgewählten sichtbaren Quittungen sowie vorhandene sichtbare Anlagen A/B. Fehlt ein freigegebenes Antrags-PDF, wird der
+Speichervorgang mit einer verständlichen Meldung abgewiesen. Studierendenausweise werden nicht ins Kassenbuch übernommen. Ergebnisprotokolle werden als gesonderte, versionierte Kopien ergänzt (siehe unten).
 
 Alle folgenden Pfade sind relativ zu `UPLOAD_DIR` (lokaler Docker-Stack:
 `/app/uploads`, Volume `gremio-local-test_gremio-uploads`):
@@ -1374,7 +1373,9 @@ Buchungen desselben Kassenbuchs dürfen dieselbe bereits archivierte Anhang-ID
 wiederverwenden. Dabei wird die archivierte Prüfsumme geprüft; die Board-Datei
 muss nicht erneut gelesen werden. Andere Kassenbücher erhalten eigene physische
 Kopien. Kopien werden dem Vorgang sofort zugeordnet und über dessen geschützte
-Dateiansicht und ZIP bereitgestellt. Formular-Regenerierung verwendet diese
+Dateiansicht und ZIP bereitgestellt. Der ZIP-Download heißt `<Buchungsnummer>.zip`;
+vor Vergabe der Buchungsnummer bleibt `Vorgang-<ID>.zip` der Ersatzname.
+Umlaute in der Buchungsnummer bleiben im Downloadnamen erhalten. Formular-Regenerierung verwendet diese
 Kassenbuchkopien, statt die Originaldateien erneut zu kopieren. Vor Vorlage und
 Anweisung werden alle aktuellen Unterlagen geprüft. Frühere Quellunterlagen bleiben
 bei geänderter Auswahl als früherer Stand erhalten. Das Anweisungsformular wird
@@ -1879,3 +1880,130 @@ Revisionsabdeckung und zulässige Folgeänderungen werden offline geprüft.
 Nur synthetische Testzertifikate werden dort als vertrauenswürdig gesetzt; dies
 ist ausdrücklich keine Vertrauensrichtlinie für produktive Dokumente. Keine neue
 Produktionsabhängigkeit und keine Datenbankmigration.
+
+
+## V5: Verknüpfte Sitzungen, Buchungsbelege und modulare PDF-Reports
+
+Migration `0114_linked_meetings_and_reports.sql` ergänzt eigenständige
+`card_meeting_links`, versionierte `meeting_result_protocols`,
+`cashbook_supplements`, eine dauerhafte Dokumentenwarteschlange und getrennte
+Nachlieferungen für bereits archivierte Vorgänge. Die eingefrorenen Buchungswerte,
+Signaturen und ursprünglichen Dateilisten werden nicht umgeschrieben.
+
+Auf Antragsboards ersetzt eine durchsuchbare In-App-Sitzungsauswahl den freien
+Datumseingang. Jede Auswahl erfordert aktuellen Board-Schreibzugriff und mindestens
+Sitzungsleserecht. Diese ausdrücklich erlaubte, eng begrenzte Automatik legt bei
+Bedarf einen als Finanzanträge-TOP markierten Haupt-TOP und den Finanz-Unter-TOP an.
+Allgemeine TOP-Schreibrechte werden dadurch nicht vergeben. Vertrauliche Haupt-TOPs
+bleiben der Verwaltung vorbehalten. Abgeschlossene Sitzungen müssen vor einer
+neuen Einplanung wieder geöffnet werden; vorhandene Finanzanträge können weiter
+referenziert werden. Beim Wechsel wird der bisherige offene Finanz-Unter-TOP
+zurückgezogen; abgeschlossene historische Tagesordnungen bleiben erhalten.
+Konfigurierte Statuswechsel beachten die bisherige Quellspalten- und Sperrlogik.
+Die Planung aus dem Sitzungsbereich schreibt dieselbe Kartenverknüpfung. Das alte
+Karten-Datumsfeld bleibt für bestehende REST/MCP-Verträge erhalten; neue
+Sitzungsverknüpfungen sind ausschließlich sessiongebunden. Gesperrte Kartenwerte
+bleiben unverändert, ihre Sitzungszuordnung liegt separat.
+
+Sitzungsschreibende dürfen ein Ergebnisprotokoll als lesbares, unverschlüsseltes
+PDF (bis 25 MB) hochladen oder ersetzen, auch nach Sitzungsabschluss. Der Upload
+prüft die aktuelle Sitzungsrevision; frühere Versionen bleiben gespeichert.
+Der Download prüft aktuelle Sitzungsrechte. Im Kassenbuch hat eine ausdrücklich
+manuell ausgewählte Sitzung Vorrang; sonst folgt die Zuordnung dem Antrag.
+Nur lesbare Sitzungen werden zur Auswahl angeboten. Fehlen Sitzung oder Protokoll,
+erscheinen Hinweise, die keine Buchung blockieren. Eine spätere Auswahl am Antrag
+oder ein Protokollupload ergänzt bestehende Buchungen automatisch. Die
+Einfüge-Transaktion legt die betreffenden Dokumentenaufträge dauerhaft ab.
+Fehlgeschlagene Ergänzungen werden vom Hintergrundlauf erneut versucht.
+
+Protokolle liegen als physisch unabhängige, SHA-256-geprüfte Kopien unter
+`cashbooks/<Buch-ID>/protocols/<Sitzung-ID>/<Protokoll-ID>/<SHA256>.pdf`.
+Mehrere Vorgänge desselben Kassenbuchs verwenden dieselbe Kassenbuchkopie.
+Die Zugriffsgrenze dieser Kopien ist das Kassenbuch; ein später entzogener
+Sitzungszugriff entzieht keine bereits übernommenen Buchungsunterlagen.
+Neue Versionen und erzeugte Buchungsbelege stehen in `cashbook_supplements`;
+frühere Stände bleiben nachvollziehbar. Dateivorbereitung und Kopieren finden
+außerhalb von DB-Zeilensperren statt; Auftrags-, Vorgangs- und Ergänzungsrevision
+verhindern die Veröffentlichung veralteter Stände. Papierkorbbereinigung beachtet
+auch die ergänzenden Dateien und ihre weiterhin bestehenden Referenzen.
+
+Ein Buchungsbeleg wird für jede verbindliche, datierte Buchung einschließlich
+Korrektur erzeugt. Er enthält Buchungsnummer, Buchungstag, Betrag, Haushaltstitel,
+Antrags-/Geschäftsbedarfsnummer, Zahlungsempfänger, Bankdaten, Zweck,
+Sitzung, Korrekturbezug/-grund, Anweisungs-/Unterschriftsmetadaten und Unterlagen.
+Ohne Buchungstag gibt es keinen Beleg und keine neue Nextcloud-Archivierung.
+Die Erstarchivierung einer Anweisung enthält den Beleg. Später ergänzte Protokolle,
+Anlagen und aktualisierte Belege werden separat in denselben Archivordner geliefert;
+bereits erfolgreiche Archivvermerke und entfernte Dateien bleiben unverändert.
+Korrekturbuchungen erhalten weiterhin keine Büroaufgabe oder eigene
+Nextcloud-Erstarchivierung. Im lokalen Demo-Stack ist Nextcloud nicht eingerichtet.
+
+`/intern/kassenbuch/[id]/buchungstage` ist eine eigene Seite mit ausschließlich
+verbindlichen Buchungen ohne Buchungstag. Schreibende tragen dort mit dem
+In-App-DatePicker Datum und ausdrückliche Bestätigung pro Zeile ein. Auch im
+Buchungsvorgang folgt nach der Datumsauswahl ein eigener In-App-Bestätigungsdialog
+mit Buchungsnummer, gewähltem Datum und Hinweis auf die Unveränderlichkeit. Erst
+„Buchungstag speichern“ führt den Schreibvorgang aus; Abbrechen erlaubt die erneute
+Datumsauswahl, ohne bereits zu speichern. Fehler bleiben im Bestätigungsdialog sichtbar. Die Hauptansicht
+zeigt auch erledigte Anweisungen; die frühere Spalte „Korrektur“ heißt „Buchungsstand“.
+Die Sitzung erscheint in der Buchungstabelle, den Details und im Buchungsbeleg.
+
+Jedes Kassenbuch besitzt ein eigenes Kalenderjahr (`cashbooks.year`, 1900–9998).
+Beim Anlegen und in den Einstellungen kann es vor der ersten verbindlichen Buchung
+gewählt werden; danach bleibt es unveränderlich. Datumsauswahl, Server-Validierung
+und Datenbank-Trigger erlauben ausschließlich Buchungstage vom 01.01. bis 31.12.
+dieses Jahres. Das Erfassungsdatum ist unabhängig: Auch am 02.01.2027 ist der
+30.12.2026 im Kassenbuch 2026 zulässig. Die In-App-Kalender begrenzen die Navigation
+und deaktivieren „Heute“, wenn es außerhalb des Kassenbuchjahrs liegt.
+Der optionale Jahresbestandteil der Buchungs-/Geschäftsbedarfsnummer wird aus dem
+Kassenbuchjahr übernommen; bestehende Nummern bleiben unverändert.
+Migration `0116_cashbook_calendar_year` leitet das Jahr vorhandener Bücher zuerst
+aus ihren Buchungstagen, dann aus der konfigurierten Buchungsnummer und sonst aus
+dem Erstellungsjahr (Berlin) ab. Sie erhält auch Bücher im Papierkorb und verändert
+keine Buchungen oder Signaturen. Bestehende mehrjährige Bücher brechen das Update
+mit einem Klärungshinweis ab, statt Buchungswerte umzuschreiben.
+
+`/intern/kassenbuch/[id]/report` übernimmt das Kassenbuchjahr ohne Jahresabfrage und
+konfiguriert Monats- oder Jahresauswertung und fünf einzeln
+wählbare, frei sortierbare Module: Buchungstabelle, Ausgaben je Haushaltstitel,
+HHP-Stand, Buchungsvorgänge und Ergebnisprotokolle. Ein PDF ist über die
+untergeordnete sessiongebundene `/pdf`-Route erhältlich. Jeder Abschnitt hat ein
+Deckblatt; Abschnitte, einzelne Vorgänge und Dokumente haben PDF-Lesezeichen.
+Belege erscheinen je Vorgang vor den übrigen Unterlagen. Protokolle stehen
+getrennt und dedupliziert je Sitzung an ihrer frei wählbaren Abschnittsposition.
+
+Ausschließlich der Buchungstag bestimmt den Zeitraum. Eine im März angelegte und
+im April datierte Buchung steht nur im April und erzeugt im März keinen Hinweis.
+Die Buchungstabelle zeigt alle datierten Original-/Korrekturstände des Zeitraums.
+Hinweise am Tabellenende nennen ausschließlich im Zeitraum angelegte, weiterhin
+undatierte verbindliche Buchungen; Erstellzeiten werden in Europe/Berlin zugeordnet.
+Der Jahresreport nennt alle noch undatierten Buchungen des Kassenbuchs, einschließlich
+später angelegter Nachträge. Ein abweichendes Jahr im Exportaufruf wird abgewiesen.
+Summen und Diagramme lösen Korrekturketten global auf und verwenden nur den aktuell
+letzten Stand. Der HHP-Verbrauch ist vom Jahresbeginn bis Monats-/Jahresende
+kumuliert, ausschließlich aus datierten Buchungen. Der auswählbare HHP stammt aus
+einer aktuell lesbaren, mit dem Kassenbuch verbundenen Finanzübersicht.
+Geplante/offene Anträge fließen nicht in den Verbrauch ein. Verteilungsdiagramme
+zeigen Titelanteile; Verbrauchsbalken vergleichen Ansatz und Ausgaben mit einer
+als Orientierung gekennzeichneten linearen Zeitmarke (Juni: 50 %).
+Der HHP-Ansatz ist der aktuelle Planstand, kein historischer Plan-Snapshot.
+
+`/intern/sitzungen/[id]/antragsexport` bietet Finanzanträge sowie optional das
+aktuelle Ergebnisprotokoll in frei wählbarer Reihenfolge. Nur aktuell zugängliche,
+eingeplante/behandelte Finanz-TOPs werden in Tagesordnungsreihenfolge exportiert.
+`/finanzen/[id]/antragsexport` exportiert alle Anträge der Finanz-Antragsübersicht.
+Beide verwenden Live-Dateien aus dem Antragsboard: Übersicht pro Antrag,
+Finanzantrag, Anlage A, Anlage B, Studierendenausweis. Bilder werden als PDF-Seiten
+aufgenommen. Board- und Dateifeldrechte werden für die exportierende Person erneut
+geprüft. Fehlende Quellrechte erlauben keinen Dateizugriff. Diese Exporte erstellen
+keine Kassenbuchkopien. Originaldateien und Originalsignaturen bleiben erhalten;
+zusammengeführte PDFs sind Darstellungsexporte. Die vorhandenen Tabellen-/Excel-
+Exporte bleiben verfügbar. Es gibt keine neuen Bearer-/MCP-Scopes.
+
+Prüfungen: `tests/report-period.test.ts`, `tests/cashbook-reports-db.test.ts`,
+`tests/cashbook-archive-db.test.ts` sowie die bestehenden Kassenbuch-, Sitzungs-
+und Exportregressionen. `scripts/seed-v5-showcase.ts` läuft ausschließlich auf
+`gremio_local_test` im lokalen Docker-Stack und erzeugt 48 fiktive Anträge mit
+PDFs, zwölf Sitzungen, einen HHP, gebuchte/offene Vorgänge, eine Korrektur und
+Entwürfe. Es simuliert keine echten Unterschriften. Der Seed ergänzt seine eigenen
+Demo-Ressourcen idempotent und verwendet keine produktiven Daten.

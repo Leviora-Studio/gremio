@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
+import { entryWithDocuments } from "@/lib/cashbook/documents";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { requireUser } from "@/lib/auth";
@@ -11,7 +12,8 @@ export async function GET(request: Request, { params }: {
     }>;
 }) {
     try {
-        const { entry } = await requireCashbookEntry(await requireUser(), Number((await params).id));
+        const { entry:originalEntry } = await requireCashbookEntry(await requireUser(), Number((await params).id));
+        const entry=await entryWithDocuments(originalEntry);
         const id = new URL(request.url).searchParams.get("file");
         const file = id ? entry.files.find(f => f.id === id) : [...entry.files].reverse().find(f => (f.kind === "form" || f.kind === "prepared" || f.kind === "signed") && !f.obsolete);
         if (!file)

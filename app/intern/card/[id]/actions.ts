@@ -195,6 +195,7 @@ export async function saveCardAction(
       return { ok: false, error: "Deadline ist kein gültiges Datum (JJJJ-MM-TT)." };
     update.deadline = values.deadline || null;
   }
+  if (board.isApplicationBoard && "meeting" in values) return {ok:false,error:"Bitte eine Sitzung aus dem Sitzungsbereich verknüpfen."};
   if (visible.has("meeting") && "meeting" in values) {
     if (values.meeting && !isValidDate(values.meeting))
       return { ok: false, error: "Sitzungsdatum ist kein gültiges Datum (JJJJ-MM-TT)." };

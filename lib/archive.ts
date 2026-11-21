@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { retryCashbookDocuments } from "@/lib/cashbook/documents";
 import { retryCashbookArchives } from "@/lib/cashbook/archive";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
@@ -274,7 +275,7 @@ export function startArchiveRetryScheduler(): void {
   if (g.__archiveRetryStarted) return;
   g.__archiveRetryStarted = true;
   const tick = () => {
-    retryCashbookArchives().catch(error=>console.error("[cashbook-archive] Worker failed",error instanceof Error?error.name:"Error"));
+    retryCashbookDocuments().then(()=>retryCashbookArchives()).catch(error=>console.error("[cashbook-archive] Worker failed",error instanceof Error?error.name:"Error"));
     retryPendingArchives().catch((e) =>
       console.error("[archive-retry] Lauf fehlgeschlagen:", e),
     );

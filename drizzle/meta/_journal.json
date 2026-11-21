@@ -799,6 +799,27 @@
       "when": 1793631600000,
       "tag": "0113_card_recycle_bin",
       "breakpoints": true
+    },
+    {
+      "idx": 114,
+      "version": "7",
+      "when": 1795262400000,
+      "tag": "0114_linked_meetings_and_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 115,
+      "version": "7",
+      "when": 1795266000000,
+      "tag": "0115_cashbook_booking_number_separators",
+      "breakpoints": true
+    },
+    {
+      "idx": 116,
+      "version": "7",
+      "when": 1795269600000,
+      "tag": "0116_cashbook_calendar_year",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { MeetingLinkSelect } from "@/components/meetings/MeetingLinkSelect";
+import { meetingOptions, cardMeetingInfo } from "@/lib/meetings/card-links";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
 import { postedCardBookings } from "@/lib/cashbook/projection";
@@ -80,6 +82,7 @@ export default async function AntragDetailPage({
 
   const board = await getBoardById(card.boardId);
   if (!board || !(await canAccessBoard(user, board))) notFound();
+  const linkedSession = board.isApplicationBoard ? await cardMeetingInfo(user,card.id) : null;
   const canMove = await canEditBoard(user, board);
   const canEdit = canMove && !card.lockedAt;
   const officeMoveRules = canEdit || card.archivedAt != null ? null : await getOfficeMoveRules(user, board);
@@ -289,6 +292,7 @@ export default async function AntragDetailPage({
       </section>
 
       <CardLockControls statusId={card.statusId} cardId={card.id} locked={!!card.lockedAt} pending={board.isApplicationBoard && !!statuses.find(s => s.id === card.statusId)?.isLockColumn} canEdit={canMove} />
+      {board.isApplicationBoard && visible.includes("meeting") && <MeetingLinkSelect kind="card" id={card.id} revision={linkedSession!.revision} currentId={linkedSession!.id} currentLabel={linkedSession!.label} options={canMove?await meetingOptions(user):[]} canWrite={canMove} legacyDate={card.meeting}/>}
       {/* Felder (Auto-Speichern) */}
       <section className="card p-5">
         <h2 className="mb-2 text-lg font-semibold">Felder</h2>
@@ -307,7 +311,7 @@ export default async function AntragDetailPage({
           budgetMode={card.budgetMode}
           cardId={card.id}
           boardId={board.id}
-          visible={visible}
+          visible={board.isApplicationBoard?visible.filter(key=>key!=="meeting"):visible}
           initial={maskHiddenCardFields({
             title: card.title,
             applicant: card.applicant,

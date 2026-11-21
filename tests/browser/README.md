@@ -543,3 +543,28 @@ including byte coverage, unique field names and permitted incremental changes.
 The browser workflow additionally signs an ordinary card attachment using two
 different users and validates the saved file. No production certificates or
 PDFs are sent to an external validator. This is a test-only dependency.
+
+
+`v5-reports-production.cjs` checks the modular cashbook report studio, module
+selection/reordering, custom selectors, desktop/mobile layout, actual PDF downloads
+and outlines, missing-booking-date page and confirmed date save (including the detail-page confirmation, cancellation without saving and visible revision-conflict errors), year reports and
+individual modules, meeting/finance application bundles and unauthenticated denial.
+It requires an isolated clone named `gremio_workflows_test_*` of the local V5
+showcase, copied files under `/private/tmp/gremio-cashbook-test-*/`, synthetic SSO
+and `GREMIO_TEST_BUILD_DIR` pointing at a separate current build. Never use the
+normal demo database or files. It also creates an annual cashbook through the UI,
+changes its year before posting, checks the year lock, both bounded calendars and
+late entry for a prior year. Reports have no year input, omit the year in requests
+and reject attempts to export a different year. Changes affect only the isolated
+clone: a synthetic annual book, cloned user `sub`, booking dates and a revision conflict. SMTP and Nextcloud delivery are disabled in this
+isolated database before server startup; the live demo and local SSO/MFA
+configuration remain untouched.
+`GREMIO_REPORT_BROWSER_OUTPUT` optionally overrides the screenshot/PDF directory.
+
+`cashbook-calendar-year.test.ts` checks calendar bounds, late-entry defaults and
+annual/monthly missing-date handling. `cashbook-calendar-year-db.test.ts` checks
+server/SQL year enforcement, immutable posted years, booking number years and
+reports without a requested year in an isolated `DATABASE_URL`.
+`cashbook-calendar-year-migration.test.ts` requires an empty isolated database
+through `TEST_CASHBOOK_YEAR_MIGRATION_URL` (`gremio_workflows_test_*`); it upgrades
+pre-0116 books and verifies unchanged accounting values and restored trash guards.

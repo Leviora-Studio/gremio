@@ -8,7 +8,7 @@ export type CashbookConfig = {
     financeId: number | null;
     officeId: number | null;
     numbering: NumberingConfig;
-    bookingNumbering: {prefix:string;digits:number};
+    bookingNumbering: {prefix:string;digits:number;year?:string;code?:string};
     sourceBoardIds: number[];
     templatePath: string | null;
     mapping: Record<string, string>;
@@ -36,7 +36,9 @@ export type CashbookFile = {
     path: string;
     mime: string;
     sha256: string;
-    kind: "application" | "receipt" | "form" | "prepared" | "signed";
+    kind: "application" | "annex_a" | "annex_b" | "receipt" | "form" | "prepared" | "signed" | "voucher" | "protocol";
+    sourceMeetingId?: number;
+    sourceProtocolId?: number;
     signatureDetails?: { place: string; date: string; userId: number };
     sourceCardId?:number;
     sourceAttachmentId?:number;
@@ -58,3 +60,5 @@ export const purposeFields = ["purpose", "number", "receipts", "amount", "budget
 export function hasOpenCashbookFlag(entry: { flaggedAt: Date | string | null; flagResolvedAt: Date | string | null }): boolean {
     return !!entry.flaggedAt && !entry.flagResolvedAt;
 }
+
+export type CashbookMeetingSnapshot = { id: number; title: string; area: string; date: string | null };

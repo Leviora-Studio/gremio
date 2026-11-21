@@ -28,7 +28,8 @@ const columns = [
   { key: "purpose", label: "Verwendungszweck" },
   { key: "authorizedAt", label: "Anweisung erteilt" },
   { key: "bookingDate", label: "Buchungstag" },
-  { key: "correction", label: "Korrektur" },
+  { key: "correction", label: "Buchungsstand" },
+  { key: "meeting", label: "Sitzung" },
 ] as const;
 type ColumnKey = typeof columns[number]["key"];
 type LedgerView = { order: ColumnKey[]; hidden: ColumnKey[]; sort: { key: ColumnKey; direction: 1 | -1 } };
@@ -36,6 +37,7 @@ const isColumnKey = (key: unknown): key is ColumnKey => columns.some(column => c
 const defaultView = (): LedgerView => ({ order: columns.map(column => column.key), hidden: [], sort: { key: "authorizedAt", direction: -1 } });
 
 export type LedgerRow = {
+  meeting?:string|null;
   bookingNumber: string | null;
   flaggedAt: string | null;
   flagResolvedAt: string | null;
@@ -48,6 +50,7 @@ export type LedgerRow = {
 };
 
 function cellValue(row: LedgerRow, key: ColumnKey): string | number {
+  if (key === "meeting") return row.meeting??"";
   if (key === "bookingNumber") return row.bookingNumber ?? "";
   if (key === "correction") return row.correctsId ? `Korrektur zu ${row.correctsNumber ?? "unbekannter Buchung"}` : "Original";
   if (key === "authorizedAt") return row.authorizedAt ?? "";

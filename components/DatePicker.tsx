@@ -59,6 +59,8 @@ export function DatePicker({
   className,
   ariaLabel,
   portal = false,
+  minDate,
+  maxDate,
 }: {
   value?: string;
   defaultValue?: string;
@@ -69,6 +71,8 @@ export function DatePicker({
   className?: string;
   ariaLabel?: string;
   portal?: boolean;
+  minDate?:string;
+  maxDate?:string;
 }) {
   const isControlled = value !== undefined;
   const [internal, setInternal] = useState(defaultValue ?? "");
@@ -77,14 +81,16 @@ export function DatePicker({
   const ref = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
+  const allowed = (date:string) => (!minDate||date>=minDate)&&(!maxDate||date<=maxDate);
+  const bounded = (date:Date) => minDate&&toISO(date)<minDate?parseISO(minDate)!:maxDate&&toISO(date)>maxDate?parseISO(maxDate)!:date;
   const selected = parseISO(current);
   const today = new Date();
-  const [view, setView] = useState<Date>(selected ?? today);
+  const [view, setView] = useState<Date>(bounded(selected ?? today));
 
   useEffect(() => {
     if (!open) return;
     // Beim Öffnen auf den ausgewählten Monat springen.
-    setView(parseISO(current) ?? new Date());
+    setView(bounded(parseISO(current) ?? new Date()));
     const onDoc = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node) && !menuRef.current?.contains(e.target as Node)) setOpen(false);
     };
@@ -98,9 +104,10 @@ export function DatePicker({
       document.removeEventListener("keydown", onKey);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, minDate, maxDate]);
 
   function commit(s: string) {
+    if(s&&!allowed(s))return;
     if (!isControlled) setInternal(s);
     onChange?.(s);
     setOpen(false);
@@ -147,8 +154,9 @@ export function DatePicker({
             <button
               type="button"
               onClick={() => setView(new Date(year, month - 1, 1))}
-              className="rounded p-1 text-slate-500 hover:bg-slate-100"
+              className="rounded p-1 text-slate-500 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-30"
               aria-label="Vorheriger Monat"
+              disabled={!!minDate&&toISO(new Date(year,month,0))<minDate}
             >
               ‹
             </button>
@@ -158,8 +166,9 @@ export function DatePicker({
             <button
               type="button"
               onClick={() => setView(new Date(year, month + 1, 1))}
-              className="rounded p-1 text-slate-500 hover:bg-slate-100"
+              className="rounded p-1 text-slate-500 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-30"
               aria-label="Nächster Monat"
+              disabled={!!maxDate&&toISO(new Date(year,month+1,1))>maxDate}
             >
               ›
             </button>
@@ -177,9 +186,10 @@ export function DatePicker({
                 <button
                   key={i}
                   type="button"
+                  disabled={!allowed(toISO(d))}
                   onClick={() => commit(toISO(d))}
                   className={clsx(
-                    "h-8 rounded text-sm",
+                    "h-8 rounded text-sm disabled:cursor-not-allowed disabled:text-slate-300",
                     sameDay(d, selected)
                       ? "bg-brand-600 font-medium text-white"
                       : "hover:bg-brand-50",
@@ -199,8 +209,9 @@ export function DatePicker({
           <div className="mt-2 flex justify-between border-t border-slate-100 pt-2">
             <button
               type="button"
+              disabled={!allowed(toISO(today))}
               onClick={() => commit(toISO(new Date()))}
-              className="text-xs font-medium text-brand-600 hover:underline"
+              className="text-xs font-medium text-brand-600 hover:underline disabled:cursor-not-allowed disabled:text-slate-300 disabled:no-underline"
             >
               Heute
             </button>

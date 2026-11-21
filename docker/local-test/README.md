@@ -50,3 +50,26 @@ docker compose --env-file docker/local-test/.env.local -f docker/local-test/comp
 
 Die Konfiguration und Seeds sind vorbereitet. Ein erfolgreicher Docker-Build,
 Start und SSO-Durchlauf müssen in einer Umgebung mit Docker-Zugriff geprüft werden.
+
+
+## Umfangreiche V5-Demo
+
+Nach einem Build des aktuellen `v5`-Branches lässt sich der zusätzliche Showcase
+mit dem bestehenden Builder-/Seed-Service erstellen:
+
+```bash
+docker compose --env-file docker/local-test/.env.local -f docker/local-test/compose.yml build gremio gremio-seed
+docker compose --env-file docker/local-test/.env.local -f docker/local-test/compose.yml up -d --no-deps gremio
+docker compose --env-file docker/local-test/.env.local -f docker/local-test/compose.yml run --rm --no-deps gremio-seed node --import tsx scripts/seed-v5-showcase.ts
+```
+
+Erstellt werden die Ressourcen „Demo V5 · Finanzanträge 2026“, „Demo V5 ·
+Studierendenrat Köthen“, „Demo V5 · Haushalt 2026“ und „Demo V5 · Kassenbuch 2026“:
+48 fiktive Anträge über zwölf Monate, 12 Sitzungen, neun Ergebnisprotokolle,
+Antrag/Anlagen/Ausweis/Quittung und Demo-Anweisungen, offene Buchungstage, eine
+Korrekturkette und drei bearbeitbare Geschäftsbedarfsentwürfe. Juni zeigt den
+Vergleich von Zeitanteil und stärker beanspruchtem Kulturansatz. März/April zeigen
+die periodenfremde Buchung. August und November haben bewusst fehlende Protokolle;
+ein Novembervorgang ist noch keiner Sitzung zugeordnet.
+Alle Dokumente sind erkennbar fiktiv; es werden keine echten Unterschriften oder
+Zahlungen vorgetäuscht. Der Seed ist wiederholbar und löscht keine anderen Daten.

@@ -5,7 +5,7 @@ import { and as trashAnd } from "drizzle-orm";
 import { effectiveDoneStatusId } from "@/lib/board-trigger-policy";
 import {and,eq,isNull,sql} from "drizzle-orm";
 import {db} from "@/lib/db";
-import {boards,boardStatuses,boardCardFields,cards,cardActivity,meetingAreas,meetingTopics,type User} from "@/lib/db/schema";
+import {boards,boardStatuses,boardCardFields,cards,cardActivity,meetingAreas,meetingTopics,cardMeetingLinks,type User} from "@/lib/db/schema";
 import {canAccessBoard} from "@/lib/authz";
 import {MeetingError} from "./access";
 import {berlinInputDate} from "./validation";
@@ -15,7 +15,7 @@ import {maybeArchive} from "@/lib/archive";
 type Tx=Parameters<Parameters<typeof db.transaction>[0]>[0];
 export type FinancialMove={cardId:number;targetId:number;moved:boolean};
 /** Existing financial occurrences use the same card side effects when planned again. */
-export async function scheduleFinancialCard(tx:Tx,user:User,cardId:number,meeting:{areaId:number;startsAt:Date|null},parentId?:number|null):Promise<FinancialMove>{
+export async function scheduleFinancialCard(tx:Tx,user:User,cardId:number,meeting:{id?:number;areaId:number;startsAt:Date|null},parentId?:number|null):Promise<FinancialMove>{
  if(parentId!=null){const [parent]=await tx.select().from(meetingTopics).where(trashAnd(activeRows.meetingTopics, eq(meetingTopics.id,parentId)));if(!parent?.isFinanceTopic||parent.transferred||!["scheduled","treated"].includes(parent.state))throw new MeetingError("Bitte zuerst den Finanzanträge-Haupt-TOP einplanen.");}
  if(!meeting.startsAt)throw new MeetingError("Bitte zuerst das Sitzungsdatum festlegen.");
  const [area]=await tx.select().from(meetingAreas).where(eq(meetingAreas.id,meeting.areaId)).for("share");
@@ -30,6 +30,7 @@ export async function scheduleFinancialCard(tx:Tx,user:User,cardId:number,meetin
  const [field]=await tx.select({visible:boardCardFields.visible}).from(boardCardFields).where(and(eq(boardCardFields.boardId,board.id),eq(boardCardFields.fieldKey,"meeting")));
  await tx.update(cards).set({...(moved?{statusId:target.id,position:last.position,...(card.lockedAt?{}:{resubmittedAt:null}),doneSince:doneSinceForStatus(effectiveDoneStatusId(board),target.id,card.doneSince)}:{}),...(!card.lockedAt&&field?.visible?{meeting:berlinInputDate(meeting.startsAt).slice(0,10)}:{}),updatedAt:new Date()}).where(eq(cards.id,card.id));
  if(moved){const [source]=await tx.select({name:boardStatuses.name}).from(boardStatuses).where(trashAnd(activeRows.boardStatuses, eq(boardStatuses.id,card.statusId)));await tx.insert(cardActivity).values({cardId:card.id,userId:user.id,type:"status",detail:`${source?.name??"?"} → ${target.name} (Sitzungsplanung)`});}
+ if(meeting.id!=null)await tx.insert(cardMeetingLinks).values({cardId:card.id,meetingId:meeting.id,updatedBy:user.id}).onConflictDoUpdate({target:cardMeetingLinks.cardId,set:{meetingId:meeting.id,updatedBy:user.id,revision:sql`${cardMeetingLinks.revision}+1`}});
  return {cardId:card.id,targetId:target.id,moved};
 }
-export async function finishFinancialMove(move:FinancialMove|undefined){if(move?.moved){await applyStatusTriggerAssignments(move.cardId,move.targetId);await maybeArchive(move.cardId);}}
+export async function finishFinancialMove(move:FinancialMove|undefined){if(move?.moved){await applyStatusTriggerAssignments(move.cardId,move.targetId);await maybeArchive(move.cardId);}if(move){const {syncCardCashbookDocuments}=await import("@/lib/cashbook/documents");await syncCardCashbookDocuments(move.cardId);}}

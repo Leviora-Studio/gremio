@@ -140,7 +140,6 @@ function antraegeTable(data: FinanceData): Table {
           dash(c.budgetTitle),
           c.title,
           c.applicant || null,
-          dash(c.decisionRef),
           dash(c.instructionDate),
           dash(c.transferDate),
           eur(c.approvedAmount),
@@ -149,7 +148,7 @@ function antraegeTable(data: FinanceData): Table {
       });
   }
   rows.push({
-    cells: ["", "", "Summe", "", "", "", "", eur(totApproved), eur(totActual)],
+    cells: ["", "", "Summe", "", "", "", eur(totApproved), eur(totActual)],
     style: "total",
   });
 
@@ -160,7 +159,6 @@ function antraegeTable(data: FinanceData): Table {
       HT,
       { header: "Titel", width: 3.2 },
       { header: "Antragsteller", width: 2.4 },
-      { header: "Beschlussreferenz", width: 2.6 },
       { header: "Anweisung", width: 1.4, date: "date" },
       { header: "Überweisung", width: 1.4, date: "date" },
       { header: data.cardRows.some(c=>c.breakdown)?"Noch offen (maximal) (€)":"Genehmigt (€)", width: 1.6, money: true },
@@ -191,7 +189,6 @@ function antraegeByNumberTable(data: FinanceData): Table {
         dash(c.budgetTitle),
         c.title,
         c.applicant || null,
-        dash(c.decisionRef),
         dash(c.instructionDate),
         dash(c.transferDate),
         eur(c.approvedAmount),
@@ -200,7 +197,7 @@ function antraegeByNumberTable(data: FinanceData): Table {
     });
   }
   rows.push({
-    cells: ["", "", "Summe", "", "", "", "", eur(totApproved), eur(totActual)],
+    cells: ["", "", "Summe", "", "", "", eur(totApproved), eur(totActual)],
     style: "total",
   });
 
@@ -211,7 +208,6 @@ function antraegeByNumberTable(data: FinanceData): Table {
       HT,
       { header: "Titel", width: 3.2 },
       { header: "Antragsteller", width: 2.4 },
-      { header: "Beschlussreferenz", width: 2.6 },
       { header: "Anweisung", width: 1.4, date: "date" },
       { header: "Überweisung", width: 1.4, date: "date" },
       { header: data.cardRows.some(c=>c.breakdown)?"Noch offen (maximal) (€)":"Genehmigt (€)", width: 1.6, money: true },

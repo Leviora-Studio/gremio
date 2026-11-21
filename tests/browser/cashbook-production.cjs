@@ -124,7 +124,7 @@ function exportZip(buffer){const entries=new Map();let offset=0;while(offset+30<
         await service.saveCashbookConfig(owner, bookId, 0, { ...defaultCashbookConfig, speakerId: owner.id, financeId: second.id, officeId: office.id, sourceBoardIds: [board.id], templatePath: 'template.pdf', mapping });
         await ownerPage.reload();
         await ownerPage.getByLabel('Text und Variablen', { exact: false }).fill('{{purpose}} {{number}} HT{{budgetTitle}}');
-        await ownerPage.getByLabel("Kürzel der Buchungsnummer",{exact:true}).fill("KÖT");
+        await ownerPage.getByLabel("Präfix der Buchungsnummer",{exact:true}).fill("KÖT");
         await ownerPage.getByLabel("Stellen der Buchungsnummer",{exact:true}).fill("4");
         await ownerPage.getByRole('button',{name:'Finanzboard für Haushaltstitel',exact:true}).click();
         await ownerPage.getByRole('option',{name:catalog.name,exact:true}).click();
@@ -340,7 +340,9 @@ function exportZip(buffer){const entries=new Map();let offset=0;while(offset+30<
         await ownerPage.goto(`${base}/intern/kassenbuch/vorgang/${entryId}`);
         assert.equal(await ownerPage.getByRole('button',{name:'Anweisung als falsch markieren',exact:true}).count(),0);
         await ownerPage.getByRole('button',{name:'Buchungstag festlegen',exact:true}).click();
-        await ownerPage.getByRole('button',{name:'Buchungstag eintragen',exact:true}).click();
+        await ownerPage.getByRole('button',{name:'Weiter zur Bestätigung',exact:true}).click();
+        assert.equal((await query('select booking_date from cashbook_entries where id=$1',[entryId])).rows[0].booking_date,null);
+        await ownerPage.getByRole('dialog',{name:'Buchungstag verbindlich speichern',exact:true}).getByRole('button',{name:'Buchungstag speichern',exact:true}).click();
         await waitDb('select booking_date from cashbook_entries where id=$1',[entryId],rows=>!!rows[0].booking_date);
         await ownerPage.reload();
         await ownerPage.getByRole('button',{name:'Korrekturbuchung anlegen',exact:true}).click();

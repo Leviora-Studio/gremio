@@ -154,6 +154,7 @@ async function purgeSnapshot(client:PoolClient,entry:TrashRow){
  if(entry.kind==="cashbook"){
   const rows=(await client.query("select id,files from cashbook_entries where cashbook_id=$1 order by id for update",[entry.entity_id])).rows;scope.cashbook_entries=rows.map(row=>row.id);
   for(const row of rows)for(const file of row.files)if(typeof file.path==="string")paths.push(file.path);
+  const supplements=(await client.query("select s.files from cashbook_supplements s join cashbook_entries e on e.id=s.entry_id where e.cashbook_id=$1",[entry.entity_id])).rows;for(const row of supplements)for(const file of row.files)if(typeof file.path==="string")paths.push(file.path);
   paths.push(...(await client.query("select detail->'before'->>'templatePath' as path from cashbook_activity where cashbook_id=$1 union all select detail->'after'->>'templatePath' as path from cashbook_activity where cashbook_id=$1",[entry.entity_id])).rows.flatMap(row=>typeof row.path==="string"?[row.path]:[]));
   const book=(await client.query("select config from cashbooks where id=$1",[entry.entity_id])).rows[0];if(book?.config.templatePath)paths.push(book.config.templatePath);
  }
@@ -165,6 +166,8 @@ async function purgeSnapshot(client:PoolClient,entry:TrashRow){
  }
  if(entry.kind==="meeting")scope.meeting_topics=await ids("select id from meeting_topics where meeting_id=$1 order by id for update",[entry.entity_id]);
  if(entry.kind==="topic")scope.meeting_topics=[entry.entity_id];
+ if(scope.meetings?.length)paths.push(...(await client.query("select path from meeting_result_protocols where meeting_id=any($1)",[scope.meetings])).rows.map(row=>row.path));
+ if(entry.kind==="meeting")paths.push(...(await client.query("select path from meeting_result_protocols where meeting_id=$1",[entry.entity_id])).rows.map(row=>row.path));
  if(scope.meeting_topics?.length)paths.push(...(await client.query("select path from meeting_documents where topic_id=any($1)",[scope.meeting_topics])).rows.map(row=>row.path));
  if(scope.cards?.length||scope.boards?.length){
   const deletedFiles=(await client.query("select cleanup_paths from trash_entries where kind='attachment' and state in ('trashed','purging') and ((context->>'cardId')=any($1) or (context->>'boardId')=any($2))",[(scope.cards??[]).map(String),(scope.boards??[]).map(String)])).rows;
@@ -174,7 +177,7 @@ async function purgeSnapshot(client:PoolClient,entry:TrashRow){
  return {scope,paths:[...new Set(paths)]};
 }
 async function fileStillReferenced(path:string){
- return !!(await pool.query(`select 1 where exists(select 1 from trash_entries where kind='attachment' and state='trashed' and cleanup_paths @> jsonb_build_array($1::text)) or exists(select 1 from attachments where path=$1) or exists(select 1 from inventory_attachments where path=$1) or exists(select 1 from meeting_documents where path=$1) or exists(select 1 from board_instruction_forms where path=$1) or exists(select 1 from form_documents where path=$1) or exists(select 1 from meeting_areas where word_template_path=$1) or exists(select 1 from users where avatar_path=$1 or signature_path=$1) or exists(select 1 from cashbooks where config->>'templatePath'=$1) or exists(select 1 from cashbook_entries where files @> jsonb_build_array(jsonb_build_object('path',$1::text)))`,[path])).rowCount;
+ return !!(await pool.query(`select 1 where exists(select 1 from trash_entries where kind='attachment' and state='trashed' and cleanup_paths @> jsonb_build_array($1::text)) or exists(select 1 from attachments where path=$1) or exists(select 1 from inventory_attachments where path=$1) or exists(select 1 from meeting_documents where path=$1) or exists(select 1 from meeting_result_protocols where path=$1) or exists(select 1 from cashbook_supplements where files @> jsonb_build_array(jsonb_build_object('path',$1::text))) or exists(select 1 from board_instruction_forms where path=$1) or exists(select 1 from form_documents where path=$1) or exists(select 1 from meeting_areas where word_template_path=$1) or exists(select 1 from users where avatar_path=$1 or signature_path=$1) or exists(select 1 from cashbooks where config->>'templatePath'=$1) or exists(select 1 from cashbook_entries where files @> jsonb_build_array(jsonb_build_object('path',$1::text)))`,[path])).rowCount;
 }
 /** No file IO occurs while rows are locked. Pending cleanup survives a restart. */
 export async function purgeTrashEntry(user:User|null,id:number,confirmation:unknown,now=new Date(),boardId?:number,expectedKind?:"card"|"attachment"){
