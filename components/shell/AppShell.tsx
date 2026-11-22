@@ -13,7 +13,7 @@ import { sortByUserBoardOrder } from "@/lib/board-order";
 import { Avatar } from "@/components/Avatar";
 import { BottomNav } from "@/components/BottomNav";
 import { CommandPalette } from "./CommandPalette";
-import { Sidebar } from "./Sidebar";
+import { TopBar } from "./TopBar";
 import { navGroups, type NavContext, type PaletteEntry } from "./nav-items";
 
 function avatarUrl(user: User): string | null {
@@ -21,8 +21,8 @@ function avatarUrl(user: User): string | null {
 }
 
 /**
- * Internal application frame (DESIGN.md §4.1/§4.2): sidebar from md, sticky
- * topbar with quick navigation, compact mobile header and the bottom tab bar.
+ * Internal application frame (DESIGN.md §4.1/§4.2): header with all areas
+ * from md, compact mobile header and the bottom tab bar below md.
  * Loads only navigation data the user can already access.
  */
 export async function AppShell({ user, children }: { user: User; children: ReactNode }) {
@@ -55,37 +55,27 @@ export async function AppShell({ user, children }: { user: User; children: React
   ];
 
   return (
-    <div className="min-h-screen md:flex">
+    <div className="min-h-screen">
       <a
         href="#main"
         className="sr-only z-toast rounded-lg bg-surface px-4 py-2 text-sm font-medium text-primary shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Zum Inhalt springen
       </a>
-      <Sidebar
-        context={context}
-        boards={boards.slice(0, 5).map((board) => ({ id: board.id, name: board.name }))}
-        displayName={displayName}
-        avatarSrc={avatarUrl(user)}
-      />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-topbar flex h-14 items-center justify-between border-b border-subtle bg-surface px-4 md:hidden">
-          <Link href="/intern" className="flex items-center gap-2 text-base font-semibold tracking-tight text-primary">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="Gremio Logo" className="h-7 w-auto" />
-            <span>Gremio</span>
-          </Link>
-          <Link href="/intern/konto" aria-label="Konto" className="rounded-full focus-visible:shadow-focus focus-visible:outline-none">
-            <Avatar username={displayName} src={avatarUrl(user)} size={32} />
-          </Link>
-        </header>
-        <div className="sticky top-0 z-topbar hidden h-14 items-center justify-end gap-3 border-b border-subtle bg-app/90 px-6 backdrop-blur-sm md:flex xl:px-8">
-          <CommandPalette entries={palette} />
-        </div>
-        <main id="main" className="w-full flex-1 px-4 pb-28 pt-6 md:px-6 md:pb-12 xl:px-8">
-          {children}
-        </main>
-      </div>
+      <TopBar context={context} displayName={displayName} avatarSrc={avatarUrl(user)} search={<CommandPalette entries={palette} />} />
+      <header className="sticky top-0 z-topbar flex h-14 items-center justify-between border-b border-subtle bg-surface px-4 md:hidden">
+        <Link href="/intern" className="flex items-center gap-2 text-base font-semibold text-primary">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="Gremio Logo" className="h-7 w-auto" />
+          <span>Gremio</span>
+        </Link>
+        <Link href="/intern/konto" aria-label="Konto" className="rounded-full focus-visible:shadow-focus focus-visible:outline-none">
+          <Avatar username={displayName} src={avatarUrl(user)} size={32} />
+        </Link>
+      </header>
+      <main id="main" className="w-full px-4 pb-28 pt-6 md:px-6 md:pb-12 xl:px-8">
+        {children}
+      </main>
       <BottomNav
         hasCashbook={context.hasCashbook}
         hasFinance={context.hasFinance}

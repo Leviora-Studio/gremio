@@ -180,7 +180,7 @@ export function LedgerTable({ bookId, rows, userId }: { bookId: number; rows: Le
           }}
           className={`cursor-pointer outline-none focus-within:outline focus-within:outline-2 focus-within:outline-offset-[-2px] focus-within:outline-brand-500 ${hasOpenCashbookFlag(row) ? "bg-danger-50 text-danger-800 hover:bg-danger-100" : "text-primary hover:bg-surface-hover"}`}
         >
-          {visible.map(key => <td key={key} className={`border-b border-subtle px-5 ${density === "compact" ? "py-2" : "py-3"} align-top ${columnWidth(key)} ${key === "amount" ? "text-right font-medium tabular-nums" : ""} ${key === "bookingNumber" ? "font-mono text-small font-medium text-primary" : ""} ${key === "iban" ? "text-xs tabular-nums" : ""}`}>
+          {visible.map(key => <td key={key} className={`border-b border-subtle px-5 ${density === "compact" ? "py-2" : "py-3"} align-top ${columnWidth(key)} ${key === "amount" ? "text-right font-medium tabular-nums" : ""} ${key === "bookingNumber" ? " text-small font-medium text-primary" : ""} ${key === "iban" ? "text-xs tabular-nums" : ""}`}>
             {hasOpenCashbookFlag(row) && key === visible[0] && <span className="mb-1 inline-flex h-5 items-center rounded-md bg-danger-100 px-1.5 text-xs font-semibold text-red-800">Als falsch markiert</span>}
             {key === visible[0] ? <Link href={`/intern/kassenbuch/vorgang/${row.id}`} aria-label={`Vorgang ${row.bookingNumber ?? row.data.number} öffnen`} className="block text-inherit no-underline outline-none hover:no-underline">{displayValue(row, key)}</Link> : <span>{displayValue(row, key)}</span>}
           </td>)}

@@ -65,7 +65,7 @@ export default async function StatusPage({
             <div className="text-xs font-medium text-muted">
               Antragsnummer
             </div>
-            <div className="font-mono text-lg font-medium text-primary">
+            <div className="tabular-nums text-lg font-medium text-primary">
               {antrag.number}
             </div>
           </div>

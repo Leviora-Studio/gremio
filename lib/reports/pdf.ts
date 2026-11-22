@@ -65,11 +65,44 @@ const REPORT_CSS = `
   .facts-page .sub{margin-top:3pt;color:${PDF_COLORS.secondary}}
   .facts-page .facts{margin-top:16pt}
   .facts-page .facts dt{width:auto}
-  .voucher-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20pt}
-  .voucher-head .number{font-family:"IBM Plex Mono",monospace;font-size:14pt;font-weight:500;white-space:nowrap}
   .amount{display:inline-grid;margin-top:12pt;padding:10pt 14pt;border:.5pt solid ${PDF_COLORS.rule};background:${PDF_COLORS.fill};border-radius:4pt}
   .amount .value{font-size:20pt;font-weight:600;font-variant-numeric:tabular-nums;margin-top:1pt}
   .group{margin-top:12pt;break-inside:avoid}
+  .vch{font-size:9.5pt;line-height:1.4;color:${PDF_COLORS.ink}}
+  .vch .num{font-variant-numeric:tabular-nums}
+  .vch .muted{color:${PDF_COLORS.muted}}
+  .vch-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18pt;padding-bottom:10pt;border-bottom:1.25pt solid ${PDF_COLORS.ink}}
+  .vch-kicker{font-size:7.5pt;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:${PDF_COLORS.brand}}
+  .vch-id h1{margin-top:3pt;font-size:17pt;line-height:1.2;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .vch-meta{display:grid;grid-template-columns:auto auto;column-gap:12pt;row-gap:2pt;margin:0;flex-shrink:0}
+  .vch-meta div{display:contents}
+  .vch-meta dt{font-size:7.5pt;color:${PDF_COLORS.muted};text-align:right;padding-top:1.5pt}
+  .vch-meta dd{margin:0;font-size:9.5pt;white-space:nowrap}
+  .vch-meta dd.strong{font-size:11pt;font-weight:600}
+  .vch-note{margin-top:10pt;padding:6pt 9pt;border-left:2pt solid ${PDF_COLORS.warning};background:${PDF_COLORS.warningWash};color:${PDF_COLORS.warningInk};font-size:9pt}
+  .vch-strip{display:grid;grid-template-columns:1.25fr 1fr 1fr;margin-top:14pt;border-top:.5pt solid ${PDF_COLORS.rule};border-bottom:.5pt solid ${PDF_COLORS.rule}}
+  .vch-strip>div{display:flex;flex-direction:column;justify-content:flex-end;gap:2pt;padding:8pt 10pt}
+  .vch-strip>div+div{border-left:.5pt solid ${PDF_COLORS.hairline}}
+  .vch-strip>.main{padding-left:0}
+  .vch-strip .l{font-size:7.5pt;color:${PDF_COLORS.muted}}
+  .vch-strip .v{font-size:19pt;line-height:1.15;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .vch-strip .v2{font-size:11pt;font-weight:500;overflow-wrap:anywhere}
+  .vch-sec{margin-top:15pt;break-inside:avoid}
+  .vch-sec h2{display:flex;align-items:center;gap:6pt;font-size:7.5pt;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:${PDF_COLORS.secondary};padding-bottom:4pt;border-bottom:.5pt solid ${PDF_COLORS.rule}}
+  .vch-sec h2 .count{font-weight:500;letter-spacing:0;color:${PDF_COLORS.muted}}
+  .vch-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:18pt;margin:0}
+  .vch-grid .vf{padding:5pt 0;border-bottom:.5pt solid ${PDF_COLORS.hairline}}
+  .vch-grid .vf.wide{grid-column:1 / -1}
+  .vch-grid dt{font-size:7.5pt;color:${PDF_COLORS.muted}}
+  .vch-grid dd{margin:1pt 0 0;overflow-wrap:anywhere}
+  .vch-steps{width:100%;border-collapse:collapse;font-size:9pt}
+  .vch-steps th,.vch-steps td{text-align:left;padding:4.5pt 8pt 4.5pt 0;border-bottom:.5pt solid ${PDF_COLORS.hairline};vertical-align:top}
+  .vch-steps thead th{font-size:7.5pt;font-weight:500;color:${PDF_COLORS.muted};padding-top:5pt}
+  .vch-steps tbody th{font-weight:500;width:34%}
+  .vch-steps td.num{white-space:nowrap;width:26%}
+  .vch-docs{margin:5pt 0 0;padding-left:15pt;columns:2;column-gap:22pt;font-size:8.5pt}
+  .vch-docs li{padding:1.5pt 0;break-inside:avoid;overflow-wrap:anywhere}
+  .vch-empty{margin-top:5pt}
   .application .kicker{font-size:9pt;font-weight:500;color:${PDF_COLORS.brand};text-transform:uppercase;letter-spacing:.06em}
   .application h1{margin-top:2pt;overflow-wrap:anywhere}
   .amounts{display:flex;flex-wrap:wrap;gap:8pt;margin-top:12pt}
@@ -77,10 +110,6 @@ const REPORT_CSS = `
   .amount .muted-value{font-size:12pt;font-weight:500;color:${PDF_COLORS.secondary}}
   .application ol{margin:6pt 0 0;padding-left:14pt}
   .application li{padding:2pt 0;overflow-wrap:anywhere}
-  .voucher .facts{grid-template-columns:40mm 1fr}
-  .voucher .facts dt,.voucher .facts dd{padding-top:3.5pt;padding-bottom:3.5pt}
-  .voucher .facts dt{padding-top:4.5pt}
-  .voucher .facts dd{font-size:9.5pt}
   .group h2{font-size:10.5pt;padding-bottom:3pt;border-bottom:.75pt solid ${PDF_COLORS.brand};margin-bottom:0}
   .group ul{margin:6pt 0 0;padding-left:12pt}
   .group li{margin-top:2pt}
@@ -105,11 +134,6 @@ const REPORT_CSS = `
 `;
 
 const MONO_LABELS = new Set(["IBAN", "Antragsnummer", "Antrag / Geschäftsbedarf", "Buchungsnummer"]);
-const VOUCHER_GROUPS: { title: string; labels: string[] }[] = [
-  { title: "Zahlung", labels: ["Buchungstag", "Haushaltstitel", "Kontoinhaber", "IBAN", "Bank", "Verwendungszweck"] },
-  { title: "Bezug", labels: ["Antrag / Geschäftsbedarf", "Sitzung", "Buchungsstand"] },
-  { title: "Anweisung und Unterschriften", labels: ["Angelegt von", "Angelegt am", "Anweisung erteilt", "Erste Unterschrift", "Zweite Unterschrift"] },
-];
 
 function factsGrid(rows: [string, string][]): string {
   return `<dl class="facts">${rows.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd${MONO_LABELS.has(label) ? ' class="mono"' : ""}>${escLines(value || "—")}</dd></div>`).join("")}</dl>`;
@@ -171,33 +195,92 @@ function applicationHtml(op: Extract<Op, { type: "facts" }>): string {
   </div>`;
 }
 
+const VOUCHER_KNOWN = new Set([
+  "Buchungstag", "Betrag", "Haushaltstitel", "Antrag / Geschäftsbedarf", "Kontoinhaber", "IBAN", "Bank", "Verwendungszweck",
+  "Sitzung", "Buchungsstand", "Angelegt von", "Angelegt am", "Anweisung erteilt", "Erste Unterschrift", "Zweite Unterschrift", "Unterlagen",
+]);
+
+/** Splits "Name / 12.03.2026, 14:05" or "Name / 21. November 2026 um 16:18" into person and time; other texts stay a single note. */
+function splitSignature(value: string | undefined): { person: string; time: string } | { note: string } {
+  if (!value) return { note: "—" };
+  const index = value.lastIndexOf(" / ");
+  if (index > 0 && /^\d{1,2}\.\s?(?:\d{1,2}\.\d{4}|\p{L}+ \d{4})/u.test(value.slice(index + 3))) return { person: value.slice(0, index), time: value.slice(index + 3) };
+  return { note: value };
+}
+
+/**
+ * Buchungsbeleg (DESIGN.md §9): one A4 page in a document layout. Only the
+ * recorded facts are shown; nothing is added or derived beyond splitting the
+ * existing "Name / Zeitpunkt" values into table cells.
+ */
+function voucherHtml(op: Extract<Op, { type: "facts" }>): string {
+  const map = new Map(op.facts);
+  const value = (label: string) => map.get(label) || "—";
+  const number = op.title.replace(/^Buchungsbeleg\s*/, "");
+  const state = map.get("Buchungsstand") ?? "";
+  const correction = state.startsWith("Korrektur zu");
+  const stateShort = correction ? state.slice(0, state.indexOf(". ") > 0 ? state.indexOf(". ") : state.length) : state || "—";
+  const reason = correction && state.indexOf(". ") > 0 ? state.slice(state.indexOf(". ") + 2) : "";
+  const steps: [string, { person: string; time: string } | { note: string }][] = [
+    ["Angelegt", { person: value("Angelegt von"), time: value("Angelegt am") }],
+    ["Erste Unterschrift", splitSignature(map.get("Erste Unterschrift"))],
+    ["Zweite Unterschrift", splitSignature(map.get("Zweite Unterschrift"))],
+    ["Anweisung erteilt", { person: "", time: value("Anweisung erteilt") }],
+  ];
+  const files = (map.get("Unterlagen") ?? "").split(";").map((file) => file.trim()).filter(Boolean);
+  const noFiles = !files.length || map.get("Unterlagen") === "Keine Unterlagen";
+  const rest = op.facts.filter(([label]) => !VOUCHER_KNOWN.has(label));
+  const field = (label: string, content: string, wide = false, numeric = false) =>
+    `<div class="vf${wide ? " wide" : ""}"><dt>${esc(label)}</dt><dd${numeric ? ' class="num"' : ""}>${escLines(content)}</dd></div>`;
+  return `<article class="vch">
+    <header class="vch-head">
+      <div class="vch-id"><p class="vch-kicker">Buchungsbeleg</p><h1>${esc(op.subtitle)}</h1></div>
+      <dl class="vch-meta">
+        <div><dt>Beleg-Nr.</dt><dd class="num strong">${esc(number)}</dd></div>
+        <div><dt>Buchungstag</dt><dd class="num">${esc(value("Buchungstag"))}</dd></div>
+        <div><dt>Buchungsstand</dt><dd>${esc(stateShort)}</dd></div>
+      </dl>
+    </header>
+    ${correction ? `<p class="vch-note"><strong>Korrekturbuchung.</strong> ${esc(stateShort)}${reason ? ` · Begründung: ${esc(reason)}` : ""}</p>` : ""}
+    <section class="vch-strip">
+      <div class="main"><span class="l">Auszahlungsbetrag</span><span class="v">${esc(value("Betrag"))}</span></div>
+      <div><span class="l">Haushaltstitel</span><span class="v2 num">${esc(value("Haushaltstitel"))}</span></div>
+      <div><span class="l">Antrag / Geschäftsbedarf</span><span class="v2 num">${esc(value("Antrag / Geschäftsbedarf"))}</span></div>
+    </section>
+    <section class="vch-sec">
+      <h2>Zahlungsempfänger</h2>
+      <dl class="vch-grid">
+        ${field("Kontoinhaber", value("Kontoinhaber"))}
+        ${field("Bank", value("Bank"))}
+        ${field("IBAN", value("IBAN"), true, true)}
+        ${field("Verwendungszweck", value("Verwendungszweck"), true)}
+      </dl>
+    </section>
+    <section class="vch-sec">
+      <h2>Bezug</h2>
+      <dl class="vch-grid">${field("Sitzung", value("Sitzung"), true)}${rest.map(([label, content]) => field(label, content || "—", true)).join("")}</dl>
+    </section>
+    <section class="vch-sec">
+      <h2>Anweisung und Freigabe</h2>
+      <table class="vch-steps">
+        <thead><tr><th>Schritt</th><th>Person</th><th>Zeitpunkt</th></tr></thead>
+        <tbody>${steps.map(([label, entry]) => `<tr><th scope="row">${esc(label)}</th>${"note" in entry ? `<td colspan="2" class="muted">${esc(entry.note)}</td>` : `<td>${esc(entry.person || "—")}</td><td class="num">${esc(entry.time)}</td>`}</tr>`).join("")}</tbody>
+      </table>
+    </section>
+    <section class="vch-sec">
+      <h2>Unterlagen${noFiles ? "" : ` <span class="count">${files.length}</span>`}</h2>
+      ${noFiles ? `<p class="muted vch-empty">${esc(map.get("Unterlagen") || "Keine Unterlagen")}</p>` : `<ol class="vch-docs">${files.map((file) => `<li>${esc(file)}</li>`).join("")}</ol>`}
+    </section>
+  </article>`;
+}
+
 function factsHtml(op: Extract<Op, { type: "facts" }>): string {
   if (op.facts.some(([label]) => label === "Antragsnummer") && op.facts.some(([label]) => label === APPLICATION_AMOUNTS[1])) return applicationHtml(op);
   const voucher = /^Buchungsbeleg\b/.test(op.title);
   if (!voucher) {
     return `<div class="facts-page"><h1>${esc(op.title)}</h1><p class="sub">${esc(op.subtitle)}</p>${factsGrid(op.facts)}</div>`;
   }
-  const map = new Map(op.facts);
-  const used = new Set<string>(["Betrag", "Unterlagen"]);
-  const number = op.title.replace(/^Buchungsbeleg\s*/, "");
-  const correction = map.get("Buchungsstand")?.startsWith("Korrektur zu");
-  const groups = VOUCHER_GROUPS.map((group) => {
-    const rows = group.labels.filter((label) => map.has(label)).map((label) => {
-      used.add(label);
-      return [label, map.get(label)!] as [string, string];
-    });
-    return rows.length ? `<section class="group"><h2>${esc(group.title)}</h2>${factsGrid(rows)}</section>` : "";
-  }).join("");
-  const rest = op.facts.filter(([label]) => !used.has(label));
-  const files = (map.get("Unterlagen") ?? "").split(";").map((file) => file.trim()).filter(Boolean);
-  return `<div class="facts-page voucher">
-    <div class="voucher-head"><div><h1>Buchungsbeleg</h1><p class="sub">${esc(op.subtitle)}</p></div><div class="number">${esc(number)}</div></div>
-    ${correction ? `<div class="callout warning" style="margin-top:12pt"><strong>Korrekturbuchung.</strong> ${esc(map.get("Buchungsstand"))}</div>` : ""}
-    ${map.has("Betrag") ? `<div class="amount"><span class="label">Betrag</span><span class="value">${esc(map.get("Betrag"))}</span></div>` : ""}
-    ${groups}
-    ${rest.length ? `<section class="group"><h2>Weitere Angaben</h2>${factsGrid(rest)}</section>` : ""}
-    ${map.has("Unterlagen") ? `<section class="group"><h2>Unterlagen</h2>${files.length && map.get("Unterlagen") !== "Keine Unterlagen" ? `<ul>${files.map((file) => `<li>${esc(file)}</li>`).join("")}</ul>` : `<p style="margin-top:6pt" class="muted">${esc(map.get("Unterlagen"))}</p>`}</section>` : ""}
-  </div>`;
+  return voucherHtml(op);
 }
 
 function chartHtml(op: Extract<Op, { type: "chart" }>): string {

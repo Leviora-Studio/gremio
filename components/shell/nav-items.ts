@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Leviora Studio
 
 /**
- * Shared navigation model for sidebar, bottom navigation, "Mehr" sheet and
+ * Shared navigation model for the desktop header, bottom navigation, "Mehr" sheet and
  * command palette (DESIGN.md §4). Visibility mirrors the previous header:
  * finance and cashbook only with access, templates/admin only by role.
  */
@@ -61,11 +61,30 @@ export function navGroups({ role, hasFinance, hasCashbook }: NavContext): NavGro
         ...(role === "admin" || role === "template_manager"
           ? [{ key: "templates" as const, href: "/vorlagen", label: "Vorlagen" }]
           : []),
-        ...(role === "admin" ? [{ key: "admin" as const, href: "/admin", label: "Administration" }] : []),
+        ...(role === "admin" ? [{ key: "admin" as const, href: "/admin", label: "Admin Panel" }] : []),
       ],
     },
   ];
   return groups.filter((group) => group.items.length > 0);
+}
+
+/**
+ * Flat order of the desktop header, as in the header before the redesign
+ * (Startseite · Aufgaben · Boards · Kassenbuch · Sitzungen · Finanzen ·
+ * Inventar · Vorlagen · Admin Panel).
+ */
+export function topNavItems({ role, hasFinance, hasCashbook }: NavContext): NavItem[] {
+  return [
+    { key: "home", href: "/intern", label: "Startseite" },
+    { key: "tasks", href: "/intern/aufgaben", label: "Aufgaben" },
+    { key: "boards", href: "/intern/boards", label: "Boards" },
+    ...(hasCashbook ? [{ key: "cashbook" as const, href: "/intern/kassenbuch", label: "Kassenbuch" }] : []),
+    { key: "meetings", href: "/intern/sitzungen", label: "Sitzungen" },
+    ...(hasFinance ? [{ key: "finance" as const, href: "/finanzen", label: "Finanzen" }] : []),
+    { key: "inventory", href: "/intern/inventar", label: "Inventar" },
+    ...(role === "admin" || role === "template_manager" ? [{ key: "templates" as const, href: "/vorlagen", label: "Vorlagen" }] : []),
+    ...(role === "admin" ? [{ key: "admin" as const, href: "/admin", label: "Admin Panel" }] : []),
+  ];
 }
 
 /** Active-state rules (previously spread over BottomNav.TABS.match). */

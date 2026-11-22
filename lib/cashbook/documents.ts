@@ -19,6 +19,8 @@ import { copyAttachment, publishCopy, verifyCashbookFiles } from "./source-files
 import { requireCashbook, requireCashbookEntry } from "./access";
 import { ReportPdf } from "@/lib/reports/pdf";
 const digest=(bytes:Buffer|string)=>createHash("sha256").update(bytes).digest("hex");
+/** Layout version of the generated Buchungsbeleg. Raising it lets every posted, dated entry receive a newly rendered voucher; earlier vouchers remain as former versions. */
+const VOUCHER_LAYOUT=3;
 
 export async function cashbookDocumentState(entryId:number) {
   const [supplement]=await db.select().from(cashbookSupplements).where(eq(cashbookSupplements.entryId,entryId));
@@ -76,7 +78,7 @@ export async function syncCashbookDocuments(entryId:number) {
         if(protocol){const path=`cashbooks/${book.id}/protocols/${snapshot.id}/${protocol.id}/${protocol.sha256}.pdf`;let bytes:Buffer;try{bytes=await readFile(absPath(path));}catch{bytes=await readFile(absPath(protocol.path));}if(digest(bytes)!==protocol.sha256)throw new Error("Die Prüfsumme des Ergebnisprotokolls stimmt nicht überein.");await publishCopy(path,bytes,protocol.sha256);files.push({id:`protocol-${protocol.id}`,kind:"protocol",filename:`${snapshot.date??"Termin-offen"}_${snapshot.title}_Ergebnisprotokoll.pdf`,path,mime:"application/pdf",sha256:protocol.sha256,sourceMeetingId:snapshot.id,sourceProtocolId:protocol.id});}
       }
       if(entry.state==="posted"&&entry.bookingDate){
-        const key=`voucher-${digest(JSON.stringify({id:entry.id,data:entry.data,date:entry.bookingDate,meeting:snapshot,documents:[...entry.files,...files].filter(f=>!f.obsolete).map(f=>({id:f.id,sha256:f.sha256}))}))}`;
+        const key=`voucher-${digest(JSON.stringify({layout:VOUCHER_LAYOUT,id:entry.id,data:entry.data,date:entry.bookingDate,meeting:snapshot,documents:[...entry.files,...files].filter(f=>!f.obsolete).map(f=>({id:f.id,sha256:f.sha256}))}))}`;
         const existing=state.files.find(f=>f.id===key);
         if(existing)files.push({...existing,obsolete:false});
         else {

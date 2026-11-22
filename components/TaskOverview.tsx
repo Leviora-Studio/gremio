@@ -162,7 +162,7 @@ export function TaskOverview({
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-primary group-hover:text-brand-700">
             {has("number") && c.number ? (
-              <span className="font-mono text-small font-normal text-muted">{c.number} · </span>
+              <span className="tabular-nums text-small font-normal text-muted">{c.number} · </span>
             ) : null}
             {c.title}
           </p>

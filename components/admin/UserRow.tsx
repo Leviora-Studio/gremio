@@ -62,7 +62,7 @@ export function UserRow({
           />
           <div>
             <span className="font-semibold text-primary">{name}</span>
-            <span className="ml-2 font-mono text-xs text-muted">{user.username}</span>
+            <span className="ml-2 tabular-nums text-xs text-muted">{user.username}</span>
             <span className={`ml-2 inline-flex h-6 items-center rounded-md px-2 text-xs font-medium ring-1 ring-inset ${user.role === "admin" ? "bg-brand-50 text-brand-800 ring-brand-200" : "bg-neutral-50 text-neutral-700 ring-neutral-200"}`}>
               {ROLE_LABEL[user.role]}
             </span>

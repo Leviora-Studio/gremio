@@ -9,7 +9,7 @@ import { Icon } from "./Icon";
 /** Expected confirmation word rendered as a key chip (DESIGN.md §6.7). */
 export function Kbd({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <kbd className={clsx("rounded border border-subtle bg-neutral-100 px-1.5 py-0.5 font-mono text-small font-medium text-primary", className)}>
+    <kbd className={clsx("rounded border border-subtle bg-neutral-100 px-1.5 py-0.5 tabular-nums text-small font-medium text-primary", className)}>
       {children}
     </kbd>
   );
@@ -40,7 +40,7 @@ export function ConfirmInput({ matched, className, ...props }: React.InputHTMLAt
         {...props}
         autoComplete="off"
         spellCheck={false}
-        className={clsx("input pr-9 font-mono", matched && "border-success-600")}
+        className={clsx("input pr-9 tabular-nums", matched && "border-success-600")}
       />
       {matched && <Icon icon={Check} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 animate-fade-in text-success-600" />}
     </span>

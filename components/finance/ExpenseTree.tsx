@@ -57,7 +57,7 @@ function TitleCell({ code, title, indent }: { code: string; title: string; inden
   return (
     <td className={`px-4 py-2.5 ${indent ? "pl-10" : ""}`}>
       <span className="flex min-w-0 items-baseline gap-2">
-        {code && <span className="shrink-0 font-mono text-small text-muted">{code}</span>}
+        {code && <span className="shrink-0 text-small text-muted">{code}</span>}
         <span className="min-w-0 break-words">{title || "(ohne Bezeichnung)"}</span>
       </span>
     </td>

@@ -83,12 +83,12 @@ Die **Grundphilosophie bleibt**: Kanban als Herz, helle Oberfläche, Gremio-Blau
 1. **Eine Sache ist laut.** Pro Ansicht genau **eine** primäre Aktion (blau gefüllt). Alles andere ist sekundär, ghost oder im „Mehr“-Menü.
 2. **Zustand vor Dekoration.** Farbe trägt Bedeutung (gesperrt, überfällig, nachgereicht, gebucht), nie Schmuck. Wer eine Ansicht öffnet, erkennt den Zustand ohne Aufklappen.
 3. **Struktur durch Fläche und Linie, nicht durch Kästen.** Wenige Karten, keine verschachtelten Karten, feine 1-px-Linien, zwei Flächenebenen (App-Hintergrund, Oberfläche) plus eine vertiefte (Kanban-Spalte, Tabellenkopf, Seitenleiste).
-4. **Daten sind lesbar.** Beträge rechtsbündig mit tabellarischen Ziffern; Kennungen (Antragsnummer, Buchungsnummer, IBAN, Inventarnummer) in Monospace; Datum immer deutsch (`21.11.2026`).
+4. **Daten sind lesbar.** Beträge rechtsbündig mit tabellarischen Ziffern; Kennungen (Antragsnummer, Buchungsnummer, IBAN, Inventarnummer) mit gleich breiten Ziffern in der normalen Schrift; Datum immer deutsch (`21.11.2026`).
 5. **Unumkehrbares fühlt sich unumkehrbar an.** Sperren, Anweisen, Buchungstag setzen und endgültig Löschen haben eine eigene, ruhige, aber unmissverständliche Gestaltung (Gefahrenzone, Bestätigungsdialoge, Schloss-Symbolik).
 
 ### 2.3 Visuelle Richtung in einem Satz
 
-*Helles, kühles Papierweiß mit tintenblauer Schrift, einem einzigen kräftigen Gremio-Blau für Handlung und Auswahl, IBM Plex als präzise, leicht „behördliche“ Hausschrift, feine Haarlinien statt Rahmen, sparsame weiche Schatten nur für echte Ebenen.*
+*Helles, kühles Papierweiß mit tintenblauer Schrift, einem einzigen kräftigen Gremio-Blau für Handlung und Auswahl, die vertraute, dezente System-Schrift, feine Haarlinien statt Rahmen, sparsame weiche Schatten nur für echte Ebenen.*
 
 ### 2.4 Was ausdrücklich **nicht** passiert
 
@@ -210,13 +210,12 @@ Die Admin-konfigurierbaren Prioritätsfarben bleiben erhalten. `priorityBadgeCla
 
 ### 3.4 Typografie
 
-**Schriften (selbst gehostet als `@font-face` in `app/globals.css`, WOFF2-Dateien unter `app/fonts/` getrennt nach `latin`/`latin-ext` mit `unicode-range`, Lizenztext `app/fonts/OFL.txt`):**
+**Schriften:** Die App verwendet die **System-Schrift** wie vor dem Redesign (auf dem Mac SF Pro, unter Windows Segoe UI). Sie wirkt dezenter als eine Hausschrift und bleibt den Nutzerinnen und Nutzern vertraut.
 
-- `--font-sans`: **IBM Plex Sans** (400, 500, 600, 700 + Kursiv 400) — Hausschrift für alles.
-- `--font-mono`: **IBM Plex Mono** (400, 500) — **ausschließlich** für Kennungen und Messwerte: Antragsnummer, Buchungsnummer, Geschäftsbedarfsnummer, Inventarnummer, IBAN, Token-Ausschnitte, Bestätigungswörter in Lösch-Dialogen, Tastenkürzel.
-- Fallback-Stack: `"IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`.
+- `--font-sans`: `ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"` (Tailwind-Standard).
+- `--font-mono`: zeigt bewusst auf `var(--font-sans)`. **Keine Monospace-Schrift** in App und PDFs; Kennungen und Messwerte (Antragsnummer, Buchungsnummer, Geschäftsbedarfsnummer, Inventarnummer, IBAN, Token-Ausschnitte, Bestätigungswörter, Tastenkürzel) stehen in der normalen Schrift mit `tabular-nums`.
 - `font-feature-settings: "tnum" 1` NICHT global; stattdessen Utility `tabular-nums` auf allen Beträgen, Datumsspalten, Zählern.
-- Begründung: Plex ist präzise, gut lesbar bei 13–14 px, hat echte deutsche Typografie und dieselbe Schrift wird in die PDFs eingebettet (§9). App und Dokumente sehen aus wie aus einem Haus.
+- **PDFs** betten weiterhin **IBM Plex** (SIL OFL 1.1, Quellen unter `app/fonts/`, generiert nach `lib/pdf-render/fonts.generated.ts`) ein, weil Chromium im Container keine verlässliche System-Schrift hat und Dokumente überall gleich aussehen müssen.
 
 **Skala** (fest in rem, keine fluiden Größen; Tailwind-Standardnamen bleiben in ihrer Bedeutung, ergänzt um `small` und `2xs`):
 
@@ -232,7 +231,7 @@ Die Admin-konfigurierbaren Prioritätsfarben bleiben erhalten. `priorityBadgeCla
 | Klein / Hilfe | `text-small` | 13 / 18 | 400 | 0 | Hilfetexte, Metadaten, Beschreibungen |
 | Caption | `text-xs` | 12 / 16 | 500 | 0.01em | Badges, Tabellenkopf, Zeitstempel |
 | Mikro | `text-2xs` | 11 / 14 | 600 | 0.02em | **nur** Zähler-Pills; nie für Inhalte |
-| Kennung | `font-mono text-small` | 13 / 18 | 500 | 0 | Nummern, IBAN |
+| Kennung | `tabular-nums text-small` | 13 / 18 | 500 | 0 | Nummern, IBAN |
 
 Regeln:
 - `font-bold` (700) nur für Beträge in Summenzeilen und in PDFs. Überschriften sind 600.
@@ -375,51 +374,25 @@ Tailwind-Standard bleibt (`sm 640`, `md 768`, `lg 1024`, `xl 1280`, `2xl 1536`).
 ### 4.1 App-Shell (intern, `/intern`, `/finanzen`, `/vorlagen`, `/admin`)
 
 ```
-┌────────────┬─────────────────────────────────────────────────────────┐
-│ ▣ Gremio   │  Boards / Haushalt 2026 / Einstellungen       [Suchen ⌘K] │ ← Topbar 56px (sticky)
-│            ├─────────────────────────────────────────────────────────┤
-│ ⌂ Start    │                                                         │
-│ ☑ Aufgaben │   PageHeader                                            │
-│            │   ─────────────────────────────────────────────────     │
-│ Arbeit     │   Inhalt                                                │
-│ ▥ Boards   │                                                         │
-│   · AStA   │                                                         │
-│   · FSR 5  │                                                         │
-│ ▦ Sitzungen│                                                         │
-│ Finanzen   │                                                         │
-│ ◔ Finanzen │                                                         │
-│ ▤ Kassenb. │                                                         │
-│ Ressourcen │                                                         │
-│ ▢ Inventar │                                                         │
-│ Verwaltung │                                                         │
-│ ▧ Vorlagen │                                                         │
-│ ⛨ Admin    │                                                         │
-│            │                                                         │
-│ ◉ Erik E. ▾│                                                         │
-│ « einklappen                                                         │
-└────────────┴─────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────┐
+│ ▣ Gremio  Startseite  Aufgaben  Boards  Sitzungen  Finanzen  …  [🔍] ◉ ▾ │ ← Kopfleiste 56px (sticky)
+│                                ‾‾‾‾‾‾                                    │
+├──────────────────────────────────────────────────────────────────────────┤
+│   Brotkrumen                                                             │
+│   PageHeader                                              [Aktionen]     │
+│   ──────────────────────────────────────────────────────────────────     │
+│   Inhalt (volle Breite, Seiten begrenzen über max-w-*)                   │
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Sidebar** (`components/shell/Sidebar.tsx`, ersetzt die Desktop-Hälfte von `Nav.tsx`):
+**Kopfleiste** (`components/shell/TopBar.tsx`, ersetzt die Desktop-Hälfte von `Nav.tsx`; keine Seitenleiste):
 
-- Sichtbar ab `md`. Breite **248 px** ausgeklappt, **64 px** eingeklappt (nur Icons + Tooltip). Standard: `md`–`lg` eingeklappt, ab `xl` ausgeklappt; Wahl des Nutzers wird in `localStorage` (`gremio:sidebar`) gespeichert.
-- Fläche `bg-sidebar`, rechte Kante `border-r border-subtle`. Kein Schatten.
-- Kopf (56 px): Logo (`/logo.png`, 24 px hoch) + „Gremio“ 16/600.
-- **Gruppen** mit Gruppenlabel (12/500, `text-muted`, Satzschreibung, 24 px Abstand darüber, kein Versal, keine Sperrung):
-  1. *(ohne Label)* Startseite · Meine Aufgaben (rechts Zähler-Pill: Anzahl überfälliger Aufgaben in `danger`, sonst offene Aufgaben in `neutral`)
-  2. **Arbeit:** Boards · Sitzungen
-  3. **Finanzen:** Finanzübersichten *(nur bei Zugriff, Logik aus `Nav.tsx`)* · Kassenbuch *(nur bei Zugriff)* — Gruppe entfällt, wenn beides fehlt
-  4. **Ressourcen:** Inventar
-  5. **Verwaltung:** Vorlagen *(Admin/Template-Verwalter)* · Administration *(Admin)* — Gruppe entfällt sonst
-- **Unterpunkte „Deine Boards“:** unter „Boards“ die ersten **5** Boards in der persönlichen Reihenfolge (`sortByUserBoardOrder`), 13 px, eingerückt 36 px, mit 6-px-Farbpunkt `neutral-300`. Danach „Alle Boards“-Link. Nur ausgeklappt sichtbar. Keine neue Datenquelle.
-- **Navigationspunkt:** Höhe 36 px, `rounded-lg`, `px-2.5`, Icon 18 px + Label 14/500 `text-secondary`. Hover: `bg-neutral-150/60 text-primary`. **Aktiv:** `bg-surface shadow-sm text-primary font-semibold`, Icon `text-brand-600`, `aria-current="page"`. Aktiv-Erkennung über Pfadpräfix (Regeln aus `BottomNav.TABS.match` übernehmen und erweitern).
-- **Fuß:** Kontoschalter (Avatar 28 px + Anzeigename + Rolle in 12 px) öffnet Menü: „Mein Konto“, „Verbindungen“, Trenner, „Abmelden“ (`logoutAction`). Darunter Einklapp-Schalter (`PanelLeftClose`/`PanelLeftOpen`).
-
-**Topbar** (`components/shell/Topbar.tsx`, 56 px, `sticky top-0`, `bg-app/85` + `backdrop-blur-sm` *nur* als Scroll-Lesbarkeit, beim Scrollen zusätzlich `border-b border-subtle`):
-
-- Links: **Breadcrumbs** (`components/ui/Breadcrumbs.tsx`), 13 px, Trenner `ChevronRight` 14 px `text-disabled`, letzter Eintrag `text-primary font-medium` ohne Link. Breadcrumbs ersetzen alle „← Alle Boards“-Links auf Desktop.
-- Rechts: **Befehlspalette-Auslöser** „Suchen…“ (Breite 240 px, `Search`-Icon, rechts `⌘K`/`Strg K` als Kbd). Die Palette (`components/shell/CommandPalette.tsx`, Modal `md`) durchsucht clientseitig **nur bereits geladene Navigationsziele** (zugängliche Boards, Finanzübersichten, Kassenbücher, Inventare, Sitzungsbereiche, feste Seiten, Admin-Seiten nach Rolle) und bietet Schnellaktionen („Neues Board“, „Neues Inventar“). Die Liste wird im Layout serverseitig geladen und als Prop übergeben. **Keine** Kartensuche und kein neuer Endpunkt.
-- Kein Logout und kein Avatar in der Topbar (liegt in der Sidebar).
+- Sichtbar ab `md`, 56 px hoch, `sticky top-0`, `bg-surface`, `border-b border-subtle`.
+- Links Logo (`/logo.png`, 28 px) + „Gremio“ 16/600.
+- Daneben **alle Bereiche nebeneinander in der bisherigen Reihenfolge:** Startseite · Aufgaben · Boards · Kassenbuch *(nur bei Zugriff)* · Sitzungen · Finanzen *(nur bei Zugriff)* · Inventar · Vorlagen *(Admin/Template-Verwalter)* · Admin Panel *(Admin)*. Reiner Text 14/500 `text-secondary`, Hover `text-primary`. **Aktiv:** `text-primary` mit 2-px-Unterstrich `bg-brand-600` an der Unterkante der Leiste, `aria-current="page"`. Reicht die Breite nicht, scrollt die Leiste horizontal (ohne Scrollbalken).
+- Rechts **Schnellsuche** (unter `lg` nur Lupe, ab `lg` „Suchen…“ mit `⌘K`/`Strg K`) und **Kontomenü** (Avatar, ab `xl` mit Anzeigename): „Mein Konto“, „Verbindungen“, Trenner, „Abmelden“ (`logoutAction`).
+- Die Befehlspalette (`components/shell/CommandPalette.tsx`) durchsucht clientseitig **nur bereits geladene Navigationsziele** (zugängliche Boards, Finanzübersichten, Kassenbücher, Inventare, Sitzungsbereiche, feste Seiten) und bietet Schnellaktionen. **Keine** Kartensuche und kein neuer Endpunkt.
+- **Brotkrumen** stehen im Seitenkopf (§13), nicht in der Kopfleiste.
 
 **Hauptbereich:** `bg-app`, Inhalt in `<main id="main">` mit Seitenrändern aus §3.5. Ein „Zum Inhalt springen“-Link ist das erste fokussierbare Element.
 
@@ -428,7 +401,7 @@ Tailwind-Standard bleibt (`sm 640`, `md 768`, `lg 1024`, `xl 1280`, `2xl 1536`).
 - **Kopfleiste** 56 px: links Zurück-Pfeil (falls Unterseite) **oder** Logo, Mitte Seitentitel (16/600, einzeilig, gekürzt), rechts Avatar → Konto. Sticky, `bg-surface`, `border-b border-subtle`.
 - **BottomNav bleibt** in Form und Verhalten (inkl. Ausblenden bei offener Tastatur, Safe-Area). Neue Belegung: **Start · Aufgaben · Boards · Sitzungen · Mehr**. Finanzen und Kassenbuch wandern in „Mehr“ (Sitzungen sind für alle Nutzer verfügbar, Finanzen nur bedingt).
 - Tab: Icon 22 px, Label 11/600. Aktiv: Icon gefüllt dargestellt durch `text-brand-600` + 3-px-Pill-Indikator (24×3 px, `rounded-full bg-brand-600`) über dem Icon.
-- **Mehr-Sheet:** Bottom-Sheet (`rounded-t-2xl`, Griff 36×4 px), Inhalt = Sidebar-Gruppen als Liste (48 px Zeilenhöhe), unten Konto + Abmelden.
+- **Mehr-Sheet:** Bottom-Sheet (`rounded-t-2xl`, Griff 36×4 px), Inhalt = Navigationsgruppen als Liste (48 px Zeilenhöhe), unten Konto + Abmelden.
 
 ### 4.3 Admin-Navigation
 
@@ -648,7 +621,7 @@ Betrifft: Board-Tabellenansicht, Kassenbuch-Hauptbuch, Finanz-Antragsübersicht,
 - **Zeilen:** komfortabel `h-12` (`py-3`), kompakt `h-9` (`py-2`) über einen **Dichte-Schalter** in der Toolbar (lokal gespeichert wie die übrigen Tabellenpräferenzen). Trennung `border-b border-subtle`, letzte Zeile ohne Linie. Hover `bg-surface-hover`. Ausgewählt `bg-selected`.
 - **Ganzzeilen-Links** (Kassenbuch, bestehende Vorgabe): Zeile `cursor-pointer`, ein echter `<a>` in der ersten Zelle, Fokus = `outline-2 outline-brand-500 -outline-offset-2` auf der Zeile.
 - **Zahlen:** rechtsbündig, `tabular-nums`, Summenzeile `bg-neutral-50 font-semibold border-t-2 border-default`. Negative Werte `text-danger-700` mit echtem Minus (−).
-- **Kennungen:** `font-mono text-small`. IBAN in 4er-Gruppen (Anzeige).
+- **Kennungen:** `tabular-nums text-small` (keine Monospace-Schrift). IBAN in 4er-Gruppen (Anzeige).
 - **Status-Spalte:** `StatusPill`, nie farbiger Text allein.
 - **Leere Zellen:** `—` in `text-disabled`.
 - **Notzustände** (Rücksprache erforderlich) markieren die Zeile mit `bg-danger-50` + Badge in der ersten Spalte (keine Seitenstreifen).
@@ -689,8 +662,8 @@ Betrifft: Board-Tabellenansicht, Kassenbuch-Hauptbuch, Finanz-Antragsübersicht,
 ```
 
 - Größe `sm`. Icon im Kopf in 32-px-Kreis (`bg-danger-50 text-danger-600`; für nicht destruktive Tippwörter wie `BESTÄTIGEN`, `ERNENNEN`, `ÖFFENTLICH`: `bg-brand-50 text-brand-600`).
-- Erwartetes Wort im Fließtext als `Kbd`-Chip (`font-mono text-small px-1.5 py-0.5 rounded bg-neutral-100 border border-subtle`).
-- Eingabefeld `font-mono`, kein Autokorrektur-/Autocomplete-Verhalten (`autoComplete="off" autoCapitalize="characters" spellCheck={false}`). Bei exakter Übereinstimmung erscheint `Check` (success-600) rechts im Feld (120 ms Fade).
+- Erwartetes Wort im Fließtext als `Kbd`-Chip (`text-small px-1.5 py-0.5 rounded bg-neutral-100 border border-subtle`).
+- Eingabefeld in normaler Schrift, kein Autokorrektur-/Autocomplete-Verhalten (`autoComplete="off" autoCapitalize="characters" spellCheck={false}`). Bei exakter Übereinstimmung erscheint `Check` (success-600) rechts im Feld (120 ms Fade).
 - Zweistufige Namensbestätigung: Schritt 2 im **selben** Dialog (Inhalt wechselt mit 180 ms Crossfade), Schrittanzeige „Schritt 2 von 2“ 12 muted.
 - Bestätigungsknopf: `danger` für Löschen/Entziehen/Deaktivieren, `primary` für alles andere. Disabled bis zur Übereinstimmung. Fehler des Servers erscheinen **im Dialog** über dem Fuß (Callout danger).
 
@@ -1050,7 +1023,7 @@ Alle erzeugten Dokumente teilen **ein** Dokumentsystem („Gremio-Dokument“), 
 | Tabelle | 8,5 / 12 (A3: 8 / 11,5) | Regular; Kopf Medium 7,5 |
 | Faktenlabel | 7,5 / 10 | Medium, Farbe gedämpft |
 | Faktenwert | 10 / 14 | Regular |
-| Kennungen/IBAN | 9 / 13 | Plex Mono |
+| Kennungen/IBAN | 9 / 13 | Plex Sans, `tabular-nums` |
 | Fuß/Kopf | 7,5 / 10 | Regular, gedämpft |
 
 ### 9.4 Seitenrahmen (alle generierten Seiten)
@@ -1236,7 +1209,7 @@ Diese Punkte ersetzen die entsprechenden Vorgaben weiter oben.
 
 1. **Brotkrumen** stehen im Seitenkopf (`PageHeader`, `Breadcrumbs`) statt in der Topbar, weil nur die Seite die Namen ihrer Ressourcen kennt. Die Topbar enthält ausschließlich die Schnellsuche. Mobil zeigen die Brotkrumen nur den übergeordneten Eintrag als Zurück-Link.
 2. **Untere Tab-Leiste:** Start · Aufgaben · Boards · Finanzen (nur bei Zugriff) · Mehr. Sitzungen und Kassenbuch liegen im Mehr-Sheet. Grund: gewohnte Belegung und die Browser-Tests erwarten den Finanzen-Tab bei 390 px.
-3. **Sidebar-Label** für die Verwaltung lautet „Administration“, der Seitentitel bleibt „Admin Panel“. Der Navigationspunkt für Finanzübersichten heißt „Finanzen“.
+3. **Navigation oben statt seitlich:** Die Seitenleiste wurde nach Rückmeldung wieder durch eine Kopfleiste ersetzt; die Leiste oben war gewohnt und lässt dem Inhalt die volle Breite. Beschriftung und Reihenfolge wie vor dem Redesign („Admin Panel“). Die kompakteren Inhaltsbereiche (Einstellungsnavigation, dichtere Tabellen, Kopfbereiche) bleiben.
 4. **Einstellungsbereiche** bleiben auch auf dem Desktop eingeklappt (`<details>`), weil Tests und Gewohnheit sie per Klick öffnen. Die Abschnittsnavigation öffnet und markiert den gewählten Bereich und zeigt Zustände (An/Aus, Anzahl). Board-Einstellungen bauen die Navigation explizit auf. Kassenbuch, Finanzübersicht, Inventar, Sitzungsbereich und Konto verwenden `AutoSettingsLayout`, das die Navigation aus den `data-settings-*`-Attributen der Bereiche (`CollapsibleSection` mit `id`, `group`, `status`, `hint`) erzeugt und bei Änderungen per MutationObserver aktualisiert.
 5. **Vorlagen** verwenden Reiter (`NavTabs`) statt eines Einstellungs-Layouts, da nur drei Bereiche existieren.
 6. **Schriften** werden per `@font-face` in `app/globals.css` geladen (getrennt nach `latin`/`latin-ext` mit `unicode-range`), nicht über `next/font/local`.
@@ -1246,3 +1219,5 @@ Diese Punkte ersetzen die entsprechenden Vorgaben weiter oben.
 10. **Neue Abhängigkeiten** (alle mit AGPL-3.0 vereinbar): `lucide-react` (ISC), `playwright-core` (Apache-2.0), `qrcode` (MIT); Schriften IBM Plex (SIL OFL 1.1). Das Docker-Image installiert Debian-`chromium`.
 11. **Report-Deckblätter** listen die Einträge ihres Abschnitts (höchste Gliederungsebene bis zum nächsten Deckblatt, höchstens 14 und „… und N weitere“). Die Übersichtsseite je Antrag in den Antragsexporten hat ein eigenes Layout wie der Buchungsbeleg: Antragsnummer, Betragskacheln, Angaben, Haushaltstitel und die Liste der folgenden Unterlagen. Beides wird nur aus den bereits erfassten Bausteinen abgeleitet; Datenumfang und Rechteprüfung bleiben unverändert.
 12. **Excel-Kopfzeile:** fett, Hintergrund `#EDF0F4`, dünne Linie unten, erste Zeile fixiert. Blattschutz und AutoFilter bleiben wie bisher.
+13. **Keine Monospace-Schrift.** Nach Rückmeldung stehen Kennungen (Vorgangs-, Buchungs-, Antragsnummer, IBAN, Token, Bestätigungswörter, Tastenkürzel) überall in der normalen, neutralen Schrift mit gleich breiten Ziffern (`tabular-nums`). Wo weiter oben „mono“ oder „Plex Mono“ steht, gilt dies. `--font-mono` verweist auf die System-Schrift; die PDFs betten nur noch IBM Plex Sans ein.
+14. **Buchungsbeleg** als einseitiges Dokument: Kopf mit Beleg-Nr., Buchungstag und Buchungsstand, ggf. Korrekturhinweis, Betragsleiste (Betrag, Haushaltstitel, Antrag/Geschäftsbedarf), Zahlungsempfänger, Bezug, Freigabe-Tabelle (Schritt · Person · Zeitpunkt) und zweispaltige Unterlagenliste. `VOUCHER_LAYOUT` in `lib/cashbook/documents.ts` versioniert das Layout; Migration `0117_voucher_layout_refresh` reiht einmalig alle gebuchten, datierten Vorgänge zur Neuerzeugung ein.

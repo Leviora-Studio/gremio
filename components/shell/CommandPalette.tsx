@@ -97,12 +97,12 @@ export function CommandPalette({ entries }: { entries: PaletteEntry[] }) {
         ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-9 w-64 items-center gap-2 rounded-lg border border-subtle bg-surface px-3 text-small text-muted shadow-xs transition-colors duration-fast hover:border-strong hover:text-secondary focus-visible:shadow-focus focus-visible:outline-none"
+        className="flex h-9 w-9 items-center justify-center gap-2 rounded-lg border border-subtle bg-surface text-small lg:w-52 lg:justify-start lg:px-3 text-muted shadow-xs transition-colors duration-fast hover:border-strong hover:text-secondary focus-visible:shadow-focus focus-visible:outline-none"
         aria-label="Schnellsuche öffnen"
       >
         <Icon icon={Search} />
-        <span className="flex-1 text-left">Suchen…</span>
-        <kbd className="rounded border border-subtle bg-neutral-50 px-1.5 font-mono text-2xs font-medium text-muted">{mac ? "⌘K" : "Strg K"}</kbd>
+        <span className="hidden flex-1 text-left lg:block">Suchen…</span>
+        <kbd className="hidden rounded border border-subtle bg-neutral-50 px-1.5 tabular-nums text-2xs font-medium text-muted lg:inline">{mac ? "⌘K" : "Strg K"}</kbd>
       </button>
       {open &&
         createPortal(
@@ -130,7 +130,7 @@ export function CommandPalette({ entries }: { entries: PaletteEntry[] }) {
                   aria-activedescendant={results[active] ? `command-entry-${results[active].id}` : undefined}
                   className="h-14 flex-1 bg-transparent text-base text-primary outline-none placeholder:text-disabled"
                 />
-                <kbd className="rounded border border-subtle bg-neutral-50 px-1.5 font-mono text-2xs text-muted">Esc</kbd>
+                <kbd className="rounded border border-subtle bg-neutral-50 px-1.5 tabular-nums text-2xs text-muted">Esc</kbd>
               </div>
               <ul ref={listRef} id="command-palette-results" role="listbox" className="max-h-[50vh] overflow-y-auto p-2">
                 {results.length === 0 && <li className="px-3 py-8 text-center text-small text-muted">Keine Treffer für „{query}“.</li>}

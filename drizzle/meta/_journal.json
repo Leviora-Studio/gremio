@@ -820,6 +820,13 @@
       "when": 1795269600000,
       "tag": "0116_cashbook_calendar_year",
       "breakpoints": true
+    },
+    {
+      "idx": 117,
+      "version": "7",
+      "when": 1795356000000,
+      "tag": "0117_voucher_layout_refresh",
+      "breakpoints": true
     }
   ]
 }

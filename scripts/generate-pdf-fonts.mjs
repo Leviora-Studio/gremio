@@ -15,8 +15,6 @@ const faces = [
   ["IBM Plex Sans", "sans", 500, "normal"],
   ["IBM Plex Sans", "sans", 600, "normal"],
   ["IBM Plex Sans", "sans", 700, "normal"],
-  ["IBM Plex Mono", "mono", 400, "normal"],
-  ["IBM Plex Mono", "mono", 500, "normal"],
 ];
 let css = "";
 let template = "";
@@ -32,6 +30,6 @@ for (const [family, kind, weight, style] of faces) {
 }
 writeFileSync(
   "lib/pdf-render/fonts.generated.ts",
-  `// SPDX-License-Identifier: AGPL-3.0-only\n// Copyright (C) 2026 Leviora Studio\n// Generiert durch scripts/generate-pdf-fonts.mjs — nicht von Hand bearbeiten.\n// Enthält IBM Plex Sans/Mono (SIL Open Font License 1.1, siehe app/fonts/OFL.txt).\nexport const PDF_FONT_FACES = ${JSON.stringify(css)};\nexport const PDF_TEMPLATE_FONT_FACES = ${JSON.stringify(template)};\n`,
+  `// SPDX-License-Identifier: AGPL-3.0-only\n// Copyright (C) 2026 Leviora Studio\n// Generiert durch scripts/generate-pdf-fonts.mjs — nicht von Hand bearbeiten.\n// Enthält IBM Plex Sans (SIL Open Font License 1.1, siehe app/fonts/OFL.txt).\nexport const PDF_FONT_FACES = ${JSON.stringify(css)};\nexport const PDF_TEMPLATE_FONT_FACES = ${JSON.stringify(template)};\n`,
 );
 console.log(`lib/pdf-render/fonts.generated.ts: ${(css.length / 1024).toFixed(0)} KiB`);

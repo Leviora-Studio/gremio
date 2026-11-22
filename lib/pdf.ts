@@ -166,7 +166,7 @@ async function chromiumReceipt(data:ReceiptData):Promise<Uint8Array>{
     .body p+p{margin-top:8pt}
     .statusbox{display:grid;grid-template-columns:1fr 28mm;gap:14pt;align-items:center;margin-top:20pt;padding:11pt 13pt;border:.75pt solid ${PDF_COLORS.brandLight};background:${PDF_COLORS.brandWash};border-radius:4pt;break-inside:avoid}
     .statusbox h2{font-size:10pt}
-    .statusbox .link{display:block;margin-top:5pt;font-family:"IBM Plex Mono",monospace;font-size:8.5pt;line-height:1.45;word-break:break-all;color:${PDF_COLORS.brand}}
+    .statusbox .link{display:block;margin-top:5pt;font-size:8.5pt;line-height:1.45;word-break:break-all;color:${PDF_COLORS.brand}}
     .statusbox .privacy{margin-top:6pt;font-size:8pt;color:${PDF_COLORS.secondary}}
     .qr{width:28mm;text-align:center}
     .qr svg{width:28mm;height:28mm;display:block;background:#fff;padding:2.5mm;border-radius:2pt}

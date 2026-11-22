@@ -166,7 +166,7 @@ export function BoardViews({ view, cards, statuses, visible, priorities, prefere
   }
   function calendarCard(card: KanbanCard) {
     return <div key={card.id} className={`min-w-0 rounded-md border px-2 py-1.5 text-xs [overflow-wrap:anywhere] ${card.pendingLock?"border-danger-600 bg-danger-50":"border-brand-100 bg-brand-50"}`}>
-      {visible.includes("number") && card.number && <div className="font-mono text-muted">{card.number}</div>}
+      {visible.includes("number") && card.number && <div className="tabular-nums text-muted">{card.number}</div>}
       {title(card)}<div className="mt-0.5 text-muted">{value(card, "status")}</div>
     </div>;
   }
@@ -197,7 +197,7 @@ export function BoardViews({ view, cards, statuses, visible, priorities, prefere
           <div id={`board-status-${status.id}`} hidden={!open}>
             {items.length === 0 ? empty : <ul className="divide-y divide-subtle">{items.map(card => <li key={card.id} className={`flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors duration-fast hover:bg-surface-hover ${card.pendingLock?"bg-danger-50 ring-1 ring-inset ring-danger-200":""}`}>
               <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                {visible.includes("number") && card.number && <span className="mr-2 font-mono text-xs text-muted">{card.number}</span>}{title(card)}
+                {visible.includes("number") && card.number && <span className="mr-2 tabular-nums text-xs text-muted">{card.number}</span>}{title(card)}
                 <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">{["applicant", "submitter_email", "assignee", "priority", "deadline", "meeting"].filter(k => visible.includes(k) && value(card, k)).map(k =>
                   <span key={k} className={k === "deadline" && card.deadline! < todayInBerlin() ? "font-medium text-danger-700" : ""}>{CARD_FIELD_LABELS[k as CardFieldKey]}: {display(card, k)}</span>)}</div>
               </div><div className="w-full sm:w-52">{statusSelect(card)}</div>

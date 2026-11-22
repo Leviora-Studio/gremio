@@ -82,7 +82,7 @@ h1{font-size:18pt;line-height:1.3;font-weight:600;letter-spacing:-.01em}
 h2{font-size:12.5pt;line-height:1.4;font-weight:600;letter-spacing:-.005em}
 h3{font-size:10.5pt;line-height:1.4;font-weight:600}
 a{color:${PDF_COLORS.brand};text-decoration:underline;text-decoration-thickness:.5pt;text-underline-offset:1.5pt}
-.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.95em}
+.mono{font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .muted{color:${PDF_COLORS.muted}}
 .secondary{color:${PDF_COLORS.secondary}}

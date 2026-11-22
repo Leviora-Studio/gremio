@@ -200,7 +200,7 @@ export function ItemDetail({
             )}
           </h1>
           {item.number && (
-            <p className="mt-1 font-mono text-small text-muted">{item.number}</p>
+            <p className="mt-1 tabular-nums text-small text-muted">{item.number}</p>
           )}
         </div>
         {canEdit && <button

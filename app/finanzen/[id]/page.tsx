@@ -68,7 +68,7 @@ export default async function FinanceBoardPage({
         <div className="flex items-center justify-between gap-3 bg-neutral-25 px-4 py-2.5 font-semibold text-primary">
           <span className="flex min-w-0 items-baseline gap-2">
             {top.haushaltstitel && (
-              <span className="font-mono text-small font-medium text-muted">{top.haushaltstitel}</span>
+              <span className="tabular-nums text-small font-medium text-muted">{top.haushaltstitel}</span>
             )}
             <span className="min-w-0 break-words">{top.title || "(ohne Bezeichnung)"}</span>
           </span>
@@ -86,7 +86,7 @@ export default async function FinanceBoardPage({
           >
             <span className="flex min-w-0 items-baseline gap-2">
               {k.haushaltstitel && (
-                <span className="font-mono text-small text-muted">{k.haushaltstitel}</span>
+                <span className="tabular-nums text-small text-muted">{k.haushaltstitel}</span>
               )}
               <span className="min-w-0 break-words">{k.title || "(ohne Bezeichnung)"}</span>
             </span>

@@ -25,7 +25,7 @@ Die Boards sind **allgemeine Kanban-Boards** und auch **unabhängig vom öffentl
 - **Validierung:** `zod` für Formular-/API-Eingaben
 - **Auth:** **ausschließlich SSO/OIDC** — eigener OIDC-Client (`jose`, PKCE, `state`/`nonce`, `iss`/`aud`/`exp`-Prüfung) in `lib/oidc.ts`, Session als verschlüsseltes Cookie via `iron-session`. **Kein lokales Passwort** in dieser App (`users.password_hash` ist eine Altlast und wird nirgends gelesen).
 - **PDF-Generierung:** erzeugte Dokumente (Empfangsbestätigung mit QR-Code, Tabellenexporte, Reports, Buchungsbelege, Protokollvorlage, Tagesordnung) als HTML-Templates, serverseitig mit Chromium über `playwright-core` gerendert (`lib/pdf-render/`); Zusammenführen, Lesezeichen und Fallback mit `pdf-lib`. PDF-Bearbeitung und Signatur bleiben reines `pdf-lib`.
-- **UI-Gestaltung:** verbindliche Vorgaben in `DESIGN.md` (Tokens, Shell, Komponenten, PDF-Design); Schrift IBM Plex (OFL, `app/fonts/`), Icons `lucide-react`.
+- **UI-Gestaltung:** verbindliche Vorgaben in `DESIGN.md` (Tokens, Shell, Komponenten, PDF-Design); App in System-Schrift, PDFs mit eingebettetem IBM Plex (OFL, `app/fonts/`), Icons `lucide-react`.
 - **Live-Updates:** Postgres-Trigger auf `cards` → `pg_notify`; eine dedizierte LISTEN-Verbindung verteilt die Events über einen In-Process-EventEmitter an **SSE**-Streams (`lib/realtime.ts`, `lib/sse.ts`) — kein Polling.
 - **Secrets:** Node-`crypto` (AES-256-GCM) zum Verschlüsseln der board-eigenen Nextcloud-Zugangsdaten (Schlüssel aus `.env`)
 - **Bilder:** `sharp` zum Zuschneiden/Verkleinern der Profilbilder
@@ -394,7 +394,7 @@ Bei Einreichung: App erzeugt den Antrag auf `target_board_id` in Spalte `target_
 > Pfade = Next.js-App-Router-Routen (z.B. `app/status/[token]`, `app/intern`, `app/admin/...`). Interne APIs (z.B. Nutzer-Typeahead für Ersteller/Zugewiesen, Upload-Endpunkte) als Route Handlers unter `app/api/...` bzw. via Server Actions.
 
 ### Navigation (nach Login)
-Desktop: einklappbare Seitenleiste (`components/shell/`) mit Gruppen Arbeit · Finanzen · Ressourcen · Verwaltung, den ersten fünf persönlichen Boards, Kontomenü (Mein Konto, Verbindungen, Abmelden) und Schnellsuche (⌘K/Strg K, nur bereits geladene Navigationsziele, kein neuer Endpunkt). Mobil: Kopfleiste und untere Tab-Leiste (Start · Aufgaben · Boards · Finanzen bei Zugriff · Mehr). Das Admin Panel nutzt eine gruppierte Bereichsnavigation statt einzelner Tabs.
+Desktop: Kopfleiste (`components/shell/TopBar.tsx`) mit allen Bereichen in der bisherigen Reihenfolge (Startseite · Aufgaben · Boards · Kassenbuch · Sitzungen · Finanzen · Inventar · Vorlagen · Admin Panel; Kassenbuch/Finanzen nur bei Zugriff), Schnellsuche (⌘K/Strg K, nur bereits geladene Navigationsziele, kein neuer Endpunkt) und Kontomenü (Mein Konto, Verbindungen, Abmelden). Mobil: Kopfleiste und untere Tab-Leiste (Start · Aufgaben · Boards · Finanzen bei Zugriff · Mehr). Das Admin Panel nutzt eine gruppierte Bereichsnavigation statt einzelner Tabs.
 
 Nach dem Login landet jeder Nutzer auf der **Startseite** (`/intern`): Dashboard plus Buttons zu den Bereichen, eingeblendet nach Rolle/Rechten:
 - **Boards** (`/intern/boards`), **Finanzen** (`/finanzen`), **Inventar** (`/intern/inventar`), **Meine Aufgaben** (`/intern/aufgaben`) — jeder Nutzer
@@ -1936,7 +1936,7 @@ Ein Buchungsbeleg wird für jede verbindliche, datierte Buchung einschließlich
 Korrektur erzeugt. Er enthält Buchungsnummer, Buchungstag, Betrag, Haushaltstitel,
 Antrags-/Geschäftsbedarfsnummer, Zahlungsempfänger, Bankdaten, Zweck,
 Sitzung, Korrekturbezug/-grund, Anweisungs-/Unterschriftsmetadaten und Unterlagen.
-Ohne Buchungstag gibt es keinen Beleg und keine neue Nextcloud-Archivierung.
+Ohne Buchungstag gibt es keinen Beleg und keine neue Nextcloud-Archivierung. Der Beleg ist ein einseitiges Dokument; seine Layout-Version (`VOUCHER_LAYOUT`) gehört zum Beleg-Schlüssel. Migration `0117_voucher_layout_refresh` reiht alle gebuchten, datierten Vorgänge aktiver Kassenbücher einmalig ein: Der Dokument-Worker erzeugt den neuen Beleg, frühere Belege bleiben als frühere Stände erhalten, archivierte Originalbuchungen erhalten ihn als Nextcloud-Nachlieferung. Buchungswerte, Signaturen und vorhandene Dateien bleiben unverändert.
 Die Erstarchivierung einer Anweisung enthält den Beleg. Später ergänzte Protokolle,
 Anlagen und aktualisierte Belege werden separat in denselben Archivordner geliefert;
 bereits erfolgreiche Archivvermerke und entfernte Dateien bleiben unverändert.

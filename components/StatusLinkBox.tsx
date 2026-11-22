@@ -92,7 +92,7 @@ export function StatusLinkBox({
         <div className="mt-2.5 flex items-start gap-2 rounded-lg border border-brand-200 bg-surface p-2.5">
           <a
             href={link}
-            className="min-w-0 flex-1 break-all font-mono text-sm font-medium leading-relaxed text-primary underline decoration-brand-300 underline-offset-2 hover:decoration-brand-600"
+            className="min-w-0 flex-1 break-all tabular-nums text-sm font-medium leading-relaxed text-primary underline decoration-brand-300 underline-offset-2 hover:decoration-brand-600"
           >
             {link}
           </a>

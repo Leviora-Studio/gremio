@@ -228,7 +228,7 @@ export function ArchiveSettings({
           </div>
           <p className="text-xs text-slate-500">
             Beispiel-Ordner:{" "}
-            <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-slate-700">
+            <span className="rounded bg-slate-100 px-1.5 py-0.5 tabular-nums text-slate-700">
               {preview}
             </span>
           </p>

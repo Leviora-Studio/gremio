@@ -613,7 +613,7 @@ function CardView({
       )}
     >
       {visibleSet.has("number") && card.number && (
-        <div className="mb-0.5 font-mono text-xs text-muted">{card.number}</div>
+        <div className="mb-0.5 tabular-nums text-xs text-muted">{card.number}</div>
       )}
       <div className="line-clamp-3 break-words text-sm font-medium text-primary">{card.title}</div>
       {visibleSet.has("applicant") && card.applicant && (
