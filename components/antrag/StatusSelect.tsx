@@ -21,9 +21,9 @@ export function StatusSelect({
   const [selected, setSelected] = useState(String(current));
   useEffect(() => setSelected(String(current)), [current]);
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-col gap-1.5">
       <Select
-        className="w-full sm:w-64"
+        className="w-full"
         value={selected}
         disabled={saving}
         options={statuses.map((s) => ({ value: String(s.id), label: s.name }))}
