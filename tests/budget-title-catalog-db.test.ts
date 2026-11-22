@@ -52,14 +52,14 @@ test("account and cashbook catalogs constrain new titles, preserve history and e
     const catalog=await getFinanceBudgetTitles(first.id);
     assert.deepEqual(catalog.map(option=>option.value),["1200","1300","1400"]);
     assert.match(catalog[0].label,/1200.*Office materials.*Paper/);assert.doesNotMatch(JSON.stringify(catalog),/9876543|plannedAmount|Income/);
-    const catalogs=await getAccountBudgetCatalogs();assert.deepEqual(catalogs[String(account.id)],catalog);assert.deepEqual(catalogs[String(unmapped.id)],[]);
+    const catalogs=await getAccountBudgetCatalogs(2026);assert.deepEqual(catalogs[String(account.id)],catalog);assert.deepEqual(catalogs[String(unmapped.id)],[]);
     assert.equal(await canAccessFinanceBoard(writer,first),false,"a board writer need not receive access to the financial overview to choose title codes/names");
     const [board]=await db.insert(s.boards).values({name:"Catalog applications",ownerId:owner.id,isApplicationBoard:true,defaultAccountId:account.id}).returning();
     const [status]=await db.insert(s.boardStatuses).values({boardId:board.id,name:"Accepted",isLockColumn:true}).returning();
     await db.insert(s.boardAccess).values([{boardId:board.id,userId:writer.id,accessLevel:"write"},{boardId:board.id,userId:reader.id,accessLevel:"read"}]);
     const createCard=async()=> (await db.insert(s.cards).values({boardId:board.id,statusId:status.id,title:"Catalog request",applicant:"Synthetic",token:randomUUID()}).returning())[0];
     const card=await createCard();
-    for(const [accountId,budgetTitle] of [[account.id,"2200"],[account.id,"9999"],[unmapped.id,"1200"]] as const)await assert.rejects(writeBudgetPlan(writer,card.id,0,[{amount:"10",accountId,budgetTitle}],{confirmAccountChange:true}),/Finanzboard|Haushaltsplan/);
+    for(const [accountId,budgetTitle] of [[account.id,"2200"],[account.id,"9999"],[unmapped.id,"1200"]] as const)await assert.rejects(writeBudgetPlan(writer,card.id,0,[{amount:"10",accountId,budgetTitle}],{confirmAccountChange:true}),/Finanzboard|Finanzübersicht|Haushaltsplan/);
     assert.deepEqual(await db.select().from(s.cardBudgetPlans).where(eq(s.cardBudgetPlans.cardId,card.id)),[]);
     await assert.rejects(writeBudgetPlan(reader,card.id,0,[{amount:"10",budgetTitle:"1200"}]),/Schreibzugriff/);
     const rows=[{amount:"10",accountId:account.id,budgetTitle:"1200"},{amount:"20",accountId:other.id,budgetTitle:"2200"}];

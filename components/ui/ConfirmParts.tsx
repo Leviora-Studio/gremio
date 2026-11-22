@@ -51,7 +51,7 @@ export function ConfirmError({ children }: { children: ReactNode }) {
   return (
     <p role="alert" className="mt-4 flex gap-2 rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-red-700">
       <Icon icon={CircleAlert} className="mt-0.5 text-danger-600" />
-      <span>{children}</span>
+      <span className="whitespace-pre-line">{children}</span>
     </p>
   );
 }

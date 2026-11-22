@@ -10,7 +10,8 @@ import { FilterableList } from "@/components/FilterableList";
 
 export default async function UsersPage() {
   const me = await requireAdmin();
-  const allUsers = await db.select().from(users).orderBy(users.username);
+  // Das Systemkonto (Eigentümer der Haushaltsjahre) ist kein Nutzer und wird nicht verwaltet.
+  const allUsers = await db.select().from(users).where(eq(users.isSystem, false)).orderBy(users.username);
   const [adminRow] = await db
     .select({ c: count() })
     .from(users)

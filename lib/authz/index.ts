@@ -23,6 +23,7 @@ import {
   type User,
 } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth";
+import { archivedFiscalYearIds, isArchiveReader, isFiscalYearArchived } from "@/lib/archive-access";
 
 /** Gruppen-IDs eines Nutzers. */
 export async function getUserGroupIds(userId: number): Promise<number[]> {
@@ -80,6 +81,10 @@ export async function canAccessBoard(
   access: "read" | "write" = "read",
 ): Promise<boolean> {
   if (!user.isActive || board.deletedAt) return false;
+  // Archivierte Haushaltsjahre: nur lesend und ausschließlich über die Archiv-Freigabe.
+  if (board.fiscalYearId != null && await isFiscalYearArchived(board.fiscalYearId)) return access === "read" && await isArchiveReader(user);
+  // Gesperrte Boards sind für alle, auch Admins, nur noch lesbar.
+  if (access === "write" && board.closedAt) return false;
   if (user.role === "admin") return true;
   // System-Board (Leihvorgänge): Zugriff spiegelt das verknüpfte Inventar.
   if (board.inventoryBoardId != null) {
@@ -107,7 +112,7 @@ export async function canAccessBoard(
 
 /** Verwalten (umbenennen, Stati, Freigaben, Nextcloud, löschen): admin ODER Eigentümer. */
 export async function canManageBoard(user: User, board: Board): Promise<boolean> {
-  if (!user.isActive || board.deletedAt) return false;
+  if (!user.isActive || board.deletedAt || board.closedAt) return false;
   if(user.role==="admin")return true;
   if(board.inventoryBoardId!=null){const [inv]=await db.select().from(inventoryBoards).where(trashAnd(activeRows.inventoryBoards, eq(inventoryBoards.id,board.inventoryBoardId)));return !!inv&&await isResourceOwner("inventory",inv,user.id);}
   return isResourceOwner("board",board,user.id);
@@ -130,8 +135,13 @@ export async function requireBoardSettingsAccess(boardId: number): Promise<{ use
   return { user, board };
 }
 
-/** Alle Boards, die ein Nutzer sehen darf (Admin: alle). */
+/** Alle Boards, die ein Nutzer sehen darf (Admin: alle) — ohne archivierte Haushaltsjahre (diese stehen im Archiv). */
 export async function getAccessibleBoards(user: User): Promise<Board[]> {
+  const archived = await archivedFiscalYearIds();
+  return (await accessibleBoardsIncludingArchived(user)).filter((board) => board.fiscalYearId == null || !archived.has(board.fiscalYearId));
+}
+
+async function accessibleBoardsIncludingArchived(user: User): Promise<Board[]> {
   if (!user.isActive) return [];
   if (user.role === "admin") {
     return db.select().from(boards).where(activeRows.boards).orderBy(boards.name);
@@ -322,7 +332,7 @@ export async function getOfficeMoveRules(user: User, board: Board, connection: M
 
 /** Check the current source while holding the card lock for restricted moves. */
 export async function canMoveBoardCard(user: User, board: Board, card: Pick<Card, "boardId" | "statusId" | "archivedAt">, targetStatusId: number, connection: MoveDb = db): Promise<boolean> {
-  if (card.boardId !== board.id || !Number.isSafeInteger(targetStatusId)) return false;
+  if (card.boardId !== board.id || !Number.isSafeInteger(targetStatusId) || board.closedAt) return false;
   if (await canEditBoard(user, board)) return true;
   if (card.archivedAt != null || !(await canAccessBoard(user, board))) return false;
   const rules = await getOfficeMoveRules(user, board, connection);

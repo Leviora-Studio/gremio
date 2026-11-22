@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { ClosedNotice } from "@/components/ui/ClosedNotice";
+import { isFiscalYearArchived } from "@/lib/archive-access";
+import { bookedCardIds } from "@/lib/card-final-status";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
 import { effectiveDoneStatusId } from "@/lib/board-trigger-policy";
@@ -163,11 +166,13 @@ export default async function BoardPage({
   const members = await getBoardMemberUsers(board);
 
   const headerLink = "btn-secondary px-3 lg:px-4";
+  const boardArchived = await isFiscalYearArchived(board.fiscalYearId);
   return (
     <div>
+      {(board.closedAt || boardArchived) && <div className="mb-4"><ClosedNotice closedAt={board.closedAt} archived={boardArchived} what="Dieses Antragsboard" /></div>}
       <PageHeader
         className="mb-5"
-        breadcrumbs={[{ label: "Boards", href: "/intern/boards" }, { label: board.name }]}
+        breadcrumbs={[boardArchived ? { label: "Archiv", href: "/archiv" } : { label: "Boards", href: "/intern/boards" }, { label: board.name }]}
         title={board.name}
         badges={<>
           {board.inventoryBoardId != null && <Badge tone="warning">System-Board · Leihvorgänge</Badge>}
@@ -241,6 +246,8 @@ export default async function BoardPage({
           }))}
           officeMoveRules={officeMoveRules}
           canEdit={canEdit}
+          finalStatusIds={[board.expiredStatusId, board.rejectedStatusId].filter((id): id is number => id != null)}
+          bookedCardIds={board.isApplicationBoard ? [...(await bookedCardIds(kanbanCards.map((c) => c.id)))] : []}
           preferenceKey={`gremio:board:${boardId}:user:${user.id}`}
           cards={kanbanCards}
           visible={visible}

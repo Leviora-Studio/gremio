@@ -21,7 +21,7 @@ export async function resolveSessionUser(session: SessionData): Promise<User | n
     .where(eq(users.id, session.userId))
     .limit(1);
   const user = rows[0];
-  if (!user || !user.isActive || (session.sessionVersion ?? 0) !== user.sessionVersion) return null;
+  if (!user || !user.isActive || user.isSystem || (session.sessionVersion ?? 0) !== user.sessionVersion) return null;
   const status = await checkSsoSession(session, user.sub ?? "");
   if (status !== "valid") return null;
   // Recheck local state after network I/O so a concurrent local block cannot be bypassed.

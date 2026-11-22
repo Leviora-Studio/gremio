@@ -19,8 +19,7 @@ import {
   boardNumbering,
   boardStatuses,
   groups,
-  users,
-} from "@/lib/db/schema";
+  users, boardAccounts } from "@/lib/db/schema";
 import { canManageBoard, getBoardMemberUsers, requireBoardSettingsAccess } from "@/lib/authz";
 import { BoardManagementSettings } from "@/components/board/BoardManagementSettings";
 import { getBoardManagementPeople } from "@/lib/board-management";
@@ -33,6 +32,8 @@ import { Select } from "@/components/Select";
 import { Avatar } from "@/components/Avatar";
 import { LockColumnsForm } from "@/components/board/LockColumnsForm";
 import { RenameBoardForm } from "@/components/board/RenameBoardForm";
+import { BoardAccountsForm } from "@/components/board/BoardAccountsForm";
+import { yearAccountIds } from "@/lib/fiscal-years";
 import { CollapsibleSection } from "@/components/board/CollapsibleSection";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SettingsLayout } from "@/components/ui/SettingsLayout";
@@ -90,6 +91,8 @@ export default async function BoardSettingsPage({
   const [officeRole] = await db.select().from(boardOfficeRoles).where(eq(boardOfficeRoles.boardId, boardId));
   const officeStatuses = await db.select().from(boardOfficeStatuses).where(eq(boardOfficeStatuses.boardId, boardId));
   const accounts = await getAccounts();
+  // Antragsboards eines Haushaltsjahres wählen nur Konten dieses Jahres.
+  const yearAccounts = await yearAccountIds(board);
 
   const fieldRows = await db
     .select()
@@ -198,7 +201,7 @@ export default async function BoardSettingsPage({
       { id: "antragsnummer", label: "Automatische Antragsnummer", hint: numbering.enabled ? "An" : "Aus" },
       { id: "trigger", label: "Trigger-Spalten" },
       ...(board.isApplicationBoard ? [{ id: "sperrspalten", label: "Sperrspalten", hint: statuses.filter((status) => status.isLockColumn).length || "Aus" }] : []),
-      { id: "standardkonto", label: "Standardkonto" },
+      { id: "standardkonto", label: board.isApplicationBoard ? "Konten" : "Standardkonto" },
     ] },
     { label: "Zugriff", items: [
       { id: "freigaben", label: "Freigaben", hint: access.length },
@@ -233,7 +236,7 @@ export default async function BoardSettingsPage({
         />
       </CollapsibleSection>}
 
-      {board.isApplicationBoard && <CollapsibleSection id="sperrspalten" title="Sperrspalten und Zahlungsabschluss"><LockColumnsForm boardId={boardId} statuses={statuses} completedStatusId={board.completedStatusId}/></CollapsibleSection>}
+      {board.isApplicationBoard && <CollapsibleSection id="sperrspalten" title="Sperrspalten und Abschlussspalten"><LockColumnsForm boardId={boardId} statuses={statuses} completedStatusId={board.completedStatusId} expiredStatusId={board.expiredStatusId} rejectedStatusId={board.rejectedStatusId}/></CollapsibleSection>}
 
       <CollapsibleSection id="email" title="Email-Settings"><BoardEmailSettings boardId={boardId} /></CollapsibleSection>
 
@@ -470,23 +473,35 @@ export default async function BoardSettingsPage({
         </div>}
       </CollapsibleSection>
 
-      <CollapsibleSection id="standardkonto" title="Standardkonto">
-        <p className="mb-3 text-sm text-slate-500">
-          Wird bei neuen Karten dieses Boards automatisch als „Konto"
-          vorausgewählt (beim Bearbeiten änderbar).
-        </p>
-        <SelectSaveForm
-          action={setDefaultAccountAction.bind(null, boardId)}
-          name="accountId"
-          label="Konto"
-          submitClassName="btn-primary"
-          initial={board.defaultAccountId ? String(board.defaultAccountId) : ""}
-          options={[
-            { value: "", label: "— kein Standardkonto —" },
-            ...accounts.map((a) => ({ value: String(a.id), label: a.name })),
-          ]}
+{board.isApplicationBoard ? (
+      <CollapsibleSection id="standardkonto" title="Konten">
+        <BoardAccountsForm
+          boardId={boardId}
+          accounts={accounts.filter((a) => !yearAccounts || yearAccounts.includes(a.id)).map((a) => ({ id: a.id, name: a.name }))}
+          yearScoped={!!yearAccounts}
+          allowedIds={(await db.select({ accountId: boardAccounts.accountId }).from(boardAccounts).where(trashAnd(activeRows.boardAccounts, eq(boardAccounts.boardId, boardId)))).map((row) => row.accountId)}
+          defaultAccountId={board.defaultAccountId}
         />
       </CollapsibleSection>
+      ) : (
+      <CollapsibleSection id="standardkonto" title="Standardkonto">
+          <p className="mb-3 text-sm text-slate-500">
+            Wird bei neuen Karten dieses Boards automatisch als „Konto"
+            vorausgewählt (beim Bearbeiten änderbar).
+          </p>
+          <SelectSaveForm
+            action={setDefaultAccountAction.bind(null, boardId)}
+            name="accountId"
+            label="Konto"
+            submitClassName="btn-primary"
+            initial={board.defaultAccountId ? String(board.defaultAccountId) : ""}
+            options={[
+              { value: "", label: "— kein Standardkonto —" },
+              ...accounts.map((a) => ({ value: String(a.id), label: a.name })),
+            ]}
+          />
+        </CollapsibleSection>
+      )}
 
       <CollapsibleSection id="nextcloud" title="Nextcloud-Archiv">
         <div className="mb-4 space-y-1 border-b border-slate-100 pb-4">

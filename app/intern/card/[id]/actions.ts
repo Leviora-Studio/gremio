@@ -3,6 +3,7 @@
 
 "use server";
 
+import { bookedFinalStatusError } from "@/lib/card-final-status";
 import { moveToTrash, TrashError } from "@/lib/trash";
 import { stageAttachmentTrash } from "@/lib/attachment-trash";
 import { activeRows } from "@/lib/trash-visibility";
@@ -376,6 +377,8 @@ export async function setCardStatusAction(
     .limit(1);
   if (!target) return;
   const statusChanged = card.statusId !== statusId;
+  const finalError = statusChanged ? await bookedFinalStatusError(card.id, board, statusId) : null;
+  if (finalError) throw new Error(finalError);
   // Bei Statuswechsel die Karte ans Ende der Zielspalte setzen (sonst landet
   // sie nach (position,id) an willkürlicher Stelle) — wie moveCardAction/REST.
   let newPosition = card.position;

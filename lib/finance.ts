@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { asResourceViewer } from "@/lib/system-user";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
 import { isResourceOwner, additionalOwnedIds } from "@/lib/board-ownership";
@@ -17,6 +18,7 @@ import {
   type User,
 } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth";
+import { isAccountYearArchived, isArchiveReader } from "@/lib/archive-access";
 import { canAccessBoard, getUserGroupIds } from "@/lib/authz";
 
 /**
@@ -47,7 +49,7 @@ export async function resolveSourceBoards(fb: FinanceBoard): Promise<{
   const accessible: { id: number; name: string; expiredStatusId: number | null }[] = [];
   const inaccessible: { id: number; name: string }[] = [];
   for (const r of rows) {
-    if (ownerUser && (await canAccessBoard(ownerUser, r.board))) {
+    if (ownerUser && (await canAccessBoard(asResourceViewer(ownerUser), r.board))) {
       accessible.push({ id: r.board.id, name: r.board.name, expiredStatusId: r.expiredStatusId });
     } else {
       inaccessible.push({ id: r.board.id, name: r.board.name });
@@ -75,6 +77,9 @@ export async function canAccessFinanceBoard(
   access: "read" | "write" = "read",
 ): Promise<boolean> {
   if (!user.isActive || fb.deletedAt) return false;
+  // Archivierte Haushaltsjahre: nur lesend über die Archiv-Freigabe; gesperrt = nur lesend.
+  if (await isAccountYearArchived(fb.accountId, fb.year)) return access === "read" && await isArchiveReader(user);
+  if (access === "write" && fb.closedAt) return false;
   if (user.role === "admin") return true;
   if (await isResourceOwner("finance",fb,user.id)) return true;
   const groupIds = await getUserGroupIds(user.id);
@@ -99,11 +104,20 @@ export async function canAccessFinanceBoard(
 
 /** Verwalten (Name, Konto, Quellen, Freigaben, Plan, löschen): admin ODER Eigentümer. */
 export async function canManageFinanceBoard(user: User, fb: FinanceBoard): Promise<boolean> {
-  if (!user.isActive || fb.deletedAt) return false;
+  if (!user.isActive || fb.deletedAt || fb.closedAt) return false;
   return user.role === "admin" || await isResourceOwner("finance",fb,user.id);
 }
 
+/** Zugängliche Finanzübersichten ohne archivierte Haushaltsjahre (diese stehen im Archiv). */
 export async function getAccessibleFinanceBoards(
+  user: User,
+): Promise<FinanceBoard[]> {
+  const result: FinanceBoard[] = [];
+  for (const fb of await accessibleFinanceBoardsIncludingArchived(user)) if (!(await isAccountYearArchived(fb.accountId, fb.year))) result.push(fb);
+  return result;
+}
+
+async function accessibleFinanceBoardsIncludingArchived(
   user: User,
 ): Promise<FinanceBoard[]> {
   if (!user.isActive) return [];

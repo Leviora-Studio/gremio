@@ -827,6 +827,27 @@
       "when": 1795356000000,
       "tag": "0117_voucher_layout_refresh",
       "breakpoints": true
+    },
+    {
+      "idx": 118,
+      "version": "7",
+      "when": 1795442400000,
+      "tag": "0118_account_finance_model",
+      "breakpoints": true
+    },
+    {
+      "idx": 119,
+      "version": "7",
+      "when": 1795528800000,
+      "tag": "0119_fiscal_years",
+      "breakpoints": true
+    },
+    {
+      "idx": 120,
+      "version": "7",
+      "when": 1795615200000,
+      "tag": "0120_fiscal_year_account_removal",
+      "breakpoints": true
     }
   ]
 }

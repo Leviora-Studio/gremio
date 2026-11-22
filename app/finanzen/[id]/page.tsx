@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { ClosedNotice } from "@/components/ui/ClosedNotice";
+import { isAccountYearArchived } from "@/lib/archive-access";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Icon } from "@/components/ui/Icon";
 import { FileStack, Pencil, Settings, TriangleAlert } from "lucide-react";
@@ -33,6 +35,7 @@ export default async function FinanceBoardPage({
   const financeData = await loadFinanceData(fb);
   const columnsFor = (view:string) => exportColumns(buildFinanceTable(view,financeData));
   const {
+    accountModel,
     accountNames,
     expenseAccountNames,
     expenseAccountsOverridden,
@@ -144,7 +147,11 @@ export default async function FinanceBoardPage({
         className="mb-1"
         breadcrumbs={[{ label: "Finanzübersichten", href: "/finanzen" }, { label: fb.name }]}
         title={fb.name}
-        meta={<>
+        meta={accountModel ? <>
+          <span>Konto: {accountModel.accountName}</span>
+          <span>Haushaltsjahr {accountModel.year}</span>
+          <span>Kassenbuch: {accountModel.cashbook ? <Link href={`/intern/kassenbuch/${accountModel.cashbook.id}`} className="text-link hover:underline">{accountModel.cashbook.name}</Link> : "keins"}</span>
+        </> : <>
           <span>{accountNames.length > 1 ? "Konten" : "Konto"}:{" "}{accountNames.length ? accountNames.join(", ") : "— (in Einstellungen wählen)"}</span>
           <span>Quell-Boards: {accessibleCount}</span>
         </>}
@@ -160,7 +167,14 @@ export default async function FinanceBoardPage({
         </>}
       />
 
-      {accountNames.length === 0 && (
+      {accountModel && !accountModel.cashbook && (
+        <p className="rounded-lg border border-subtle bg-neutral-50 px-4 py-3 text-sm text-secondary">
+          {accountModel.cashbookUnreadable
+            ? "Der Eigentümer dieser Finanzübersicht hat keinen Lesezugriff auf das Kassenbuch dieses Kontos und Jahres. Buchungen werden deshalb nicht berücksichtigt."
+            : `Für dieses Konto gibt es noch kein Kassenbuch ${accountModel.year}. Live-Ausgaben zeigen bis dahin nur die eingeplanten Beträge offener Anträge.`}
+        </p>
+      )}
+      {!accountModel && accountNames.length === 0 && (
         <p className="rounded-lg border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800">
           Bitte in den Einstellungen mindestens ein „betroffenes Konto" und
           Quell-Boards wählen, damit Ausgaben geladen werden.
@@ -174,6 +188,8 @@ export default async function FinanceBoardPage({
           Karten werden nicht berücksichtigt.
         </p>
       )}
+
+      <ClosedNotice closedAt={fb.closedAt} archived={await isAccountYearArchived(fb.accountId, fb.year)} what="Diese Finanzübersicht" />
 
       <FinanceTabs
         tabs={[

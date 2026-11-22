@@ -64,6 +64,9 @@ export async function provisionUser(claims: Claims): Promise<Result> {
     }
   }
 
+  // Das Systemkonto (Eigentümer der Haushaltsjahre) meldet sich nie an.
+  if (user?.isSystem) return { ok: false, error: "username_conflict" };
+
   // 3) neu anlegen
   if (!user) {
     const role = username === env.ADMIN_USER ? "admin" : "user";

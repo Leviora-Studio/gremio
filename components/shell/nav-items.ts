@@ -16,6 +16,7 @@ export type NavKey =
   | "finance"
   | "cashbook"
   | "inventory"
+  | "archive"
   | "templates"
   | "admin";
 
@@ -26,9 +27,11 @@ export type NavContext = {
   role: NavRole;
   hasFinance: boolean;
   hasCashbook: boolean;
+  /** Archiv-Freigabe (oder Admin): Reiter „Archiv“ sichtbar. */
+  hasArchive?: boolean;
 };
 
-export function navGroups({ role, hasFinance, hasCashbook }: NavContext): NavGroup[] {
+export function navGroups({ role, hasFinance, hasCashbook, hasArchive = false }: NavContext): NavGroup[] {
   const groups: NavGroup[] = [
     {
       label: null,
@@ -53,7 +56,10 @@ export function navGroups({ role, hasFinance, hasCashbook }: NavContext): NavGro
     },
     {
       label: "Ressourcen",
-      items: [{ key: "inventory", href: "/intern/inventar", label: "Inventar" }],
+      items: [
+        { key: "inventory", href: "/intern/inventar", label: "Inventar" },
+        ...(hasArchive ? [{ key: "archive" as const, href: "/archiv", label: "Archiv" }] : []),
+      ],
     },
     {
       label: "Verwaltung",
@@ -73,7 +79,7 @@ export function navGroups({ role, hasFinance, hasCashbook }: NavContext): NavGro
  * (Startseite · Aufgaben · Boards · Kassenbuch · Sitzungen · Finanzen ·
  * Inventar · Vorlagen · Admin Panel).
  */
-export function topNavItems({ role, hasFinance, hasCashbook }: NavContext): NavItem[] {
+export function topNavItems({ role, hasFinance, hasCashbook, hasArchive = false }: NavContext): NavItem[] {
   return [
     { key: "home", href: "/intern", label: "Startseite" },
     { key: "tasks", href: "/intern/aufgaben", label: "Aufgaben" },
@@ -82,6 +88,7 @@ export function topNavItems({ role, hasFinance, hasCashbook }: NavContext): NavI
     { key: "meetings", href: "/intern/sitzungen", label: "Sitzungen" },
     ...(hasFinance ? [{ key: "finance" as const, href: "/finanzen", label: "Finanzen" }] : []),
     { key: "inventory", href: "/intern/inventar", label: "Inventar" },
+    ...(hasArchive ? [{ key: "archive" as const, href: "/archiv", label: "Archiv" }] : []),
     ...(role === "admin" || role === "template_manager" ? [{ key: "templates" as const, href: "/vorlagen", label: "Vorlagen" }] : []),
     ...(role === "admin" ? [{ key: "admin" as const, href: "/admin", label: "Admin Panel" }] : []),
   ];
@@ -104,6 +111,8 @@ export function isNavActive(key: NavKey, pathname: string): boolean {
       return pathname.startsWith("/intern/kassenbuch");
     case "inventory":
       return pathname.startsWith("/intern/inventar");
+    case "archive":
+      return pathname.startsWith("/archiv");
     case "templates":
       return pathname.startsWith("/vorlagen");
     case "admin":

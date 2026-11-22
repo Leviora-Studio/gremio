@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { systemUserId } from "@/lib/system-user";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
 import { asc, eq } from "drizzle-orm";
@@ -16,8 +17,7 @@ import {
   inventoryBoards,
   locations,
   users,
-  type InventoryBoard,
-} from "@/lib/db/schema";
+  type InventoryBoard, fiscalYears } from "@/lib/db/schema";
 import { CARD_FIELD_KEYS, LEGACY_FINANCE_FIELD_KEYS, ATTACHMENT_FIELD_KEYS } from "@/lib/constants";
 
 // Standard-Spalten eines automatisch erzeugten Leihvorgang-Boards.
@@ -93,7 +93,7 @@ export async function createBoardFromTemplate(
   name: string,
   description: string | null,
   templateId: number | null,
-  application?: { attachmentFields: string[] },
+  application?: { attachmentFields: string[]; fiscalYearId?: number | null },
 ): Promise<number> {
   if (application) {
     const [creator] = await db.select().from(users).where(eq(users.id, ownerId));
@@ -110,9 +110,15 @@ export async function createBoardFromTemplate(
     : [];
 
   return db.transaction(async (tx) => {
+    // Haushaltsjahr (Migration 0119): nur offene, nicht archivierte Jahre.
+    if (application?.fiscalYearId != null) {
+      const [year] = await tx.select().from(fiscalYears).where(eq(fiscalYears.id, application.fiscalYearId)).for("share");
+      if (!year || year.archivedAt) throw new Error("Bitte ein offenes Haushaltsjahr wählen.");
+    }
     const [board] = await tx
       .insert(boards)
-      .values({ name, description: description ?? null, ownerId, isApplicationBoard: !!application, attachmentFields: application?.attachmentFields ?? [] })
+      // Boards of a fiscal year belong to the system, not to the creating admin (Migration 0120).
+      .values({ name, description: description ?? null, ownerId: application?.fiscalYearId != null ? await systemUserId(tx) : ownerId, isApplicationBoard: !!application, attachmentFields: application?.attachmentFields ?? [], fiscalYearId: application?.fiscalYearId ?? null })
       .returning();
 
     for (let index = 0; index < templateStatuses.length; index++) {

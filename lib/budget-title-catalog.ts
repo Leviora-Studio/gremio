@@ -5,6 +5,7 @@ import { and as trashAnd } from "drizzle-orm";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { accounts, financeBoards, financePlanItems } from "@/lib/db/schema";
+import { accountCatalogFinanceBoardId, cashbookCatalogFinanceBoardId } from "@/lib/finance-accounts";
 export type BudgetTitleOption = { value: string; label: string };
 export type AccountBudgetCatalogs = Record<string, BudgetTitleOption[]>;
 type Reader = Pick<typeof db, "select">;
@@ -24,17 +25,25 @@ export async function getFinanceBudgetTitles(financeBoardId: number | null, read
   }
   return [...titles].map(([value, names]) => ({ value, label: names.size ? `${value} — ${[...names].join(" / ")}` : value }));
 }
-export async function getAccountBudgetCatalogs(): Promise<AccountBudgetCatalogs> {
+/** Catalog per account for a plan year: the account's finance overview of that year, else its former catalog setting. */
+export async function getAccountBudgetCatalogs(year: number): Promise<AccountBudgetCatalogs> {
   const rows = await db.select({ id: accounts.id, financeBoardId: accounts.financeBoardId }).from(accounts).where(activeRows.accounts);
   const catalogs = new Map<number, BudgetTitleOption[]>();
-  for (const row of rows) if (row.financeBoardId != null && !catalogs.has(row.financeBoardId)) catalogs.set(row.financeBoardId, await getFinanceBudgetTitles(row.financeBoardId));
-  return Object.fromEntries(rows.map(row => [String(row.id), row.financeBoardId == null ? [] : catalogs.get(row.financeBoardId)!]));
+  const result: AccountBudgetCatalogs = {};
+  for (const row of rows) {
+    const financeId = await accountCatalogFinanceBoardId(row, year);
+    if (financeId != null && !catalogs.has(financeId)) catalogs.set(financeId, await getFinanceBudgetTitles(financeId));
+    result[String(row.id)] = financeId == null ? [] : catalogs.get(financeId)!;
+  }
+  return result;
 }
 
 /** Called inside the writer transaction; retain existing pairs without rewriting history. */
-export async function validatePlannedBudgetTitles(reader: Reader, rows: { accountId?: number | null; budgetTitle: string }[], previous: { accountId?: number | null; budgetTitle: string }[]) {
+export async function validatePlannedBudgetTitles(reader: Reader, rows: { accountId?: number | null; budgetTitle: string }[], previous: { accountId?: number | null; budgetTitle: string }[], year: number) {
   const ids = [...new Set(rows.flatMap(row => row.accountId ? [row.accountId] : []))];
-  const sources = ids.length ? await reader.select().from(accounts).where(trashAnd(activeRows.accounts, inArray(accounts.id, ids))).for("share") : [];
+  const accountRows = ids.length ? await reader.select().from(accounts).where(trashAnd(activeRows.accounts, inArray(accounts.id, ids))).for("share") : [];
+  const sources: (typeof accountRows[number])[] = [];
+  for (const account of accountRows) sources.push({ ...account, financeBoardId: await accountCatalogFinanceBoardId(account, year, reader, true) });
   const catalogs = new Map<number, BudgetTitleOption[]>();
   // Coordinate against deletion of the selected finance board and its plan entries.
   const financeIds = [...new Set(sources.flatMap(row => row.financeBoardId ? [row.financeBoardId] : []))].sort((a,b) => a-b);
@@ -48,12 +57,18 @@ export async function validatePlannedBudgetTitles(reader: Reader, rows: { accoun
     if(source?.financeBoardId && catalogs.get(source.financeBoardId)?.some(option=>option.value===row.budgetTitle))continue;
     const retained=historical.get(key(row))??0;
     if(retained>0){historical.set(key(row),retained-1);continue;}
-    if (!source?.financeBoardId) throw new Error("Dem ausgewählten Konto ist kein Finanzboard zugeordnet. Bitte die Zuordnung unter Admin → Konten einrichten.");
+    if (!source?.financeBoardId) throw new Error(`Für das ausgewählte Konto gibt es keine Finanzübersicht für ${year}. Bitte eine Finanzübersicht für dieses Konto und Jahr anlegen oder die Sitzung des Antrags prüfen.`);
     if (!catalogs.get(source.financeBoardId)?.some(option => option.value === row.budgetTitle)) throw new Error("Bitte einen Haushaltstitel aus dem aktuellen Haushaltsplan des ausgewählten Kontos wählen.");
   }
 }
-export async function validateCashbookBudgetTitle(reader: Reader, financeBoardId: number | null, value: string, previous?: string) {
+type CatalogBook = { accountId: number | null; year: number; financeBoardId: number | null };
+/** Selectable titles of a cashbook (see cashbookCatalogFinanceBoardId). */
+export async function getCashbookBudgetTitles(book: CatalogBook): Promise<BudgetTitleOption[]> {
+  return getFinanceBudgetTitles(await cashbookCatalogFinanceBoardId(book));
+}
+export async function validateCashbookBudgetTitle(reader: Reader, book: CatalogBook, value: string, previous?: string) {
   if (value === previous) return;
-  if (financeBoardId == null) throw new Error("Bitte in den Kassenbuch-Einstellungen ein Finanzboard für die Haushaltstitel zuordnen.");
+  const financeBoardId = await cashbookCatalogFinanceBoardId(book, reader, true);
+  if (financeBoardId == null) throw new Error(book.accountId != null ? `Für das Konto dieses Kassenbuchs gibt es keine Finanzübersicht für ${book.year}. Bitte zuerst eine anlegen.` : "Bitte in den Kassenbuch-Einstellungen ein Finanzboard für die Haushaltstitel zuordnen.");
   if (!(await getFinanceBudgetTitles(financeBoardId, reader, true)).some(option => option.value === value)) throw new Error("Bitte einen Haushaltstitel aus dem aktuellen Haushaltsplan des Kassenbuchs wählen.");
 }

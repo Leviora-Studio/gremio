@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { bookedFinalStatusError } from "@/lib/card-final-status";
 import { moveToTrash } from "@/lib/trash";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
@@ -439,6 +440,8 @@ export async function updateCardViaApi(
   let moveTo: { id: number; name: string } | null = null;
   let oldStatusName = "?";
   if (update.statusId != null && update.statusId !== card.statusId) {
+    const finalError = await bookedFinalStatusError(card.id, board, update.statusId);
+    if (finalError) return fail(409, finalError);
     const newStatusId = update.statusId; // bereits gegen das Board validiert
     const [target] = await db
       .select({ id: boardStatuses.id, name: boardStatuses.name })

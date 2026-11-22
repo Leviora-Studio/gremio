@@ -14,9 +14,11 @@ import { type BudgetPlanAllocation, type BudgetPlanDraft, parseBudgetPlan } from
 import { centsToInput, formatCents } from "@/lib/money";
 import type { AccountOption } from "@/lib/accounts";
 
-export function BudgetPlanEditor({ cardId, initial, revision, readOnly, locked, accounts, defaultAccountId, budgetCatalogs = {} }: {
+export function BudgetPlanEditor({ cardId, initial, revision, readOnly, locked, accounts, defaultAccountId, budgetCatalogs = {}, planYear }: {
   cardId:number; initial:BudgetPlanAllocation[]; revision:number; readOnly:boolean; locked:boolean;
   accounts:AccountOption[]; defaultAccountId:number|null; budgetCatalogs?:AccountBudgetCatalogs;
+  /** Haushaltsjahr der Einplanung: Jahr der verknüpften Sitzung, sonst Eingangsjahr. */
+  planYear?:number;
 }) {
   const router=useRouter();
   const draftRows=(items:BudgetPlanAllocation[])=>items.map(row=>({amount:centsToInput(row.amount),budgetTitle:row.budgetTitle,accountId:row.accountId ?? defaultAccountId}));
@@ -103,6 +105,7 @@ export function BudgetPlanEditor({ cardId, initial, revision, readOnly, locked, 
       <h2 className="text-lg font-semibold">Haushaltstitel einplanen</h2>
       {!!initial.length&&<span className="text-sm text-secondary">Gesamt: <strong className="font-semibold tabular-nums text-primary">{formatCents(total)}</strong></span>}
     </div>
+    {planYear!=null&&<p className="text-sm text-secondary">Haushaltsjahr {planYear} (Jahr der verknüpften Sitzung, sonst Eingangsjahr). Die Einplanung erscheint in der Finanzübersicht des gewählten Kontos für dieses Jahr.</p>}
     {summary(initial)}
     {(!open||locked)&&!readOnly&&<button type="button" className="btn-secondary" onClick={()=>locked?setStartCorrection(true):begin()}>{locked?"Korrektureintrag anlegen":"Haushaltstitel einplanen"}</button>}
     {open&&!readOnly&&!locked&&<div className="space-y-4">{editor}{actions}</div>}

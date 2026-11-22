@@ -210,6 +210,7 @@ export async function getApplicationStatusByToken(
       inventoryBoardId: boards.inventoryBoardId,
       attachmentFields: boards.attachmentFields,
       isApplicationBoard: boards.isApplicationBoard,
+      closedAt: boards.closedAt,
     })
     .from(boards)
     .where(trashAnd(activeRows.boards, eq(boards.id, row.boardId)))
@@ -221,7 +222,8 @@ export async function getApplicationStatusByToken(
 
   // Liegt der Antrag in der Archiv-Spalte (Nextcloud-Trigger), ist er
   // abgeschlossen: kein öffentliches Nachreichen / Einreichen mehr.
-  const archived = !!board && isArchiveTriggerEnabled(board, row);
+  // Gesperrte Antragsboards eines abgeschlossenen Haushaltsjahres ebenso.
+  const archived = !!board && (isArchiveTriggerEnabled(board, row) || board.closedAt != null);
   const target = board?.receiptToStatusId == null ? [] : await db.select({ id: boardStatuses.id }).from(boardStatuses).where(trashAnd(activeRows.boardStatuses, and(eq(boardStatuses.id, board.receiptToStatusId), eq(boardStatuses.boardId, row.boardId))));
   const publicAccess = publicGates(archived, !!row.isReceiptTrigger, row.statusId, board ?? { resubmitStatusId: null, receiptToStatusId: null }, target.length > 0);
 

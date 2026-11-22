@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
+import {systemUserId} from "@/lib/system-user";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
 import {and,eq,inArray,isNull} from "drizzle-orm";
@@ -32,6 +33,7 @@ export async function changeOwnership(actor:User,kind:OwnershipKind,id:number,ta
   await db.transaction(async tx=>{
     const [resource]=await tx.select({id:t.id,ownerId:t.ownerId}).from(t).where(and(eq(t.id,id),isNull(t.deletedAt))).for("update");
     if(!resource)throw new OwnershipError("Board nicht gefunden.");
+    if(resource.ownerId===await systemUserId(tx))throw new OwnershipError("Dieser Bereich gehört zu einem Haushaltsjahr und damit dem System; die Eigentümerschaft kann nicht geändert werden.");
     const [liveActor]=await tx.select().from(users).where(eq(users.id,actor.id)).for("share");
     if(!liveActor?.isActive)throw new OwnershipError("Kein Zugriff.");
     const extra=await tx.select({id:m.userId}).from(m).where(eq(m.boardId,id));const owners=new Set([resource.ownerId,...extra.map(x=>x.id)]);

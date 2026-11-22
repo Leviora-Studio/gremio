@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
+import { isSystemOwned } from "@/lib/system-user";
 import { and, asc, eq, isNull, isNotNull, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { z } from "zod";
@@ -25,7 +26,8 @@ const genericError = "Nextcloud-Archivierung fehlgeschlagen. Der Auftrag bleibt 
 
 async function requireArchiveOwner(user:User,bookId:number) {
  const access=await requireCashbook(user,bookId,"manage");
- if(access.book.ownerId!==user.id)throw new Error("Nur der Eigentümer kann die Nextcloud-Archivierung verwalten.");
+ // Kassenbücher eines Haushaltsjahres gehören dem System; dann verwalten Admins die Archivierung.
+ if(access.book.ownerId!==user.id&&!(user.role==="admin"&&await isSystemOwned(access.book)))throw new Error("Nur der Eigentümer kann die Nextcloud-Archivierung verwalten.");
  return access;
 }
 /** Never expose password/ciphertext in props or audit snapshots. */
@@ -45,7 +47,7 @@ export async function saveCashbookArchive(user: User, bookId: number, revision: 
   if (!person?.isActive) throw new Error("Kein aktiver Verwaltungszugriff.");
   const [book] = await tx.select().from(cashbooks).where(and(activeRows.cashbooks,eq(cashbooks.id,bookId))).for("update");
   if (!book) throw new Error("Kassenbuch nicht verfügbar.");
-  if(book.ownerId!==person.id)throw new Error("Nur der Eigentümer kann die Nextcloud-Archivierung verwalten.");
+  if(book.ownerId!==person.id&&!(person.role==="admin"&&await isSystemOwned(book,tx)))throw new Error("Nur der Eigentümer kann die Nextcloud-Archivierung verwalten.");
   const [current] = await tx.select().from(cashbookArchive).where(eq(cashbookArchive.cashbookId,bookId));
   if ((current?.revision ?? 0) !== revision) throw new Error("Die Archiv-Einstellungen wurden geändert. Bitte neu laden.");
   const password = input.ncPassword ? encryptSecret(input.ncPassword) : current?.ncPasswordEnc ?? null;

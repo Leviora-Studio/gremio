@@ -31,6 +31,7 @@ export function AccountRow({
       <form action={action} className="flex w-full min-w-0 flex-wrap items-end gap-2 sm:w-auto">
         <div className="min-w-56 flex-1"><label className="label" htmlFor={`account-finance-${account.id}`}>Finanzboard für Haushaltstitel</label><Select key={String(account.financeBoardId)} id={`account-finance-${account.id}`} ariaLabel={`Finanzboard für Konto ${account.name}`} name="financeBoardId" portal searchable disabled={pending} defaultValue={account.financeBoardId ? String(account.financeBoardId) : ""} options={[{value:"",label:"Nicht zugeordnet"},...financeBoards.map(board=>({value:String(board.id),label:board.name}))]}/></div>
         <button className="btn-secondary" disabled={pending}>Zuordnung speichern</button>
+        <p className="w-full text-xs text-slate-500">Ersatz für Jahre ohne eigene Finanzübersicht: Gibt es für dieses Konto eine Finanzübersicht des jeweiligen Haushaltsjahres, liefert diese die Titel.</p>
         {(state.error||state.success)&&<p role={state.error?"alert":"status"} className={`w-full text-sm ${state.error?"text-red-700":"text-slate-600"}`}>{state.error??state.success}</p>}
       </form>
       <DeleteConfirm

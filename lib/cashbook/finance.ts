@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
+import { asResourceViewer } from "@/lib/system-user";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
 import { and, eq, inArray, or } from "drizzle-orm";
@@ -12,8 +13,10 @@ import type { AntragRow } from "@/lib/finance-data";
 
 export async function cashbookFinanceProjection(fb:FinanceBoard,sourceIds:number[],fallbackAccounts:number[]) {
     const [book]=fb.cashbookId?await db.select().from(cashbooks).where(trashAnd(activeRows.cashbooks, eq(cashbooks.id,fb.cashbookId))):[];
-    const [owner]=await db.select().from(users).where(eq(users.id,fb.ownerId));
-    if(!book||!owner||!["manage","read","write"].includes(await cashbookPermission(owner,book)??"")) throw new Error("Der Eigentümer der Finanzübersicht benötigt weiterhin Lesezugriff auf das verknüpfte Kassenbuch.");
+    const [ownerRow]=await db.select().from(users).where(eq(users.id,fb.ownerId));
+    // System-owned overviews (fiscal years) read all sources; others need the owner's cashbook access.
+    const owner=ownerRow?asResourceViewer(ownerRow):undefined;
+    if(!book||!owner||!ownerRow?.isSystem&&!["manage","read","write"].includes(await cashbookPermission(owner,book)??"")) throw new Error("Der Eigentümer der Finanzübersicht benötigt weiterhin Lesezugriff auf das verknüpfte Kassenbuch.");
     const posted=effectiveCashbookEntries(await db.select().from(cashbookEntries).where(trashAnd(activeRows.cashbookEntries, eq(cashbookEntries.cashbookId,book.id)))).filter(entry=>entry.state==="posted");
     const actual=new Map<string,number>(),live=new Map<string,number>();
     const paidByCard=new Map<number,Map<string,number>>();

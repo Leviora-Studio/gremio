@@ -10,11 +10,10 @@ import { and as trashAnd } from "drizzle-orm";
 
 import { parseAccessLevel } from "@/lib/access-level";
 
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { and, asc, eq, max } from "drizzle-orm";
+import { and, eq, max } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { accounts, boardStatuses, financeBoards, financeBoardAccess, financeBoardAccounts, financeBoardExpenseAccounts, financeBoardSources, financePlanItems, financeTemplateItems, groups, userFinanceBoardOrder, users } from "@/lib/db/schema";
+import { accounts, boardStatuses, financeBoards, financeBoardAccess, financeBoardAccounts, financeBoardExpenseAccounts, financeBoardSources, financePlanItems, groups, userFinanceBoardOrder, users } from "@/lib/db/schema";
 import { requireAdmin, requireUser } from "@/lib/auth";
 import { canAccessBoard, getBoardById } from "@/lib/authz";
 import { getAccessibleFinanceBoards, requireFinanceManage, requireFinanceWrite, resolveSourceBoards } from "@/lib/finance";
@@ -29,50 +28,7 @@ function rev(id: number) {
 }
 
 /** Drizzle-Transaktionstyp (für Helfer, die innerhalb einer TX arbeiten). */
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-/**
- * Kopiert die Positionen eines Finanz-Templates in den Haushaltsplan — in der
- * ÜBERGEBENEN Transaktion, damit Board-Anlage + Plan-Kopie atomar sind (sonst
- * bliebe bei Abbruch ein Finanzboard mit halbem Haushaltsplan zurück).
- */
-async function copyFinanceTemplate(
-  tx: Tx,
-  templateId: number,
-  financeBoardId: number,
-): Promise<void> {
-  const items = await tx
-    .select()
-    .from(financeTemplateItems)
-    .where(trashAnd(activeRows.financeTemplateItems, eq(financeTemplateItems.templateId, templateId)))
-    .orderBy(asc(financeTemplateItems.position));
-  const tops = items.filter((i) => i.parentId == null);
-  for (const top of tops) {
-    const [ins] = await tx
-      .insert(financePlanItems)
-      .values({
-        financeBoardId,
-        parentId: null,
-        kind: top.kind,
-        haushaltstitel: top.haushaltstitel,
-        title: top.title,
-        plannedAmount: top.plannedAmount,
-        position: top.position,
-      })
-      .returning();
-    for (const k of items.filter((i) => i.parentId === top.id)) {
-      await tx.insert(financePlanItems).values({
-        financeBoardId,
-        parentId: ins.id,
-        kind: k.kind,
-        haushaltstitel: k.haushaltstitel,
-        title: k.title,
-        plannedAmount: k.plannedAmount,
-        position: k.position,
-      });
-    }
-  }
-}
 
 /** Persönliche Reihenfolge der Finanzübersichten speichern (nur zugängliche). */
 export async function reorderFinanceBoardsAction(
@@ -100,26 +56,6 @@ export async function reorderFinanceBoardsAction(
   revalidatePath("/finanzen");
 }
 
-export async function createFinanceBoardAction(
-  _prev: State,
-  formData: FormData,
-): Promise<State> {
-  const user = await requireAdmin();
-  const name = String(formData.get("name") ?? "").trim();
-  if (!name) return { error: "Bitte einen Namen angeben." };
-  const description =
-    String(formData.get("description") ?? "").trim().slice(0, 500) || null;
-  const templateId = Number(formData.get("templateId")) || null;
-  const newId = await db.transaction(async (tx) => {
-    const [fb] = await tx
-      .insert(financeBoards)
-      .values({ name: name.slice(0, 120), description, ownerId: user.id })
-      .returning();
-    if (templateId) await copyFinanceTemplate(tx, templateId, fb.id);
-    return fb.id;
-  });
-  redirect(`/finanzen/${newId}/einstellungen`);
-}
 
 export async function renameFinanceBoardAction(
   id: number,

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { archivedFiscalYearIds } from "@/lib/archive-access";
 import { activeRows } from "@/lib/trash-visibility";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
@@ -17,19 +18,23 @@ export default async function AdminBoardsPage() {
   // greifen bei segmentgenauen RSC-Navigationsrequests nicht zwingend.
   await requireAdmin();
 
-  const rows = await db
+  const archived = await archivedFiscalYearIds();
+  const allRows = await db
     .select({
       id: boards.id,
       name: boards.name,
       ownerId: boards.ownerId,
       inventoryBoardId: boards.inventoryBoardId,
+      fiscalYearId: boards.fiscalYearId,
+      closedAt: boards.closedAt,
       ownerName: users.username,
       cards: sql<number>`(select count(*) from ${cards} where ${cards.boardId} = ${boards.id} and ${cards.deletedAt} is null)`,
     })
     .from(boards)
     .leftJoin(users, eq(users.id, boards.ownerId)).where(activeRows.boards)
     .orderBy(boards.name);
-
+  // Archivierte Haushaltsjahre stehen ausschließlich im Archiv.
+  const rows = allRows.filter((b) => b.fiscalYearId == null || !archived.has(b.fiscalYearId));
 
   return (
     <div className="space-y-3">
@@ -62,7 +67,7 @@ export default async function AdminBoardsPage() {
                       {b.cards} Karte(n)
                     </span>
                   </div>
-                  <div className="w-full space-y-4 border-t border-slate-100 pt-4">
+                  {b.closedAt ? <p className="w-full border-t border-slate-100 pt-4 text-sm text-muted">Für das Haushaltsjahr gesperrt, keine Änderungen oder Löschung möglich.</p> : b.fiscalYearId != null ? <p className="w-full border-t border-slate-100 pt-4 text-sm text-muted">Gehört zu einem Haushaltsjahr und damit dem System; löschbar nur mit dem ganzen, noch leeren Jahr.</p> : <div className="w-full space-y-4 border-t border-slate-100 pt-4">
                     <OwnerSettings kind="board" id={b.id}/>
                     <DeleteConfirm
                       action={deleteBoardAdminConfirmedAction.bind(null, b.id)}
@@ -72,7 +77,7 @@ export default async function AdminBoardsPage() {
                       title={`Board „${b.name}" löschen`}
                       message="Das Board wird inkl. aller Anträge, Karten und Anhänge unwiderruflich gelöscht."
                     />
-                  </div>
+                  </div>}
                 </div>
               </div>
             ),

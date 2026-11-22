@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
+import {cashbookCardAllowed} from "./eligibility";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
 import {createHash,randomUUID} from "node:crypto";
@@ -9,7 +10,6 @@ import {and,eq,sql} from "drizzle-orm";
 import {db} from "@/lib/db";
 import {attachments,boards,cards,cashbookEntries,type User} from "@/lib/db/schema";
 import {absPath} from "@/lib/attachments";
-import {canAccessBoard} from "@/lib/authz";
 import {getVisibleFieldKeys} from "@/lib/board-fields";
 import {isCardAttachmentVisible} from "@/lib/card-attachment-visibility";
 import type {CashbookFile,CashbookPayment} from "@/lib/cashbook-types";
@@ -48,7 +48,8 @@ export async function snapshotCashbookSources(user:User,book:Cashbook,data:Cashb
  if(data.business)return [];
  const [card]=data.cardId==null?[]:await db.select().from(cards).where(trashAnd(activeRows.cards, eq(cards.id,data.cardId)));
  const [board]=card?await db.select().from(boards).where(trashAnd(activeRows.boards, eq(boards.id,card.boardId))):[];
- if(!card?.lockedAt||!board?.isApplicationBoard||!book.config.sourceBoardIds.includes(board.id)||!await canAccessBoard(user,board))throw new Error("Der ausgewählte Antrag ist nicht zum Kopieren freigegeben.");
+ // Year cashbooks copy from every listed application regardless of personal board rights (system-owned, deliberate).
+ if(!card||!await cashbookCardAllowed(user,book,card,board))throw new Error("Der ausgewählte Antrag ist nicht zum Kopieren freigegeben.");
  const visible=await getVisibleFieldKeys(board.id);
  const sourceFiles=(await db.select().from(attachments).where(trashAnd(activeRows.attachments, eq(attachments.cardId,card.id)))).filter(file=>isCardAttachmentVisible(file,visible));
  const application=sourceFiles.find(file=>file.kind==="finance_request"&&file.mime==="application/pdf");

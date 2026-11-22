@@ -31,12 +31,14 @@ export function BottomNav({
   role,
   hasCashbook = false,
   hasFinance = false,
+  hasArchive = false,
   displayName,
   avatarSrc,
 }: {
   role: NavRole;
   hasCashbook?: boolean;
   hasFinance?: boolean;
+  hasArchive?: boolean;
   displayName: string;
   avatarSrc: string | null;
 }) {
@@ -73,7 +75,7 @@ export function BottomNav({
   }, [moreOpen]);
 
   const tabKeys = new Set(TABS.map((tab) => tab.key));
-  const moreGroups = navGroups({ role, hasCashbook, hasFinance })
+  const moreGroups = navGroups({ role, hasCashbook, hasFinance, hasArchive })
     .map((group) => ({ ...group, items: group.items.filter((item) => !tabKeys.has(item.key)) }))
     .filter((group) => group.items.length > 0);
   const moreActive =

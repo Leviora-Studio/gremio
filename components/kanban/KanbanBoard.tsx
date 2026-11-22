@@ -92,6 +92,8 @@ export function KanbanBoard({
   preferenceKey,
   canEdit = true,
   officeMoveRules,
+  finalStatusIds = [],
+  bookedCardIds = [],
 }: {
   statuses: StatusCol[];
   cards: KanbanCard[];
@@ -101,6 +103,9 @@ export function KanbanBoard({
   preferenceKey?: string;
   canEdit?: boolean;
   officeMoveRules?: OfficeMoveRules | null;
+  /** Spalten „Verfallen“/„Abgelehnt“: Karten mit Kassenbuch-Buchungen dürfen nicht dorthin. */
+  finalStatusIds?: number[];
+  bookedCardIds?: number[];
 }) {
   const router = useRouter();
   const [view, setView] = useState<BoardView>("kanban");
@@ -292,6 +297,11 @@ export function KanbanBoard({
     const card = cardById.get(aId);
     const dropTarget = over ? containerOf(over.id) : null;
     if (to == null || !card || dropTarget == null || !canMoveCard(card, dropTarget) || !canMoveCard(card, to)) { restoreCards(); return; }
+    if (card.statusId !== to && finalStatusIds.includes(to) && bookedCardIds.includes(card.id)) {
+      setMoveError("Karten mit Buchungen im Kassenbuch können nicht nach „Verfallen“ oder „Abgelehnt“ verschoben werden.");
+      restoreCards();
+      return;
+    }
     if (card && card.statusId !== to) {
       const next = new Map(cardById);
       next.set(aId, { ...card, statusId: to });
@@ -415,6 +425,7 @@ export function KanbanBoard({
           onMove={async (cardId, statusId) => {
             const card = cardById.get(cardId);
             if (!card || !canMoveCard(card, statusId)) return;
+            if (card.statusId !== statusId && finalStatusIds.includes(statusId) && bookedCardIds.includes(card.id)) { setMoveError("Karten mit Buchungen im Kassenbuch können nicht nach „Verfallen“ oder „Abgelehnt“ verschoben werden."); return; }
             await moveCardAction(cardId, statusId, [...(cols[statusId] ?? []).filter(id => id !== cardId), cardId]);
             router.refresh();
           }} />

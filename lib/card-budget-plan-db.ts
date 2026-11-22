@@ -3,9 +3,11 @@
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
 import { validatePlannedBudgetTitles } from "./budget-title-catalog";
+import { cardPlanYear } from "./finance-accounts";
+import { yearAccountIds } from "./fiscal-years";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { boards, cards, accounts, cardBudgetPlans, cardBudgetPlanCorrections, cardActivity, type User } from "@/lib/db/schema";
+import { boards, boardAccounts, cards, accounts, cardBudgetPlans, cardBudgetPlanCorrections, cardActivity, type User } from "@/lib/db/schema";
 import { canEditBoard } from "@/lib/authz";
 import { BudgetPlanError, parseBudgetPlan, type BudgetPlanAllocation } from "./card-budget-plan";
 import { CardFrozenError } from "./card-freeze";
@@ -34,10 +36,15 @@ export async function writeBudgetPlan(user: User, cardId: number, revision: numb
     const accountOptions = accountIds.length ? await tx.select().from(accounts).where(trashAnd(activeRows.accounts, inArray(accounts.id,accountIds))) : [];
     if (allocations.some(row=>!row.accountId || !accountOptions.some(account=>account.id===row.accountId))) throw new BudgetPlanError("Bitte in jeder Zeile ein vorhandenes Konto auswählen.");
     const before = current?.allocations ?? [];
+    // Boards may restrict planning to selected accounts; already stored accounts stay permitted.
+    const boardAllowed = (await tx.select({ accountId: boardAccounts.accountId }).from(boardAccounts).where(eq(boardAccounts.boardId, board.id))).map(row => row.accountId);
+    // Without an explicit board selection, boards of a fiscal year allow that year's accounts.
+    const allowed = boardAllowed.length ? boardAllowed : (await yearAccountIds(board, tx)) ?? [];
+    if (allowed.length && allocations.some(row => !allowed.includes(row.accountId!) && !before.some(old => old.accountId === row.accountId))) throw new BudgetPlanError("Bitte nur Konten wählen, die für dieses Antragsboard freigegeben sind.");
     const accountChanged = allocations.some((row,index)=>row.accountId !== (before[index]?.accountId ?? (board.defaultAccountId ?? (board.legacyFinanceFields ? card.accountId : null))));
     if (accountChanged && options.confirmAccountChange !== true) throw new BudgetPlanError("Bitte den Wechsel des Kontos ausdrücklich bestätigen.");
     if (JSON.stringify(allocations)===JSON.stringify(before)) throw new BudgetPlanError("Bitte mindestens einen Betrag, ein Konto oder einen Haushaltstitel ändern.");
-    try { await validatePlannedBudgetTitles(tx, allocations, before); }
+    try { await validatePlannedBudgetTitles(tx, allocations, before, await cardPlanYear(cardId, tx)); }
     catch (error) { throw new BudgetPlanError(error instanceof Error ? error.message : "Bitte den Haushaltstitel prüfen."); }
     const nextRevision = revision + 1;
     if (card.lockedAt) await tx.insert(cardBudgetPlanCorrections).values({cardId,revision:nextRevision,beforeAllocations:before,afterAllocations:allocations,reason,userId:user.id});

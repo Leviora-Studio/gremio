@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Leviora Studio
 
 import {
+  Archive,
   BookOpenText,
   CalendarDays,
   ChartPie,
@@ -24,6 +25,7 @@ export const NAV_ICONS: Record<NavKey, LucideIcon> = {
   finance: ChartPie,
   cashbook: BookOpenText,
   inventory: Package,
+  archive: Archive,
   templates: LayoutTemplate,
   admin: ShieldCheck,
 };

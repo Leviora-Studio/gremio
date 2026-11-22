@@ -17,6 +17,13 @@ const groups: { label: string; items: { href: string; label: string; exact?: boo
     ],
   },
   {
+    label: "Haushaltsjahre",
+    items: [
+      { href: "/admin/jahre", label: "Jahre-Übersicht" },
+      { href: "/admin/archiv", label: "Archiv-Freigaben" },
+    ],
+  },
+  {
     label: "Boards & Ressourcen",
     items: [
       { href: "/admin/boards", label: "Boards" },

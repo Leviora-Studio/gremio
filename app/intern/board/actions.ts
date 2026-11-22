@@ -3,6 +3,7 @@
 
 "use server";
 
+import { bookedFinalStatusError } from "@/lib/card-final-status";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
 import { effectiveDoneStatusId } from "@/lib/board-trigger-policy";
@@ -90,6 +91,8 @@ export async function moveCardAction(
     if (!fullWrite && fresh.statusId !== card.statusId) throw new Error("Die Karte wurde zwischenzeitlich verschoben. Bitte neu laden.");
     previousStatusId = fresh.statusId;
     statusChanged = fresh.statusId !== statusId;
+    const finalError = statusChanged ? await bookedFinalStatusError(cardId, board, statusId, tx) : null;
+    if (finalError) throw new Error(finalError);
     if (statusChanged) {
       await tx
         .update(cards)

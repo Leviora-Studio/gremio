@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { ClosedNotice } from "@/components/ui/ClosedNotice";
+import { isFiscalYearArchived } from "@/lib/archive-access";
 import { MeetingLinkSelect } from "@/components/meetings/MeetingLinkSelect";
 import { meetingOptions, cardMeetingInfo } from "@/lib/meetings/card-links";
 import { activeRows } from "@/lib/trash-visibility";
@@ -23,13 +25,14 @@ import {
   cardActivity,
   inventoryLoans,
   locations,
-  users,
-} from "@/lib/db/schema";
+  users, boardAccounts } from "@/lib/db/schema";
 import { officeCanMove } from "@/lib/board-move-policy";
 import { requireUser } from "@/lib/auth";
 import { getOfficeMoveRules, canEditBoard, canAccessBoard, canManageBoard, getBoardById } from "@/lib/authz";
 import { getPriorities } from "@/lib/priorities";
 import { getAccountBudgetCatalogs } from "@/lib/budget-title-catalog";
+import { cardPlanYear } from "@/lib/finance-accounts";
+import { yearAccountIds } from "@/lib/fiscal-years";
 import { getAccounts } from "@/lib/accounts";
 import { getCardAssignees } from "@/lib/assignees";
 import { centsToInput } from "@/lib/money";
@@ -114,6 +117,10 @@ export default async function AntragDetailPage({
   if (board.attachmentFields == null || board.attachmentFields.includes("receipts")) visibleSet.add("receipts");
   const priorities = await getPriorities();
   const accounts = await getAccounts();
+  // Einplanung: nur freigegebene Konten des Boards (plus bereits gespeicherte), Katalog des Haushaltsjahres.
+  const boardAccountIds = (await db.select({ accountId: boardAccounts.accountId }).from(boardAccounts).where(trashAnd(activeRows.boardAccounts, eq(boardAccounts.boardId, board.id)))).map((row) => row.accountId);
+  const allowedAccountIds = boardAccountIds.length ? boardAccountIds : (await yearAccountIds(board)) ?? [];
+  const planYear = await cardPlanYear(card.id);
 
   const atts = await db
     .select()
@@ -203,6 +210,7 @@ export default async function AntragDetailPage({
   const manage = (await canManageBoard(user, board));
   const bookings = await postedCardBookings(card.id);
   const [budgetPlan] = board.isApplicationBoard ? await db.select().from(cardBudgetPlans).where(trashAnd(activeRows.cardBudgetPlans, eq(cardBudgetPlans.cardId, card.id))) : [];
+  const planAccounts = allowedAccountIds.length ? accounts.filter((a) => allowedAccountIds.includes(a.id) || budgetPlan?.allocations.some((row) => row.accountId === a.id)) : accounts;
 
   const comments = await db
     .select({
@@ -235,10 +243,12 @@ export default async function AntragDetailPage({
 
   const currentStatus = statuses.find(s => s.id === card.statusId);
   const pendingLock = board.isApplicationBoard && !card.lockedAt && !!currentStatus?.isLockColumn;
+  const boardArchived = await isFiscalYearArchived(board.fiscalYearId);
   return (
     <div className="mx-auto max-w-detail">
+      {(board.closedAt || boardArchived) && <div className="mb-4"><ClosedNotice closedAt={board.closedAt} archived={boardArchived} what="Das Antragsboard dieser Karte" /></div>}
       <PageHeader
-        breadcrumbs={[{ label: "Boards", href: "/intern/boards" }, { label: board.name, href: `/intern/board/${board.id}` }, { label: card.title }]}
+        breadcrumbs={[boardArchived ? { label: "Archiv", href: "/archiv" } : { label: "Boards", href: "/intern/boards" }, { label: board.name, href: `/intern/board/${board.id}` }, { label: card.title }]}
         title={card.title}
         badges={<>
           {currentStatus && <StatusPill tone="brand">{currentStatus.name}</StatusPill>}
@@ -275,7 +285,7 @@ export default async function AntragDetailPage({
           <div>
             {canMove || statuses.some(status => officeCanMove(officeMoveRules, card.statusId, status.id)) ? <StatusSelect
               cardId={card.id}
-              statuses={statuses.filter(status => canMove || status.id === card.statusId || officeCanMove(officeMoveRules, card.statusId, status.id)).map((s) => ({ id: s.id, name: s.name }))}
+              statuses={statuses.filter(status => canMove || status.id === card.statusId || officeCanMove(officeMoveRules, card.statusId, status.id)).filter(status => status.id === card.statusId || !bookings.length || (status.id !== board.expiredStatusId && status.id !== board.rejectedStatusId)).map((s) => ({ id: s.id, name: s.name }))}
               current={card.statusId}
             /> : <span className="text-sm text-primary">{currentStatus?.name}</span>}
           </div>
@@ -398,7 +408,7 @@ export default async function AntragDetailPage({
         </fieldset>
       </section>
 
-      {board.isApplicationBoard && <BudgetPlanEditor cardId={card.id} initial={budgetPlan?.allocations ?? []} revision={budgetPlan?.revision ?? 0} accounts={accounts} budgetCatalogs={await canEditBoard(user,board)?await getAccountBudgetCatalogs():{}} defaultAccountId={board.defaultAccountId} locked={!!card.lockedAt} readOnly={!await canEditBoard(user,board)} />}
+      {board.isApplicationBoard && <BudgetPlanEditor cardId={card.id} initial={budgetPlan?.allocations ?? []} revision={budgetPlan?.revision ?? 0} accounts={planAccounts} budgetCatalogs={await canEditBoard(user,board)?await getAccountBudgetCatalogs(planYear):{}} defaultAccountId={board.defaultAccountId} planYear={planYear} locked={!!card.lockedAt} readOnly={!await canEditBoard(user,board)} />}
 
       {/* Anhänge */}
       <section className="card space-y-4 p-5">

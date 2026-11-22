@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
+import { asResourceViewer } from "@/lib/system-user";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
@@ -64,7 +65,7 @@ export async function syncCashbookDocuments(entryId:number) {
       if(entry.data.cardId!=null){
         const [source]=await db.select({card:cards,board:boards}).from(cards).innerJoin(boards,eq(boards.id,cards.boardId)).where(and(activeRows.cards,eq(cards.id,entry.data.cardId)));
         const [owner]=await db.select().from(users).where(eq(users.id,book.ownerId));
-        if(source&&owner&&await canAccessBoard(owner,source.board)){
+        if(source&&owner&&await canAccessBoard(asResourceViewer(owner),source.board)){
           const visible=await getVisibleFieldKeys(source.board.id);
           for(const attachment of await db.select().from(attachments).where(and(activeRows.attachments,eq(attachments.cardId,source.card.id)))){
             if(!["annex_a","annex_b"].includes(attachment.kind)||attachment.mime!=="application/pdf"||!isCardAttachmentVisible(attachment,visible))continue;

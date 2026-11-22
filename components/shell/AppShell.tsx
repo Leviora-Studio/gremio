@@ -15,6 +15,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { CommandPalette } from "./CommandPalette";
 import { TopBar } from "./TopBar";
 import { navGroups, type NavContext, type PaletteEntry } from "./nav-items";
+import { isArchiveReader } from "@/lib/archive-access";
 
 function avatarUrl(user: User): string | null {
   return user.avatarPath ? `/api/avatar/${user.id}` : null;
@@ -37,6 +38,7 @@ export async function AppShell({ user, children }: { user: User; children: React
     role: user.role,
     hasCashbook: cashbooks.length > 0,
     hasFinance: financeBoards.length > 0,
+    hasArchive: await isArchiveReader(user),
   };
   const displayName = user.name?.trim() || user.username;
 
@@ -79,6 +81,7 @@ export async function AppShell({ user, children }: { user: User; children: React
       <BottomNav
         hasCashbook={context.hasCashbook}
         hasFinance={context.hasFinance}
+        hasArchive={context.hasArchive}
         role={user.role}
         displayName={displayName}
         avatarSrc={avatarUrl(user)}

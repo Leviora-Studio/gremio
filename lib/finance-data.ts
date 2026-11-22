@@ -16,6 +16,7 @@ import {
 } from "@/lib/db/schema";
 import { resolveSourceBoards } from "@/lib/finance";
 import { cashbookFinanceProjection } from "@/lib/cashbook/finance";
+import { accountFinanceProjection } from "@/lib/finance-account-data";
 import { budgetTitles } from "@/lib/card-budget";
 
 export type PlanItem = typeof financePlanItems.$inferSelect;
@@ -46,6 +47,8 @@ export type AntragRow = {
 };
 
 export type FinanceData = {
+  /** Set for account-based finance overviews (one account and year, Migration 0118). */
+  accountModel?: { accountName: string; year: number; cashbook: { id: number; name: string } | null; cashbookUnreadable: boolean };
   accountNames: string[];
   // Effektiv für die Ausgaben-Berechnung (Live & Tatsächlich) genutzte Konten.
   expenseAccountNames: string[];
@@ -115,6 +118,32 @@ export function buildRows(
 
 /** Lädt alle Daten der vier Finanz-Views (für Anzeige und Export). */
 export async function loadFinanceData(fb: FinanceBoard): Promise<FinanceData> {
+  const items = await db
+    .select()
+    .from(financePlanItems)
+    .where(trashAnd(activeRows.financePlanItems, eq(financePlanItems.financeBoardId, fb.id)))
+    .orderBy(asc(financePlanItems.position));
+  const tops = items.filter((i) => i.parentId == null);
+  const childrenOf = (pid: number) => items.filter((i) => i.parentId === pid);
+  const incomeTops = tops.filter((i) => i.kind === "income");
+  const expenseTops = tops.filter((i) => i.kind === "expense");
+  if (!fb.legacySources) {
+    const projection = await accountFinanceProjection(fb);
+    return {
+      accountModel: { accountName: projection.accountName, year: fb.year!, cashbook: projection.cashbook, cashbookUnreadable: projection.cashbookUnreadable },
+      accountNames: [projection.accountName],
+      expenseAccountNames: [projection.accountName],
+      expenseAccountsOverridden: false,
+      accessibleCount: 0,
+      inaccessible: [],
+      incomeTops,
+      expenseTops,
+      childrenOf,
+      cardRows: projection.cardRows,
+      live: buildRows(expenseTops, childrenOf, projection.live),
+      actual: buildRows(expenseTops, childrenOf, projection.actual),
+    };
+  }
   // Betroffene Konten (n:m) inkl. Namen — Karten mit EINEM dieser Konten zählen.
   const accountRows = await db
     .select({ id: accounts.id, name: accounts.name })
@@ -143,16 +172,6 @@ export async function loadFinanceData(fb: FinanceBoard): Promise<FinanceData> {
   const { accessible, inaccessible } = await resolveSourceBoards(fb);
   const accessibleIds = accessible.map((s) => s.id);
   const expiredStatuses = new Map(accessible.map((s) => [s.id, s.expiredStatusId]));
-
-  const items = await db
-    .select()
-    .from(financePlanItems)
-    .where(trashAnd(activeRows.financePlanItems, eq(financePlanItems.financeBoardId, fb.id)))
-    .orderBy(asc(financePlanItems.position));
-  const tops = items.filter((i) => i.parentId == null);
-  const childrenOf = (pid: number) => items.filter((i) => i.parentId === pid);
-  const incomeTops = tops.filter((i) => i.kind === "income");
-  const expenseTops = tops.filter((i) => i.kind === "expense");
 
   const sourceCards =
     accessibleIds.length && accountIds.length

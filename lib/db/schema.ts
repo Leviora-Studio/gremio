@@ -34,6 +34,8 @@ export const users = pgTable(
   "users",
   {
     id: serial("id").primaryKey(),
+    // Systemkonto (Migration 0120): Eigentümer der Haushaltsjahr-Bestände, nie anmeldbar.
+    isSystem: boolean("is_system").notNull().default(false),
     username: text("username").notNull().unique(),
     // OIDC-Subject (stabile, immutable ID des SSO); Verknüpfung zum SSO-Konto.
     sub: text("sub").unique(),
@@ -101,6 +103,13 @@ export const boards = pgTable("boards", {
   name: text("name").notNull(),
   description: text("description"),
   completedStatusId: integer("completed_status_id").references((): AnyPgColumn => boardStatuses.id, { onDelete: "set null" }),
+  // Spalte „Verfallen“ für kontobasierte Finanzübersichten (Migration 0118).
+  expiredStatusId: integer("expired_status_id").references((): AnyPgColumn => boardStatuses.id, { onDelete: "set null" }),
+  // Haushaltsjahr, Spalte „Abgelehnt“ und Jahressperre (Migration 0119).
+  fiscalYearId: integer("fiscal_year_id").references((): AnyPgColumn => fiscalYears.id, { onDelete: "restrict" }),
+  rejectedStatusId: integer("rejected_status_id").references((): AnyPgColumn => boardStatuses.id, { onDelete: "set null" }),
+  closedAt: timestamp("closed_at", { withTimezone: true }),
+  closedBy: integer("closed_by").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
   isApplicationBoard: boolean("is_application_board").notNull().default(false),
   attachmentFields: jsonb("attachment_fields").$type<string[] | null>(),
   legacyFinanceFields: boolean("legacy_finance_fields").notNull().default(false),
@@ -634,6 +643,36 @@ export const accounts = pgTable("accounts", {
   createdAt: createdAt(),
 }, t => ({financeBoardIdx:index("accounts_finance_board_idx").on(t.financeBoardId)}));
 
+// Haushaltsjahre (Migration 0119): je Jahr Konten mit genau einem Kassenbuch und
+// einer Finanzübersicht; archivierte Jahre sind dauerhaft unveränderlich.
+export const fiscalYears = pgTable("fiscal_years", {
+  id: serial("id").primaryKey(),
+  year: integer("year").notNull().unique(),
+  createdBy: integer("created_by").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+  archivedAt: timestamp("archived_at", { withTimezone: true }),
+  archivedBy: integer("archived_by").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
+});
+export const fiscalYearAccounts = pgTable("fiscal_year_accounts", {
+  fiscalYearId: integer("fiscal_year_id").notNull().references(() => fiscalYears.id, { onDelete: "restrict" }),
+  accountId: integer("account_id").notNull().references(() => accounts.id, { onDelete: "restrict" }),
+  createdAt: createdAt(),
+}, t => ({ pk: primaryKey({ columns: [t.fiscalYearId, t.accountId] }) }));
+// Lesende Archiv-Freigaben (Personen oder Gruppen) für alle archivierten Jahre.
+export const archiveAccess = pgTable("archive_access", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references((): AnyPgColumn => users.id, { onDelete: "cascade" }),
+  groupId: integer("group_id").references((): AnyPgColumn => groups.id, { onDelete: "cascade" }),
+  createdAt: createdAt(),
+});
+
+// Erlaubte Konten für Einplanungen eines Antragsboards (Migration 0118).
+// Keine Einträge = keine Einschränkung (Bestand).
+export const boardAccounts = pgTable("board_accounts", {
+  boardId: integer("board_id").notNull().references(() => boards.id, { onDelete: "cascade" }),
+  accountId: integer("account_id").notNull().references(() => accounts.id, { onDelete: "restrict" }),
+}, t => ({ pk: primaryKey({ columns: [t.boardId, t.accountId] }), accountIdx: index("board_accounts_account_idx").on(t.accountId) }));
+
 // ---------------------------------------------------------------------------
 // Prioritäten — frei im Admin-Panel verwaltbare Auswahloptionen (Anzahl,
 // Bezeichnung und Farbe). cards.priority_id verweist hierauf (SET NULL).
@@ -653,6 +692,14 @@ export const priorities = pgTable("priorities", {
 export const financeBoards = pgTable("finance_boards", {
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
   cashbookId: integer("cashbook_id").references((): AnyPgColumn => cashbooks.id, { onDelete: "set null" }),
+  // true = bisherige Version mit Quell-Boards (Standard für Bestand); die
+  // Admin-Anlage erzeugt neue Übersichten mit genau einem Konto und
+  // Kalenderjahr (false). Migration 0118, unveränderlich.
+  legacySources: boolean("legacy_sources").notNull().default(true),
+  accountId: integer("account_id").references((): AnyPgColumn => accounts.id, { onDelete: "restrict" }),
+  year: integer("year"),
+  closedAt: timestamp("closed_at", { withTimezone: true }),
+  closedBy: integer("closed_by").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   description: text("description"),
@@ -1619,6 +1666,9 @@ export const cashbooks = pgTable("cashbooks", {
  year:integer("year").notNull().default(sql`extract(year from CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Berlin')::integer`),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
   financeBoardId: integer("finance_board_id").references((): AnyPgColumn => financeBoards.id, { onDelete: "set null" }),
+  accountId: integer("account_id").references((): AnyPgColumn => accounts.id, { onDelete: "restrict" }),
+  closedAt: timestamp("closed_at", { withTimezone: true }),
+  closedBy: integer("closed_by").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
  id: serial("id").primaryKey(), name:text("name").notNull(), ownerId:integer("owner_id").notNull().references(()=>users.id,{onDelete:"restrict"}),
  config:jsonb("config").$type<CashbookConfig>().notNull(), revision:integer("revision").notNull().default(0), nextNumber:integer("next_number").notNull().default(1), nextBookingNumber:integer("next_booking_number").notNull().default(1), createdAt:createdAt(),
 }, t => ({yearCheck:check("cashbooks_year_check",sql`${t.year} between 1900 and 9998`),financeBoardIdx:index("cashbooks_finance_board_idx").on(t.financeBoardId)}));

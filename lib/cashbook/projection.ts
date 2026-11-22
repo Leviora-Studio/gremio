@@ -1,15 +1,30 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
+import { accountApplicationCardIds } from "./eligibility";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { attachments, boards, cards, cashbookEntries, type User } from "@/lib/db/schema";
 import { canAccessBoard } from "@/lib/authz";
 import { getVisibleFieldKeys } from "@/lib/board-fields";
 import { isCardAttachmentVisible } from "@/lib/card-attachment-visibility";
 import type { Cashbook } from "./access";
-export async function cashbookCandidates(user: User, book: Cashbook) { const result = []; for (const boardId of book.config.sourceBoardIds) {
+/** Selectable applications: for year cashbooks the locked cards of the account's application list, otherwise the configured boards. */
+export async function cashbookCandidates(user: User, book: Cashbook) {
+    if (book.accountId != null) {
+        const ids = [...await accountApplicationCardIds(book.accountId, book.year)];
+        const result = [];
+        for (const card of ids.length ? await db.select().from(cards).where(trashAnd(activeRows.cards, inArray(cards.id, ids))).orderBy(asc(cards.number), asc(cards.id)) : []) {
+            const visible = await getVisibleFieldKeys(card.boardId);
+            const receipts = (await db.select({ id: attachments.id, filename: attachments.filename, kind:attachments.kind, uploadPurpose:attachments.uploadPurpose }).from(attachments).where(trashAnd(activeRows.attachments, and(eq(attachments.cardId, card.id), eq(attachments.kind,"other"), eq(attachments.mime,"application/pdf"), eq(attachments.uploadPurpose, "receipt")))).orderBy(asc(attachments.id))).filter(file => isCardAttachmentVisible(file, visible));
+            result.push({ id: card.id, label: [card.number, card.title].filter(Boolean).join(" · "), number: card.number ?? String(card.id), receipts });
+        }
+        return result;
+    }
+    return legacyCashbookCandidates(user, book);
+}
+async function legacyCashbookCandidates(user: User, book: Cashbook) { const result = []; for (const boardId of book.config.sourceBoardIds) {
     const [board] = await db.select().from(boards).where(trashAnd(activeRows.boards, eq(boards.id, boardId)));
     if (!board?.isApplicationBoard || !await canAccessBoard(user, board))
         continue;

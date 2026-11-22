@@ -11,7 +11,7 @@ export async function createApplicationBoardAction(_previous:{error?:string},for
  const template=String(form.get("templateId")??""),templateId=template?Number(template):null;
  if(templateId!=null&&(!Number.isSafeInteger(templateId)||templateId<1))return {error:"Ungültige Spaltenvorlage."};
  let id:number;
- try{id=await createBoardFromTemplate(user.id,name,description||null,templateId,{attachmentFields:form.getAll("attachmentFields").map(String)});}
+ try{id=await createBoardFromTemplate(user.id,name,description||null,templateId,{attachmentFields:form.getAll("attachmentFields").map(String),fiscalYearId:Number(form.get("fiscalYearId"))||null});}
  catch(error){return {error:error instanceof Error?error.message:"Antragsboard konnte nicht erstellt werden."};}
  redirect(`/intern/board/${id}`);
 }

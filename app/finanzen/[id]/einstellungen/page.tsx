@@ -33,6 +33,7 @@ import { accessibleCashbooks } from "@/lib/cashbook/access";
 import { CashbookLinkForm, SourceAccountForm } from "@/components/finance/CashbookLinkForm";
 import { SourceExpiredStatusForm } from "@/components/finance/SourceExpiredStatusForm";
 import { CollapsibleSection } from "@/components/board/CollapsibleSection";
+import { FinanceAccountYearForm } from "@/components/finance/FinanceAccountYearForm";
 import { FinancePlanEditor } from "@/components/finance/FinancePlanEditor";
 import {
   addFinanceAccessGroupAction,
@@ -146,6 +147,17 @@ export default async function FinanceSettingsPage({
         />
       </CollapsibleSection>
 
+      {!fb.legacySources && (
+        <CollapsibleSection group="Quellen" title="Konto und Haushaltsjahr">
+          <FinanceAccountYearForm
+            accountName={accounts.find((a) => a.id === fb.accountId)?.name ?? "—"}
+            year={fb.year!}
+            isAdmin={user.role === "admin"}
+          />
+        </CollapsibleSection>
+      )}
+
+      {fb.legacySources && <>
       {/* Betroffene Konten */}
       <CollapsibleSection group="Quellen" title="Betroffene Konten">
         <p className="mb-3 text-sm text-slate-500">
@@ -312,6 +324,7 @@ export default async function FinanceSettingsPage({
           </form>
         )}
       </CollapsibleSection>
+      </>}
 
       {/* Freigaben */}
       <CollapsibleSection group="Zugriff" title="Freigaben">

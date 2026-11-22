@@ -43,7 +43,7 @@ export async function buildCashbookReport(user:User,bookId:number,options:Report
       report.chart("Verteilung der Ausgaben",`Anteil an ${formatCents(amount)} effektiven Ausgaben im Zeitraum ${period.label}`,rows.map(([label,cents])=>({label:`HT ${label}`,value:cents,display:`${formatCents(cents)} / ${amount?(100*cents/amount).toFixed(1).replace(".",","):"0"} %`})));
     }
     if(section==="budget"){
-      const fb=options.financeBoardId?await getFinanceBoardById(options.financeBoardId):null;if(!fb||!await canAccessFinanceBoard(user,fb)||fb.id!==book.financeBoardId&&fb.cashbookId!==book.id)throw new Error("Bitte eine zugängliche, mit diesem Kassenbuch verbundene Finanzübersicht auswählen.");
+      const fb=options.financeBoardId?await getFinanceBoardById(options.financeBoardId):null;if(!fb||!await canAccessFinanceBoard(user,fb)||fb.id!==book.financeBoardId&&fb.cashbookId!==book.id&&!(book.accountId!=null&&!fb.legacySources&&fb.accountId===book.accountId&&fb.year===book.year))throw new Error("Bitte eine zugängliche, mit diesem Kassenbuch verbundene Finanzübersicht auswählen.");
       const plans=await db.select().from(financePlanItems).where(and(activeRows.financePlanItems,eq(financePlanItems.financeBoardId,fb.id),eq(financePlanItems.kind,"expense"))).orderBy(asc(financePlanItems.position),asc(financePlanItems.id));
       const totals=sumTitles(period.cumulative),view=buildRows(plans.filter(p=>p.parentId==null),id=>plans.filter(p=>p.parentId===id),totals);
       const rows=view.rows.flatMap(top=>[{...top,child:false},...top.children.map(child=>({...child,child:true}))]);
