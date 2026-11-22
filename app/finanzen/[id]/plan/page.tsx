@@ -15,7 +15,7 @@ export default async function FinancePlanPage({ params }: { params: Promise<{ id
   const items = await db.select().from(financePlanItems).where(trashAnd(activeRows.financePlanItems, eq(financePlanItems.financeBoardId, fb.id))).orderBy(asc(financePlanItems.position));
   return <div className="space-y-5">
     <BackLink href={`/finanzen/${fb.id}`}>{fb.name}</BackLink>
-    <h1 className="text-2xl font-semibold text-primary">Haushaltsplan bearbeiten</h1>
+    <h1 className="text-2xl font-bold text-primary">Haushaltsplan bearbeiten</h1>
     <FinancePlanConfirmation boardId={fb.id}><FinancePlanEditor fbId={fb.id} items={items} /></FinancePlanConfirmation>
   </div>;
 }

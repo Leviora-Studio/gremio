@@ -92,10 +92,10 @@ export default async function InternHome() {
   const boardsNode = (
     <div className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 className="text-lg font-semibold text-primary">Deine Boards</h2>
+        <h2 className="text-xl font-bold text-primary">Deine Boards</h2>
         <div className="flex items-center gap-2">
-          <Link href="/intern/boards" className="btn-ghost btn-sm">Alle anzeigen</Link>
-          <Link href="/intern/board/neu" className="btn-secondary btn-sm">
+          <Link href="/intern/boards" className="px-2 text-sm font-medium text-link hover:text-link-hover hover:underline">Alle anzeigen</Link>
+          <Link href="/intern/board/neu" className="btn-primary btn-sm">
             <Icon icon={Plus} />
             Neues Board
           </Link>
@@ -129,7 +129,7 @@ export default async function InternHome() {
   const financesNode = (
     <div className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 className="text-lg font-semibold text-primary">Finanzübersichten</h2>
+        <h2 className="text-xl font-bold text-primary">Finanzübersichten</h2>
       </div>
       {financeBoards.length === 0 ? (
         <div className="card">
@@ -158,10 +158,10 @@ export default async function InternHome() {
   const inventoriesNode = (
     <div className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 className="text-lg font-semibold text-primary">Deine Inventare</h2>
+        <h2 className="text-xl font-bold text-primary">Deine Inventare</h2>
         <div className="flex items-center gap-2">
-          <Link href="/intern/inventar" className="btn-ghost btn-sm">Alle anzeigen</Link>
-          <Link href="/intern/inventar/neu" className="btn-secondary btn-sm"><Icon icon={Plus} />Neues Inventar</Link>
+          <Link href="/intern/inventar" className="px-2 text-sm font-medium text-link hover:text-link-hover hover:underline">Alle anzeigen</Link>
+          <Link href="/intern/inventar/neu" className="btn-primary btn-sm"><Icon icon={Plus} />Neues Inventar</Link>
         </div>
       </div>
       {inventoryBoards.length === 0 ? (

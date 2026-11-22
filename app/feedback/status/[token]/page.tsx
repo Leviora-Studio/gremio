@@ -52,7 +52,7 @@ export default async function FeedbackStatusPage({
         subject="dein Feedback"
       />
 
-      <h1 className="mt-8 text-2xl font-semibold text-primary">Status deines Feedbacks</h1>
+      <h1 className="mt-8 text-2xl font-bold text-primary">Status deines Feedbacks</h1>
 
       <div className="card mt-6 space-y-4 p-6">
         {fb.number && (

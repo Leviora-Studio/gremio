@@ -88,7 +88,7 @@ export default async function InventoryBoardPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <BackLink href="/intern/inventar">Inventar</BackLink>
-          <h1 className="text-2xl font-semibold text-primary">{board.name}</h1>
+          <h1 className="text-2xl font-bold text-primary">{board.name}</h1>
           {board.description && (
             <p className="text-sm text-slate-500">{board.description}</p>
           )}

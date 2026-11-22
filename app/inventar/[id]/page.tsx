@@ -26,7 +26,7 @@ export default async function PublicInventoryBoardPage({
     <main className="mx-auto max-w-4xl px-4 py-10">
       <LiveRefresh src={`/api/inventar/${board.id}/stream`} />
       <BackLink href="/inventar">Inventar</BackLink>
-      <h1 className="text-3xl font-semibold text-primary">{board.name}</h1>
+      <h1 className="text-2xl font-bold text-primary">{board.name}</h1>
       {board.description && (
         <p className="mt-1 text-slate-600">{board.description}</p>
       )}

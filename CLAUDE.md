@@ -25,7 +25,7 @@ Die Boards sind **allgemeine Kanban-Boards** und auch **unabhängig vom öffentl
 - **Validierung:** `zod` für Formular-/API-Eingaben
 - **Auth:** **ausschließlich SSO/OIDC** — eigener OIDC-Client (`jose`, PKCE, `state`/`nonce`, `iss`/`aud`/`exp`-Prüfung) in `lib/oidc.ts`, Session als verschlüsseltes Cookie via `iron-session`. **Kein lokales Passwort** in dieser App (`users.password_hash` ist eine Altlast und wird nirgends gelesen).
 - **PDF-Generierung:** erzeugte Dokumente (Empfangsbestätigung mit QR-Code, Tabellenexporte, Reports, Buchungsbelege, Protokollvorlage, Tagesordnung) als HTML-Templates, serverseitig mit Chromium über `playwright-core` gerendert (`lib/pdf-render/`); Zusammenführen, Lesezeichen und Fallback mit `pdf-lib`. PDF-Bearbeitung und Signatur bleiben reines `pdf-lib`.
-- **UI-Gestaltung:** verbindliche Vorgaben in `DESIGN.md` (Tokens, Shell, Komponenten, PDF-Design); App in System-Schrift, PDFs mit eingebettetem IBM Plex (OFL, `app/fonts/`), Icons `lucide-react`.
+- **UI-Gestaltung:** verbindliche Vorgaben in `DESIGN.md` (Tokens, Shell, Komponenten, PDF-Design); Optik bewusst nah am ursprünglichen Gremio (Slate, fette Titel, Gremio-Blau, DESIGN.md §2.4) mit der Ordnung des Redesigns; App in System-Schrift, PDFs mit eingebettetem IBM Plex (OFL, `app/fonts/`), Icons `lucide-react`.
 - **Live-Updates:** Postgres-Trigger auf `cards` → `pg_notify`; eine dedizierte LISTEN-Verbindung verteilt die Events über einen In-Process-EventEmitter an **SSE**-Streams (`lib/realtime.ts`, `lib/sse.ts`) — kein Polling.
 - **Secrets:** Node-`crypto` (AES-256-GCM) zum Verschlüsseln der board-eigenen Nextcloud-Zugangsdaten (Schlüssel aus `.env`)
 - **Bilder:** `sharp` zum Zuschneiden/Verkleinern der Profilbilder

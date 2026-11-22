@@ -205,7 +205,7 @@ export function BoardViews({ view, cards, statuses, visible, priorities, prefere
           </div>
         </section>;
       })}</div>
-      {hiddenStatuses.length > 0 && <section aria-label="Ausgeblendete Gruppen" className="mt-4 rounded-xl border border-dashed border-strong bg-neutral-50 p-4">
+      {hiddenStatuses.length > 0 && <section aria-label="Ausgeblendete Gruppen" className="mt-4 rounded-lg border border-dashed border-strong bg-neutral-50 p-4">
         <h2 className="mb-2 text-sm font-semibold text-secondary">Ausgeblendet · {hiddenStatuses.length}</h2>
         <ul className="space-y-2">{hiddenStatuses.map(status => <li key={status.id} className="flex flex-wrap items-center justify-between gap-2 text-sm text-secondary">
           <span>{status.name} · {cards.filter(card => card.statusId === status.id).length}</span>
@@ -255,7 +255,7 @@ export function BoardViews({ view, cards, statuses, visible, priorities, prefere
         <button type="button" className="btn-secondary hidden sm:ml-auto sm:inline-flex" aria-pressed={agenda} onClick={() => setAgenda(!agenda)}>{agenda ? "Monatsraster" : "Terminliste"}</button>
       </div>
       <div className={agenda || onlyUndatedResults ? "hidden" : "hidden sm:block"}>
-        <div className="grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-subtle bg-neutral-150">
+        <div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border border-subtle bg-neutral-150">
           {["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map(day => <div key={day} className="bg-neutral-50 p-2 text-center text-xs font-medium text-secondary">{day}</div>)}
           {Array.from({ length: Math.ceil((offset + dayCount) / 7) * 7 }, (_, index) => {
             const day = index - offset + 1;

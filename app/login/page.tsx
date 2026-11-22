@@ -48,7 +48,7 @@ export default async function LoginPage({
             alt="Gremio Logo"
             className="mb-6 h-12 w-auto lg:hidden"
           />
-          <h1 className="text-2xl font-semibold text-primary">Gremio</h1>
+          <h1 className="text-2xl font-bold text-primary">Gremio</h1>
           <p className="mt-1 text-sm text-secondary">
             Interner Bereich — bitte anmelden
           </p>

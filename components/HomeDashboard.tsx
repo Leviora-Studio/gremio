@@ -75,14 +75,14 @@ export function HomeDashboard({
     <div className="space-y-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-primary">Startseite</h1>
+          <h1 className="text-2xl font-bold text-primary">Startseite</h1>
           <p className="mt-1 text-sm text-secondary">Deine Aufgaben, Boards, Finanzübersichten und Inventare im Überblick.</p>
         </div>
         <button
           type="button"
           onClick={() => setShowSettings((v) => !v)}
           aria-expanded={showSettings}
-          className="btn-ghost"
+          className="btn-secondary"
         >
           <Icon icon={SlidersHorizontal} />
           Startseite anpassen

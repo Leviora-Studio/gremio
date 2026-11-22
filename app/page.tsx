@@ -30,7 +30,7 @@ export default async function Home() {
     <main className="mx-auto max-w-public px-4 pb-16 pt-8 sm:pt-10">
       <PublicNav current="antrag" />
       <div className="mb-6">
-        <h1 className="text-3xl font-semibold text-primary">Antrag einreichen</h1>
+        <h1 className="text-2xl font-bold text-primary">Antrag einreichen</h1>
       </div>
       <p className="mb-8 mt-2 max-w-prose text-base text-secondary">
         Reiche hier deinen Antrag ein. Nach dem Absenden erhältst du einen Link,

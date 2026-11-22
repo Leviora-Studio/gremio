@@ -191,7 +191,7 @@ export function ItemDetail({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Breadcrumbs className="mb-2" items={[{ label: "Inventar", href: "/intern/inventar" }, { label: boardName, href: `/intern/inventar/${item.boardId}` }, { label: item.name || "Gegenstand" }]} />
-          <h1 className="flex flex-wrap items-center gap-2.5 text-2xl font-semibold text-primary">
+          <h1 className="flex flex-wrap items-center gap-2.5 text-2xl font-bold text-primary">
             {item.name || "(ohne Bezeichnung)"}
             {openDefects.length > 0 && (
               <span className="inline-flex h-6 items-center gap-1 rounded-md bg-warning-50 px-2 text-xs font-medium text-warning-800 ring-1 ring-inset ring-warning-200">

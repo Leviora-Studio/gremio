@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import { FileSignature, MessageSquareText, Package, type LucideIcon } from "lucide-react";
+import { segmentClass, segmentedGroupClass } from "@/components/ui/Segmented";
 import { Icon } from "./ui/Icon";
 
 /**
@@ -28,22 +29,22 @@ export function PublicNav({ current }: { current: PublicArea }) {
         Gremio
       </Link>
       <nav aria-label="Öffentliche Bereiche" className="scrollbar-none -mx-1 overflow-x-auto px-1">
-        <div className="inline-flex gap-0.5 rounded-lg bg-neutral-100 p-1">
+        <div className={segmentedGroupClass}>
           {AREAS.map((a) =>
             a.key === current ? (
               <span
                 key={a.key}
                 aria-current="page"
-                className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-surface px-3 text-sm font-semibold text-primary shadow-xs"
+                className={segmentClass(true)}
               >
-                <Icon icon={a.icon} className="text-brand-600" />
+                <Icon icon={a.icon} />
                 {a.label}
               </span>
             ) : (
               <Link
                 key={a.key}
                 href={a.href}
-                className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-sm font-medium text-secondary transition-colors duration-fast hover:text-primary"
+                className={segmentClass(false)}
               >
                 <Icon icon={a.icon} className="text-muted" />
                 {a.label}

@@ -13,7 +13,7 @@ export const tabListClass = "scrollbar-none flex gap-6 overflow-x-auto overflow-
 export function tabClass(active: boolean) {
   return clsx(
     "-mb-px inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 text-sm font-medium transition-colors duration-fast focus-visible:shadow-focus focus-visible:outline-none",
-    active ? "border-brand-600 text-primary" : "border-transparent text-secondary hover:border-neutral-300 hover:text-primary",
+    active ? "border-brand-600 text-brand-700" : "border-transparent text-secondary hover:border-neutral-300 hover:text-primary",
   );
 }
 

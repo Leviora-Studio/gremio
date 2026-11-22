@@ -53,7 +53,7 @@ export function TopBar({
                     className={clsx(
                       "relative flex items-center whitespace-nowrap rounded-md px-2.5 text-sm font-medium transition-colors duration-fast focus-visible:shadow-focus focus-visible:outline-none",
                       "after:absolute after:inset-x-2.5 after:bottom-0 after:h-0.5 after:rounded-full",
-                      active ? "text-primary after:bg-brand-600" : "text-secondary hover:text-primary after:bg-transparent",
+                      active ? "text-brand-700 after:bg-brand-600" : "text-neutral-700 hover:text-primary after:bg-transparent",
                     )}
                   >
                     {item.label}
@@ -108,7 +108,7 @@ function AccountMenu({ displayName, avatarSrc }: { displayName: string; avatarSr
         className="flex h-9 items-center gap-2 rounded-lg pl-1 pr-1.5 text-sm font-medium text-secondary transition-colors duration-fast hover:bg-neutral-100 hover:text-primary focus-visible:shadow-focus focus-visible:outline-none"
       >
         <Avatar username={displayName} src={avatarSrc} size={28} />
-        <span className="hidden max-w-40 truncate xl:inline">{displayName}</span>
+        <span className="hidden max-w-40 truncate text-neutral-700 lg:inline">{displayName}</span>
         <Icon icon={ChevronDown} size={14} className="text-muted" />
       </button>
       {open && (

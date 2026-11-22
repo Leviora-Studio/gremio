@@ -38,7 +38,7 @@ export default async function ConnectionsPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <BackLink href="/intern/konto">Mein Konto</BackLink>
-      <h1 className="text-2xl font-semibold text-primary">Verbundene Anwendungen</h1>
+      <h1 className="text-2xl font-bold text-primary">Verbundene Anwendungen</h1>
       <p>
         Füge diese MCP-Adresse in deiner Anwendung hinzu und melde dich
         anschließend mit deinem Gremien-Konto an:

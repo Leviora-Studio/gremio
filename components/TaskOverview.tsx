@@ -216,7 +216,7 @@ export function TaskOverview({
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-primary">Meine Aufgaben</h2>
+          <h2 className="text-xl font-bold text-primary">Meine Aufgaben</h2>
           <p className="mt-0.5 text-small text-muted">
             {filtered.length} von {cards.length} mir zugewiesenen Karten
           </p>
@@ -225,7 +225,7 @@ export function TaskOverview({
           type="button"
           onClick={() => setShowSettings((v) => !v)}
           aria-expanded={showSettings}
-          className="btn-ghost btn-sm"
+          className="btn-secondary btn-sm"
         >
           <Icon icon={SlidersHorizontal} />
           Anzeige anpassen

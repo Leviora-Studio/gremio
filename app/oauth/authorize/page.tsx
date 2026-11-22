@@ -43,7 +43,7 @@ export default async function AuthorizePage({
     <main className="mx-auto max-w-xl px-4 py-10">
       <div className="card space-y-6 p-6">
         <div>
-          <h1 className="text-2xl font-semibold text-primary">Mit Gremio verbinden</h1>
+          <h1 className="text-2xl font-bold text-primary">Mit Gremio verbinden</h1>
           <p className="mt-3 break-words">
             <strong>{auth.client.name}</strong> möchte auf dein Gremio
             zugreifen.

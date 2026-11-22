@@ -33,7 +33,7 @@ export function PageHeader({
       {breadcrumbs && breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} className="mb-2" />}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1 className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 break-words text-2xl font-semibold text-primary">
+          <h1 className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 break-words text-2xl font-bold text-primary">
             <span className="min-w-0 break-words">{title}</span>
             {badges}
           </h1>

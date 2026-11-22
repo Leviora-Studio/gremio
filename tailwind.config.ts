@@ -13,20 +13,22 @@ import type { Config } from "tailwindcss";
  * migrierter Code sofort im neuen Farbsystem erscheint (DESIGN.md §11.2).
  */
 const neutral = {
+  // Tailwind-Slate wie vor dem Redesign (kühles, leicht bläuliches Grau);
+  // 25 und 150 sind Zwischenstufen.
   0: "#ffffff",
-  25: "#fafbfc",
-  50: "#f5f7fa",
-  100: "#edf0f4",
-  150: "#e3e7ed",
-  200: "#d5dbe3",
-  300: "#b9c2ce",
-  400: "#8e99a8",
-  500: "#5f6b7c",
-  600: "#4c5767",
-  700: "#374151",
-  800: "#232b37",
-  900: "#151b24",
-  950: "#0d1117",
+  25: "#fbfcfe",
+  50: "#f8fafc",
+  100: "#f1f5f9",
+  150: "#e9eef5",
+  200: "#e2e8f0",
+  300: "#cbd5e1",
+  400: "#94a3b8",
+  500: "#64748b",
+  600: "#475569",
+  700: "#334155",
+  800: "#1e293b",
+  900: "#0f172a",
+  950: "#020617",
 };
 
 const brand = {
@@ -85,19 +87,9 @@ const danger = {
   950: "#450a0a",
 };
 
-const locked = {
-  50: "#f5f3ff",
-  100: "#ede9fe",
-  200: "#ddd6fe",
-  300: "#c4b5fd",
-  400: "#a78bfa",
-  500: "#8b5cf6",
-  600: "#7c3aed",
-  700: "#6d28d9",
-  800: "#5b21b6",
-  900: "#4c1d95",
-  950: "#2e1065",
-};
+// Dauerhaft gesperrt erscheint wie vor dem Redesign grün (bestätigt,
+// eingefroren); das Schloss-Icon unterscheidet es von Erfolgsmeldungen.
+const locked = success;
 
 const config: Config = {
   content: [

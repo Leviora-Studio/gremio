@@ -27,7 +27,7 @@ export default async function InventoryArchivePage({
     <div className="space-y-5">
       <div>
         <BackLink href={`/intern/inventar/${board.id}`}>{board.name}</BackLink>
-        <h1 className="text-2xl font-semibold text-primary">Archiv</h1>
+        <h1 className="text-2xl font-bold text-primary">Archiv</h1>
         <p className="text-sm text-slate-500">
           Defekte und verloren gegangene Gegenstände — zur Nachvollziehbarkeit.
           Über den Gegenstand lässt sich der Zustand wieder ändern.

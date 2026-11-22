@@ -80,7 +80,7 @@ export function ExpenseTree({
 
   if (rows.length === 0 && unmatched.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-strong px-6 py-10 text-center text-sm text-muted">
+      <p className="rounded-lg border border-dashed border-strong px-6 py-10 text-center text-sm text-muted">
         Noch kein Haushaltsplan angelegt (in den Einstellungen).
       </p>
     );

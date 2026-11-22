@@ -47,7 +47,7 @@ export function CollapsibleSection({
       {...(defaultOpen ? { open: true } : {})}
     >
       {/* Padding liegt auf dem summary → die ganze (eingeklappte) Box ist klickbar. */}
-      <summary className="flex cursor-pointer select-none items-center justify-between gap-3 rounded-xl px-5 py-4 transition-colors duration-fast hover:bg-surface-hover focus-visible:shadow-focus focus-visible:outline-none">
+      <summary className="flex cursor-pointer select-none items-center justify-between gap-3 rounded-lg px-5 py-4 transition-colors duration-fast hover:bg-surface-hover focus-visible:shadow-focus focus-visible:outline-none">
         <span className="min-w-0">
           <span className={`block text-base font-semibold ${tone === "danger" ? "text-danger-800" : "text-primary"}`}>{title}</span>
           {description && <span className="mt-0.5 block text-small font-normal text-muted">{description}</span>}

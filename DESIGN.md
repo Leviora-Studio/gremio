@@ -88,9 +88,26 @@ Die **Grundphilosophie bleibt**: Kanban als Herz, helle Oberfläche, Gremio-Blau
 
 ### 2.3 Visuelle Richtung in einem Satz
 
-*Helles, kühles Papierweiß mit tintenblauer Schrift, einem einzigen kräftigen Gremio-Blau für Handlung und Auswahl, die vertraute, dezente System-Schrift, feine Haarlinien statt Rahmen, sparsame weiche Schatten nur für echte Ebenen.*
+*Das vertraute Gremio von früher (kühles Slate-Grau, kräftiges Gremio-Blau, fette Titel, flache weiße Karten mit feinem Rahmen, System-Schrift), nur aufgeräumter: klare Seitenköpfe, Icons statt Emojis, weniger gleich laute Elemente.*
 
-### 2.4 Was ausdrücklich **nicht** passiert
+### 2.4 Mittelweg: alte Sprache, neue Ordnung (verbindlich)
+
+Nach Rückmeldung ging mit dem ersten Redesign zu viel vom ursprünglichen Charakter verloren. Gremio spricht deshalb wieder die Sprache von vor dem Redesign und behält nur dessen Ordnung.
+
+**Aus dem ursprünglichen Gremio (wieder verbindlich):**
+- Tailwind-Slate als Grau (App-Hintergrund `slate-50`, Rahmen `slate-200`, Eingaberahmen `slate-300`, Text `slate-900`/`slate-600`/`slate-500`).
+- Seitentitel `text-2xl font-bold`; Abschnitte auf Seitenebene (z. B. „Meine Aufgaben“, „Deine Boards“) `text-xl font-bold`.
+- Blau als Erkennungsfarbe: Hauptaktionen blau gefüllt, aktive Ansicht im Ansichtsumschalter blau gefüllt, aktive Reiter und Navigation in Blau, Brotkrumen- und Zurück-Links blau, Kartennummern im Kanban blau, Kennzeichnungen wie „Eigentümer“ blau getönt.
+- Buttons und Eingaben `rounded-md`, Karten `rounded-lg` mit `shadow-sm`; Badges flach getönt ohne Ring.
+- Kräftige Initialen-Avatare (deterministischer Farbton, weiße Schrift).
+- Kanban-Spalten mit feinem Rahmen auf hellem Slate.
+- „Dauerhaft gesperrt“ in Grün (bestätigt, eingefroren) statt Violett; das Schloss-Symbol unterscheidet es von Erfolgsmeldungen.
+
+**Aus dem Redesign (bleibt):** Kopfleiste mit Schnellsuche und Kontomenü, Brotkrumen und einheitlicher Seitenkopf, lucide-Icons statt Emojis, Zweispalten-Detailseiten, Einstellungsnavigation, kompaktere Abstände, Zustandsfarben mit fester Bedeutung, untere Tab-Leiste auf dem Handy.
+
+Wo spätere Abschnitte dieses Dokuments davon abweichende Werte nennen, gilt dieser Abschnitt.
+
+### 2.5 Was ausdrücklich **nicht** passiert
 
 - Kein Dark Mode in diesem Schritt (Tokens werden aber als CSS-Variablen angelegt, damit er später möglich ist).
 - Keine Verläufe, kein Glas/Blur, keine Verlaufsschrift, keine farbigen Seitenstreifen (`border-left` > 1 px) an Karten, Listen oder Hinweisen.
@@ -108,23 +125,23 @@ Alle Tokens MÜSSEN als CSS-Variablen in `app/globals.css` (`:root`) definiert u
 
 ### 3.1 Farben — Primitive
 
-**Neutral („Schiefer“, leicht kühl, ersetzt `slate`)**
+**Neutral (= Tailwind-Slate wie vor dem Redesign; `25` und `150` sind Zwischenstufen)**
 
 | Token | Hex | Verwendung |
 |---|---|---|
 | `neutral-0` | `#FFFFFF` | Oberfläche |
-| `neutral-25` | `#FAFBFC` | Hover auf Oberfläche, Tabellen-Zebra (nur Exporte) |
-| `neutral-50` | `#F5F7FA` | App-Hintergrund |
-| `neutral-100` | `#EDF0F4` | vertiefte Flächen: Kanban-Spalte, Tabellenkopf, Code/Kbd |
-| `neutral-150` | `#E3E7ED` | Trennlinien innerhalb von Flächen |
-| `neutral-200` | `#D5DBE3` | Standard-Rahmen |
-| `neutral-300` | `#B9C2CE` | Eingaberahmen, starke Rahmen |
-| `neutral-400` | `#8E99A8` | Platzhalter-Icons, deaktivierte Icons (nicht für Text) |
-| `neutral-500` | `#5F6B7C` | gedämpfter Text (≥ 4,9:1 auf Weiß) |
-| `neutral-600` | `#4C5767` | Sekundärtext |
-| `neutral-700` | `#374151` | Fließtext alternativ |
-| `neutral-800` | `#232B37` | starke Beschriftung |
-| `neutral-900` | `#151B24` | Primärtext (Tinte) |
+| `neutral-25` | `#FBFCFE` | Tabellen-Zebra (nur Exporte) |
+| `neutral-50` | `#F8FAFC` | App-Hintergrund, Hover auf Oberfläche |
+| `neutral-100` | `#F1F5F9` | vertiefte Flächen: Kanban-Spalte, Tabellenkopf, Kbd |
+| `neutral-150` | `#E9EEF5` | Trennlinien innerhalb von Flächen |
+| `neutral-200` | `#E2E8F0` | Kartenrahmen, Standard-Rahmen |
+| `neutral-300` | `#CBD5E1` | Eingaberahmen, sekundäre Buttons |
+| `neutral-400` | `#94A3B8` | Platzhalter-Icons, deaktivierte Icons (nicht für Text) |
+| `neutral-500` | `#64748B` | gedämpfter Text |
+| `neutral-600` | `#475569` | Sekundärtext |
+| `neutral-700` | `#334155` | Labels, Button-Text sekundär |
+| `neutral-800` | `#1E293B` | starke Beschriftung |
+| `neutral-900` | `#0F172A` | Primärtext |
 
 **Brand („Gremio-Blau“, an Logo und bisherige Werte angelehnt — `600` bleibt `#1D4ED8` für Kontinuität)**
 
@@ -148,7 +165,7 @@ Alle Tokens MÜSSEN als CSS-Variablen in `app/globals.css` (`:root`) definiert u
 | `success` (erledigt, gebucht, signiert, verfügbar) | `#ECFDF5` | `#D1FAE5` | `#A7F3D0` | `#059669` | `#047857` | `#065F46` |
 | `warning` (ausstehend, nachgereicht, Entwurf, Frist naht) | `#FFFBEB` | `#FEF3C7` | `#FDE68A` | `#D97706` | `#B45309` | `#92400E` |
 | `danger` (Fehler, überfällig, Sperrbestätigung ausstehend, Rücksprache, vertagt/zurückgezogen, löschen) | `#FEF2F2` | `#FEE2E2` | `#FECACA` | `#DC2626` | `#B91C1C` | `#991B1B` |
-| `locked` (dauerhaft gesperrt/eingefroren, vertraulich) | `#F5F3FF` | `#EDE9FE` | `#DDD6FE` | `#7C3AED` | `#6D28D9` | `#5B21B6` |
+| `locked` (dauerhaft gesperrt/eingefroren, vertraulich) | = `success` (Grün wie vor dem Redesign, immer mit Schloss-Icon) | | | | | |
 | `info` | = `brand` | | | | | |
 
 > `green-*`, `emerald-*`, `blue-*`, `teal-*` und `amber-*` werden im gesamten Code durch diese Rollen ersetzt. Regel: **Text auf getönter Fläche = Stufe 800, Icon = 600/700, Fläche = 50, Rahmen = 200.**
@@ -222,8 +239,9 @@ Die Admin-konfigurierbaren Prioritätsfarben bleiben erhalten. `priorityBadgeCla
 | Rolle | Tailwind | Größe / Zeilenhöhe | Gewicht | Tracking | Verwendung |
 |---|---|---|---|---|---|
 | Display | `text-3xl` | 30 / 36 | 600 | -0.02em | nur Login, öffentliche Formularköpfe |
-| Seitentitel (h1) | `text-2xl` | 24 / 32 | 600 | -0.015em | genau einmal pro Seite |
-| Abschnitt (h2) | `text-lg` | 18 / 26 | 600 | -0.01em | Abschnitte, Card-Titel großer Bereiche |
+| Seitentitel (h1) | `text-2xl` | 24 / 32 | 700 | -0.015em | genau einmal pro Seite |
+| Seitenabschnitt (h2) | `text-xl` | 20 / 28 | 700 | -0.01em | Abschnitte auf Seitenebene außerhalb von Karten |
+| Card-Abschnitt (h2) | `text-lg` | 18 / 26 | 600 | -0.01em | Card-Titel großer Bereiche |
 | Card-Titel (h3) | `text-base` | 16 / 24 | 600 | 0 | Karten, Dialogtitel |
 | Untertitel (h4) | `text-sm` | 14 / 20 | 600 | 0 | Gruppen innerhalb einer Card |
 | Fließtext | `text-sm` | 14 / 22 | 400 | 0 | Standard |
@@ -234,7 +252,7 @@ Die Admin-konfigurierbaren Prioritätsfarben bleiben erhalten. `priorityBadgeCla
 | Kennung | `tabular-nums text-small` | 13 / 18 | 500 | 0 | Nummern, IBAN |
 
 Regeln:
-- `font-bold` (700) nur für Beträge in Summenzeilen und in PDFs. Überschriften sind 600.
+- `font-bold` (700) für Seitentitel, Seitenabschnitte, Beträge in Summenzeilen und PDFs; Card-Überschriften sind 600.
 - Kein Text unter 11 px. `text-[10px]` und `text-[11px]` werden entfernt.
 - Fließtextbreite für Prosa (Beschreibungen, Hinweise, Notizen, öffentliche Texte): `max-w-prose` (≈ 65–70 Zeichen).
 - Mehr Abstand über einer Überschrift als darunter (Verhältnis ≈ 2:1).
@@ -271,10 +289,10 @@ Maximalbreiten:
 
 | Token | Wert | Tailwind | Verwendung |
 |---|---|---|---|
-| `radius-xs` | 4 px | `rounded` | Kbd, Mini-Badges im Kanban, Checkbox |
-| `radius-sm` | 6 px | `rounded-md` | Badges, Chips, Menüeinträge |
-| `radius-md` | 8 px | `rounded-lg` | Buttons, Inputs, Selects, Kanban-Karten, Dropzones |
-| `radius-lg` | 12 px | `rounded-xl` | Cards, Panels, Kanban-Spalten, Popover |
+| `radius-xs` | 4 px | `rounded` | Badges, Kbd, Segment im Segmented Control, Checkbox |
+| `radius-sm` | 6 px | `rounded-md` | Buttons, Inputs, Selects, Segmented, Menüeinträge |
+| `radius-md` | 8 px | `rounded-lg` | Cards, Panels, Kanban-Spalten und -Karten, Dropzones |
+| `radius-lg` | 12 px | `rounded-xl` | Popover, Menüs, Toasts |
 | `radius-xl` | 16 px | `rounded-2xl` | Modals, Bottom-Sheets |
 | `radius-full` | 9999 px | `rounded-full` | Avatare, Zähler, Status-Pills, Segment-Indikator |
 
@@ -282,20 +300,20 @@ Regel: Innenradius = Außenradius − Innenabstand (z. B. Segment-Button in 4-px
 
 ### 3.7 Schatten & Ebenen
 
-Kühl getönt, immer mit Versatz und weicher Unschärfe. Rahmen tragen Struktur; Schatten nur für **echte** Erhebung.
+Flach wie vor dem Redesign: Karten, Buttons und Eingaben tragen den schlichten Tailwind-`shadow-sm`; tiefere Stufen nur für echte Erhebung.
 
 ```css
---shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
---shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
---shadow-md: 0 4px 10px -2px rgba(16, 24, 40, 0.08), 0 2px 4px -2px rgba(16, 24, 40, 0.05);
---shadow-lg: 0 12px 24px -6px rgba(16, 24, 40, 0.12), 0 4px 8px -4px rgba(16, 24, 40, 0.06);
---shadow-xl: 0 24px 48px -12px rgba(16, 24, 40, 0.22);
+--shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+--shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+--shadow-md: 0 4px 10px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+--shadow-lg: 0 12px 24px -6px rgba(15, 23, 42, 0.12), 0 4px 8px -4px rgba(15, 23, 42, 0.06);
+--shadow-xl: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
 ```
 
 | Element | Schatten |
 |---|---|
-| Card, Kanban-Karte (Ruhe) | `xs` |
-| Kanban-Karte Hover, Sidebar-Aktivzustand | `sm` |
+| Card, Kanban-Karte, Button, Eingabe (Ruhe) | `sm` |
+| Kachel-Hover, gezogene Elemente | `md` |
 | Gezogene Kanban-Karte, Sticky-Toolbar beim Scrollen | `md` |
 | Popover, Dropdown, Menü, DatePicker, Toast | `lg` |
 | Modal, Bottom-Sheet | `xl` |
@@ -547,7 +565,7 @@ Alle Komponenten liegen unter `components/ui/`. Bestehende globale Klassen werde
 ### 6.2 Segmented Control (`components/ui/SegmentedControl.tsx`)
 
 Für Ansichtswechsel (Kanban · Liste · Tabelle · Kalender), Monat/Jahr im Report, Inventar-Ansichten. Ersetzt die bisherige Primär/Sekundär-Button-Gruppe.
-- Container `inline-flex p-1 rounded-lg bg-neutral-100`, Segment `h-8 px-3 rounded-md text-sm font-medium text-secondary`, aktiv `bg-surface text-primary shadow-xs`. Icon 16 px + Label (Label ab `sm`).
+- Container `inline-flex p-0.5 rounded-md border border-strong bg-surface shadow-sm`, Segment `h-8 px-3 rounded text-sm font-medium text-neutral-700 hover:bg-neutral-100`, aktiv **blau gefüllt** `bg-brand-600 text-white` (wie die frühere Primär-Button-Gruppe). Gilt auch für die öffentliche Bereichsnavigation und die Admin-Reiter auf dem Handy. Icon 16 px + Label (Label ab `sm`).
 - `role="radiogroup"`/`role="radio"` mit `aria-checked`, Pfeiltasten-Navigation. **Wenn Tests `getByRole("button", { name: "Tabelle" })` nutzen, Buttons mit `aria-pressed` verwenden** — die zugänglichen Namen bleiben identisch.
 
 ### 6.3 Formulare
@@ -590,7 +608,7 @@ Für Ansichtswechsel (Kanban · Liste · Tabelle · Kalender), Monat/Jahr im Rep
 
 | Typ | Aussehen | Verwendung |
 |---|---|---|
-| `Badge` | `inline-flex items-center gap-1 h-6 px-2 rounded-md text-xs font-medium ring-1 ring-inset` + Tonfarben (50/800/200) | Zustände: „Nachgereicht“, „Gesperrt“, „Entwurf“, „Gebucht“, „Vertraulich“, „System-Board“ |
+| `Badge` | `inline-flex items-center gap-1 h-6 px-2 rounded text-xs font-medium`, flach ohne Ring, Tonfarben 50/700 (Warnung 50/800); Rollen wie „Eigentümer“ in `brand` | Zustände: „Nachgereicht“, „Gesperrt“, „Entwurf“, „Gebucht“, „Vertraulich“, „System-Board“ |
 | `StatusPill` | `h-6 px-2.5 rounded-full text-xs font-medium bg-neutral-100 text-secondary` + 6-px-Punkt | Spaltenstatus einer Karte, TOP-Status, Sitzungsstatus |
 | `CountPill` | `min-w-5 h-5 px-1.5 rounded-full text-2xs font-semibold tabular-nums` neutral oder danger | Zähler in Sidebar, Spaltenköpfen, Tabs |
 | `FilterChip` | `h-8 px-3 rounded-full border border-strong text-small`, aktiv `bg-brand-50 border-brand-200 text-brand-800` + `X` zum Entfernen | aktive Filter in Toolbars |
@@ -700,7 +718,7 @@ Ersetzt die Kacheln in `SortableBoardGrid`.
 
 ### 6.11 Tabs (`components/ui/Tabs.tsx`)
 
-- Unterstrich-Tabs: `flex gap-6 border-b border-subtle`, Tab `h-10 text-sm font-medium text-secondary -mb-px border-b-2 border-transparent hover:text-primary`, aktiv `text-primary border-brand-600`. Optional `CountPill`. Horizontal scrollbar auf Mobil (`overflow-x-auto`, keine Umbrüche).
+- Unterstrich-Tabs: `flex gap-6 border-b border-subtle`, Tab `h-10 text-sm font-medium text-secondary -mb-px border-b-2 border-transparent hover:text-primary`, aktiv `text-brand-700 border-brand-600`. Optional `CountPill`. Horizontal scrollbar auf Mobil (`overflow-x-auto`, keine Umbrüche).
 - Link-Tabs (Routen) und State-Tabs (FinanceTabs) teilen die Optik.
 
 ### 6.12 Menüs & Popover
@@ -709,7 +727,7 @@ Ersetzt die Kacheln in `SortableBoardGrid`.
 
 ### 6.13 Avatar & AvatarStack
 
-- Avatar rund, Größen 20/24/28/32/40. Initialen-Fallback: deterministische Farbe aus einer festen Palette von 8 Tönen (jeweils `{c}-100` Hintergrund + `{c}-800` Text, nicht die bisherigen gesättigten Vollfarben).
+- Avatar rund, Größen 20/24/28/32/40. Initialen-Fallback wie vor dem Redesign: deterministischer Farbton aus dem Benutzernamen (`hsl(h 55% 45%)`) mit weißen Initialen.
 - `AvatarStack` (Kanban, Listen): max. 3 Avatare 24 px, `-space-x-1.5`, `ring-2 ring-surface`, danach `+N`-Pill. Namen im Tooltip.
 
 ### 6.14 Stepper (`components/ui/Stepper.tsx`)
@@ -1221,3 +1239,4 @@ Diese Punkte ersetzen die entsprechenden Vorgaben weiter oben.
 12. **Excel-Kopfzeile:** fett, Hintergrund `#EDF0F4`, dünne Linie unten, erste Zeile fixiert. Blattschutz und AutoFilter bleiben wie bisher.
 13. **Keine Monospace-Schrift.** Nach Rückmeldung stehen Kennungen (Vorgangs-, Buchungs-, Antragsnummer, IBAN, Token, Bestätigungswörter, Tastenkürzel) überall in der normalen, neutralen Schrift mit gleich breiten Ziffern (`tabular-nums`). Wo weiter oben „mono“ oder „Plex Mono“ steht, gilt dies. `--font-mono` verweist auf die System-Schrift; die PDFs betten nur noch IBM Plex Sans ein.
 14. **Buchungsbeleg** als einseitiges Dokument: Kopf mit Beleg-Nr., Buchungstag und Buchungsstand, ggf. Korrekturhinweis, Betragsleiste (Betrag, Haushaltstitel, Antrag/Geschäftsbedarf), Zahlungsempfänger, Bezug, Freigabe-Tabelle (Schritt · Person · Zeitpunkt) und zweispaltige Unterlagenliste. `VOUCHER_LAYOUT` in `lib/cashbook/documents.ts` versioniert das Layout; Migration `0117_voucher_layout_refresh` reiht einmalig alle gebuchten, datierten Vorgänge zur Neuerzeugung ein.
+15. **Mittelweg nach Rückmeldung:** §2.4 setzt die Sprache von vor dem Redesign wieder in Kraft (Slate, fette Titel, Blau als Erkennungsfarbe, `rounded-md`-Buttons, `rounded-lg`-Karten mit `shadow-sm`, flache Badges, kräftige Avatare, gerahmte Kanban-Spalten, Grün für „Dauerhaft gesperrt“). Ordnung, Icons, Kopfleiste und Seitenaufbau des Redesigns bleiben. Rein darstellerisch: keine Änderung an Logik, Daten, Props oder Event-Handlern.

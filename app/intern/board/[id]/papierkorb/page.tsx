@@ -17,7 +17,7 @@ export default async function BoardTrashPage({ params }: { params: Promise<{ id:
   const cardRows=await boardCardTrash(user,boardId);
   return <div className="mx-auto max-w-5xl space-y-5">
     <div className="space-y-2"><BackLink href={`/intern/board/${boardId}`}>{board.name}</BackLink>
-      <h1 className="text-2xl font-semibold text-primary">Papierkorb <span className="text-slate-500">({rows.length+cardRows.length})</span></h1>
+      <h1 className="text-2xl font-bold text-primary">Papierkorb <span className="text-slate-500">({rows.length+cardRows.length})</span></h1>
       <p className="text-sm leading-relaxed text-slate-600">Gelöschte Karten mit ihren Inhalten und Anhängen sowie gelöschte und ersetzte Dateien bleiben 30 Tage erhalten. Karten erscheinen nach der Wiederherstellung wieder im Board; Dateien landen wieder an ihrer ursprünglichen Karte. Abgelaufene Einträge werden täglich ab 03:00 Uhr automatisch endgültig gelöscht.</p>
       {!writable && <p className="text-sm text-slate-600">Du hast Leserechte. Zum Wiederherstellen oder endgültigen Löschen ist Schreibzugriff erforderlich.</p>}
     </div>

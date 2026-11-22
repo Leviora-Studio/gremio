@@ -20,25 +20,25 @@
   --font-mono: var(--font-sans); /* bewusst keine Monospace-Schrift: Kennungen nutzen die System-Schrift mit tabular-nums */
 
   /* Flächen */
-  --bg-app: #f5f7fa;
+  --bg-app: #f8fafc;
   --bg-surface: #ffffff;
-  --bg-surface-hover: #fafbfc;
-  --bg-sunken: #edf0f4;
-  --bg-sidebar: #f0f3f7;
+  --bg-surface-hover: #f8fafc;
+  --bg-sunken: #f1f5f9;
+  --bg-sidebar: #f1f5f9;
   --bg-selected: #eef5ff;
-  --bg-overlay: rgba(21, 27, 36, 0.45);
+  --bg-overlay: rgba(15, 23, 42, 0.45);
 
   /* Linien */
-  --border-subtle: #e3e7ed;
-  --border-default: #d5dbe3;
-  --border-strong: #b9c2ce;
+  --border-subtle: #e2e8f0;
+  --border-default: #d9e0ea;
+  --border-strong: #cbd5e1;
   --border-focus: #2563eb;
 
   /* Text */
-  --text-primary: #151b24;
-  --text-secondary: #4c5767;
-  --text-muted: #5f6b7c;
-  --text-disabled: #8e99a8;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-disabled: #94a3b8;
   --text-inverse: #ffffff;
   --text-link: #1d4ed8;
   --text-link-hover: #1e40af;
@@ -54,12 +54,13 @@
   --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.28);
   --focus-ring-danger: 0 0 0 3px rgba(220, 38, 38, 0.22);
 
-  /* Schatten (kühl, immer mit Versatz) */
-  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
-  --shadow-md: 0 4px 10px -2px rgba(16, 24, 40, 0.08), 0 2px 4px -2px rgba(16, 24, 40, 0.05);
-  --shadow-lg: 0 12px 24px -6px rgba(16, 24, 40, 0.12), 0 4px 8px -4px rgba(16, 24, 40, 0.06);
-  --shadow-xl: 0 24px 48px -12px rgba(16, 24, 40, 0.22);
+  /* Schatten: flach wie vor dem Redesign (Tailwind shadow-sm für Karten),
+     tiefere Stufen nur für Popover und Dialoge. */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 10px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+  --shadow-lg: 0 12px 24px -6px rgba(15, 23, 42, 0.12), 0 4px 8px -4px rgba(15, 23, 42, 0.06);
+  --shadow-xl: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
 
   /* Bewegung */
   --duration-fast: 120ms;
@@ -110,7 +111,7 @@
     background-clip: padding-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background-color: #8e99a8;
+    background-color: #94a3b8;
   }
 }
 
@@ -119,19 +120,19 @@
      Varianten gemäß DESIGN.md §6.1; die Klassennamen bleiben für die
      schrittweise Migration erhalten. */
   .btn {
-    @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-[color,background-color,border-color,box-shadow] duration-fast ease-out focus:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-md px-4 text-sm font-medium transition-[color,background-color,border-color,box-shadow] duration-fast ease-out focus:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-brand-600 text-white shadow-xs hover:bg-brand-700 active:bg-brand-800;
+    @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800;
   }
   .btn-secondary {
-    @apply btn border border-strong bg-surface text-primary shadow-xs hover:border-neutral-400 hover:bg-surface-hover active:bg-neutral-100;
+    @apply btn border border-strong bg-surface text-neutral-700 shadow-sm hover:bg-neutral-50 hover:text-primary active:bg-neutral-100;
   }
   .btn-ghost {
     @apply btn text-secondary hover:bg-neutral-100 hover:text-primary active:bg-neutral-150;
   }
   .btn-danger {
-    @apply btn bg-danger-600 text-white shadow-xs hover:bg-danger-700 active:bg-danger-800;
+    @apply btn bg-danger-600 text-white shadow-sm hover:bg-danger-700 active:bg-danger-800;
   }
   .btn-danger-outline {
     @apply btn border border-danger-200 bg-surface text-danger-700 hover:bg-danger-50;
@@ -148,13 +149,13 @@
 
   /* Eingaben/Selects mit gleicher Höhe wie Buttons für saubere Reihen. */
   .input {
-    @apply w-full rounded-lg border border-strong bg-surface px-3 py-2 text-sm text-primary shadow-xs transition-[border-color,box-shadow] duration-fast ease-out placeholder:text-disabled hover:border-neutral-400 focus:border-brand-500 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:border-subtle disabled:bg-neutral-50 disabled:text-secondary aria-[invalid=true]:border-danger-600 aria-[invalid=true]:focus:shadow-focus-danger;
+    @apply w-full rounded-md border border-strong bg-surface px-3 py-2 text-sm text-primary shadow-sm transition-[border-color,box-shadow] duration-fast ease-out placeholder:text-disabled focus:border-brand-500 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:border-subtle disabled:bg-neutral-50 disabled:text-secondary aria-[invalid=true]:border-danger-600 aria-[invalid=true]:focus:shadow-focus-danger;
   }
   .label {
-    @apply mb-1.5 block text-small font-medium text-primary;
+    @apply mb-1 block text-sm font-medium text-neutral-700;
   }
   .card {
-    @apply rounded-xl border border-subtle bg-surface shadow-xs;
+    @apply rounded-lg border border-subtle bg-surface shadow-sm;
   }
   /* Schalter für An/Aus-Einstellungen (DESIGN.md §6.3). Bleibt ein natives
      Checkbox-Element: gleiche Formularwerte, Rolle und Tastaturbedienung. */

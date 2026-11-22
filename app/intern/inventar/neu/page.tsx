@@ -12,7 +12,7 @@ export default async function NewInventoryBoardPage() {
   return (
     <div className="space-y-4">
       <BackLink href="/intern/inventar">Inventar</BackLink>
-      <h1 className="text-2xl font-semibold text-primary">Neues Inventar erstellen</h1>
+      <h1 className="text-2xl font-bold text-primary">Neues Inventar erstellen</h1>
       <CreateInventoryBoardForm />
     </div>
   );

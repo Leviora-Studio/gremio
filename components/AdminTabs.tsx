@@ -70,8 +70,8 @@ export function AdminTabs() {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={clsx(
-                "inline-flex h-8 shrink-0 items-center rounded-full border px-3 text-small font-medium",
-                active ? "border-brand-200 bg-brand-50 text-brand-800" : "border-strong bg-surface text-secondary",
+                "inline-flex h-8 shrink-0 items-center rounded-md border px-3 text-small font-medium",
+                active ? "border-brand-600 bg-brand-600 text-white" : "border-strong bg-surface text-neutral-700",
               )}
             >
               {item.label}
@@ -93,7 +93,7 @@ export function AdminTabs() {
                       aria-current={active ? "page" : undefined}
                       className={clsx(
                         "flex h-[34px] items-center rounded-lg px-2.5 text-sm transition-colors duration-fast",
-                        active ? "bg-surface font-semibold text-primary shadow-sm" : "font-medium text-secondary hover:bg-neutral-100 hover:text-primary",
+                        active ? "bg-brand-50 font-semibold text-brand-700" : "font-medium text-neutral-700 hover:bg-neutral-100 hover:text-primary",
                       )}
                     >
                       {item.label}

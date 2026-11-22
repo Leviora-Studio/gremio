@@ -21,7 +21,7 @@ export default async function MeetingSettingsPage({params}:{params:Promise<{id:s
   const linked=await visibleMeetingBoards(user,id);const candidates=[];
   for(const board of await getAccessibleBoards(user)) if(await manageSourceBoard(user,board))candidates.push({value:String(board.id),label:board.name});
   return <div className="mx-auto max-w-5xl space-y-6">
-    <BackLink href={`/intern/sitzungen/${id}`}>{meeting.title}</BackLink><h1 className="text-2xl font-semibold text-primary">Sitzungs-Einstellungen</h1>
+    <BackLink href={`/intern/sitzungen/${id}`}>{meeting.title}</BackLink><h1 className="text-2xl font-bold text-primary">Sitzungs-Einstellungen</h1>
     <section className="card space-y-4 p-5"><h2 className="text-lg font-semibold">Termin und Rahmen</h2><MeetingActionForm action={saveMeetingAction.bind(null,id)}><MeetingFields meeting={meeting}/></MeetingActionForm></section>
     <section className="card p-5"><h2 className="text-lg font-semibold">Freigaben des Sitzungsbereichs</h2><p className="mt-2 text-sm text-slate-500">Diese Sitzung übernimmt die Freigaben des Bereichs „{meeting.committee}“.</p>{manager&&<Link className="mt-3 inline-block text-brand-700" href={`/intern/sitzungen/bereich/${meeting.areaId}/einstellungen`}>Bereichsfreigaben verwalten</Link>}</section>
     {manager&&<details className="card space-y-4 p-5"><summary className="cursor-pointer font-semibold">Boards anbinden</summary><p className="text-sm text-slate-500">Eine Anbindung bietet Karten zur Auswahl an. Sie vergibt keinen Zugriff auf Karten, Anhänge oder Board-Inhalte. Einrichten und Entfernen erfordern Verwaltungsrechte auf beiden Seiten. Angezeigt werden nur Boards, auf die du selbst Zugriff hast.</p>

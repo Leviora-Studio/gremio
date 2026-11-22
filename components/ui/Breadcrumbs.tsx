@@ -15,7 +15,7 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
       {parent && (
         <Link
           href={parent.href!}
-          className="inline-flex items-center gap-1.5 text-small font-medium text-secondary hover:text-primary sm:hidden"
+          className="inline-flex items-center gap-1.5 text-small font-medium text-link hover:text-link-hover sm:hidden"
         >
           <Icon icon={ArrowLeft} size={14} />
           {parent.label}
@@ -27,7 +27,7 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
           return (
             <li key={`${item.label}-${index}`} className="flex min-w-0 items-center gap-1">
               {item.href && !last ? (
-                <Link href={item.href} className="max-w-[16rem] truncate rounded hover:text-primary hover:underline">
+                <Link href={item.href} className="max-w-[16rem] truncate rounded text-link hover:text-link-hover hover:underline">
                   {item.label}
                 </Link>
               ) : (

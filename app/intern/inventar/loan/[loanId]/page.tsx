@@ -101,7 +101,7 @@ export default async function InventoryLoanPage({
     <div className="mx-auto max-w-3xl space-y-5">
       <div>
         <Breadcrumbs className="mb-2" items={[{ label: "Inventar", href: "/intern/inventar" }, { label: board.name, href: `/intern/inventar/${board.id}` }, { label: item.name || "Gegenstand", href: `/intern/inventar/item/${item.id}` }, { label: `Vorgang: ${loan.borrower}` }]} />
-        <h1 className="flex flex-wrap items-center gap-2.5 text-2xl font-semibold text-primary">
+        <h1 className="flex flex-wrap items-center gap-2.5 text-2xl font-bold text-primary">
           Vorgang: {loan.borrower}
           <span
             className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium ${loanStageClass(loan.status)}`}

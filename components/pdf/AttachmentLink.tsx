@@ -52,7 +52,7 @@ export function AttachmentLink({
   if (!viewable) {
     return (
       <a href={src} target="_blank" rel="noopener" className={className}>
-        <Icon icon={FileText} className="text-muted" /> {text}
+        <Icon icon={FileText} className="mr-1 inline-block align-[-0.2em] text-muted" />{text}
       </a>
     );
   }
@@ -65,7 +65,7 @@ export function AttachmentLink({
         className={clsx("inline text-left", className)}
         title="Im Viewer öffnen"
       >
-        <Icon icon={FileText} className="text-muted" /> {text}
+        <Icon icon={FileText} className="mr-1 inline-block align-[-0.2em] text-muted" />{text}
       </button>
       <PdfViewerModal
         open={open}

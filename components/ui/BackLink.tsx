@@ -11,7 +11,7 @@ export function BackLink({ href, children, className }: { href: string; children
   return (
     <Link
       href={href}
-      className={`mb-2 inline-flex max-w-full items-center gap-1.5 text-small font-medium text-secondary transition-colors duration-fast hover:text-primary ${className ?? ""}`}
+      className={`mb-2 inline-flex max-w-full items-center gap-1.5 text-small font-medium text-link transition-colors duration-fast hover:text-link-hover ${className ?? ""}`}
     >
       <Icon icon={ArrowLeft} size={14} />
       <span className="min-w-0 truncate">{children}</span>

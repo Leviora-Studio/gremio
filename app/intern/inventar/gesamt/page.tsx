@@ -29,7 +29,7 @@ export default async function InventoryOverviewViewPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <BackLink href="/intern/inventar">Inventar</BackLink>
-          <h1 className="text-2xl font-semibold text-primary">
+          <h1 className="text-2xl font-bold text-primary">
             Gesamtinventar (Anlagenverzeichnis)
           </h1>
           <p className="text-sm text-slate-500">

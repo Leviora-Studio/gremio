@@ -86,7 +86,7 @@ export default async function PublicLoanRequestPage({
     <main className="mx-auto max-w-public px-4 pb-16 pt-8 sm:pt-10">
       <div className="mb-6">
         <BackLink href={`/inventar/${board.id}`}>{board.name}</BackLink>
-        <h1 className="text-3xl font-semibold text-primary">Ausleihe anfragen</h1>
+        <h1 className="text-2xl font-bold text-primary">Ausleihe anfragen</h1>
       </div>
       <p className="mb-8 mt-2 max-w-prose text-base text-secondary">
         Du fragst <strong className="text-slate-800">{target.name}</strong> an.

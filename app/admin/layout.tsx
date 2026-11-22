@@ -16,7 +16,7 @@ export default async function AdminLayout({
   return (
     <AppShell user={user}>
       <div className="mx-auto max-w-wide">
-        <h1 className="text-2xl font-semibold text-primary">Admin Panel</h1>
+        <h1 className="text-2xl font-bold text-primary">Admin Panel</h1>
         <p className="mt-1 text-sm text-secondary">Nutzer, Ressourcen, öffentliche Formulare und Systemeinstellungen verwalten.</p>
         <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-8">
           <AdminTabs />

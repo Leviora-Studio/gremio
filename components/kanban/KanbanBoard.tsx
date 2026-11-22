@@ -374,8 +374,8 @@ export function KanbanBoard({
             )}
             {showOverdueFilter && (
               <label className={clsx(
-                "inline-flex h-10 shrink-0 cursor-pointer select-none items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors duration-fast",
-                fOverdue ? "border-danger-200 bg-danger-50 text-danger-800" : "border-strong bg-surface text-secondary hover:text-primary",
+                "inline-flex h-10 shrink-0 cursor-pointer select-none items-center gap-2 rounded-md border px-3.5 text-sm font-medium shadow-sm transition-colors duration-fast",
+                fOverdue ? "border-danger-200 bg-danger-50 text-danger-800" : "border-strong bg-surface text-neutral-700 hover:bg-neutral-50",
               )}>
                 <input
                   type="checkbox"
@@ -501,8 +501,8 @@ function Column({
       ref={setNodeRef}
       data-status-id={status.id}
       className={clsx(
-        "flex w-[296px] shrink-0 flex-col rounded-xl p-2 transition-[background-color,box-shadow] duration-fast md:max-h-[calc(100vh-15rem)]",
-        isOver ? "bg-brand-50/70 ring-1 ring-brand-200" : "bg-sunken",
+        "flex w-[296px] shrink-0 flex-col rounded-lg p-2 transition-[background-color,box-shadow] duration-fast md:max-h-[calc(100vh-15rem)]",
+        isOver ? "border border-brand-300 bg-brand-50/70" : "border border-subtle bg-neutral-100/70",
       )}
     >
       <div className="mb-2 flex h-8 shrink-0 items-center justify-between gap-2 px-1.5">
@@ -613,7 +613,7 @@ function CardView({
       )}
     >
       {visibleSet.has("number") && card.number && (
-        <div className="mb-0.5 tabular-nums text-xs text-muted">{card.number}</div>
+        <div className="mb-0.5 tabular-nums text-xs font-semibold text-brand-600">{card.number}</div>
       )}
       <div className="line-clamp-3 break-words text-sm font-medium text-primary">{card.title}</div>
       {visibleSet.has("applicant") && card.applicant && (

@@ -14,7 +14,7 @@ export default async function PublicInventoryHome() {
   return (
     <main className="mx-auto max-w-public px-4 pb-16 pt-8 sm:pt-10">
       <PublicNav current="inventar" />
-      <h1 className="text-3xl font-semibold text-primary">Inventar &amp; Ausleihe</h1>
+      <h1 className="text-2xl font-bold text-primary">Inventar &amp; Ausleihe</h1>
       <p className="mb-8 mt-2 max-w-prose text-base text-secondary">
         Stöbere im verfügbaren Inventar und frage einen Gegenstand zur Ausleihe
         an. Nach dem Absenden erhältst du einen Link, über den du den Status

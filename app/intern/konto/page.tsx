@@ -78,7 +78,7 @@ export default async function KontoPage() {
 
   return (
     <div className="mx-auto max-w-settings">
-      <h1 className="text-2xl font-semibold text-primary">Mein Konto</h1>
+      <h1 className="text-2xl font-bold text-primary">Mein Konto</h1>
       <div className="mb-6 mt-4 flex items-center gap-4">
         <Avatar username={user.name ?? user.username} src={avatarSrc} size={56} />
         <div className="min-w-0">

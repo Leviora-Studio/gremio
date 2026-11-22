@@ -14,25 +14,15 @@ function initials(username: string): string {
   return username.slice(0, 2).toUpperCase();
 }
 
-// Deterministische Farbe aus dem Benutzernamen.
-// Soft initials palette (DESIGN.md §6.13): light tint with dark text.
-const PALETTE = [
-  ["#d9e8ff", "#1e3a8a"],
-  ["#d1fae5", "#065f46"],
-  ["#fef3c7", "#92400e"],
-  ["#ede9fe", "#5b21b6"],
-  ["#fee2e2", "#991b1b"],
-  ["#cffafe", "#155e75"],
-  ["#fce7f3", "#9d174d"],
-  ["#e3e7ed", "#232b37"],
-] as const;
-
-function colorFor(username: string): readonly [string, string] {
+// Deterministische, kräftige Farbe aus dem Benutzernamen mit weißen Initialen
+// (wie vor dem Redesign, DESIGN.md §6.13).
+function colorFor(username: string): string {
   let hash = 0;
   for (let i = 0; i < username.length; i++) {
     hash = username.charCodeAt(i) + ((hash << 5) - hash);
   }
-  return PALETTE[Math.abs(hash) % PALETTE.length];
+  const hue = Math.abs(hash) % 360;
+  return `hsl(${hue} 55% 45%)`;
 }
 
 export function Avatar({
@@ -63,15 +53,14 @@ export function Avatar({
     <span
       aria-hidden
       className={clsx(
-        "inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold",
+        "inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold text-white",
         className,
       )}
       style={{
         width: size,
         height: size,
-        backgroundColor: colorFor(username)[0],
-        color: colorFor(username)[1],
-        fontSize: size * 0.38,
+        backgroundColor: colorFor(username),
+        fontSize: size * 0.4,
       }}
       title={username}
     >
