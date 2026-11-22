@@ -253,8 +253,9 @@ export default async function FinanceSettingsPage({
       <CollapsibleSection group="Quellen" title="Quell-Boards">
         <p className="mb-3 text-sm text-slate-500">
           Optional kann pro Quell-Board eine Spalte für „Verfallen“ gewählt werden.
-          Karten in dieser Spalte zählen nicht zu den Live-Ausgaben. Sie bleiben
-          in der Antragsübersicht sichtbar; tatsächliche Ausgaben werden unverändert berechnet.
+          Karten in dieser Spalte zählen nicht zu den Live-Ausgaben. Mit verknüpftem
+          Kassenbuch entfällt nur ihre Einplanung; bereits gebuchte Zahlungen zählen weiter.
+          Sie bleiben in der Antragsübersicht sichtbar; tatsächliche Ausgaben werden unverändert berechnet.
         </p>
         <div className="space-y-2">
           {sourceList.length === 0 && (

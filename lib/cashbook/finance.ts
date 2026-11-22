@@ -47,12 +47,14 @@ export async function cashbookFinanceProjection(fb:FinanceBoard,sourceIds:number
         for(const row of paid.size ? budgetRows : selectedRows)if(row.budgetTitle)approved.set(row.budgetTitle,(approved.get(row.budgetTitle)??0)+row.amount);
         const forecast=new Map<string,number>();
         for(const row of selectedRows)if(row.budgetTitle)forecast.set(row.budgetTitle,(forecast.get(row.budgetTitle)??0)+row.amount);
-        // Only configured source plans replace actual payments in the live forecast.
+        // Live starts from all posted payments. Open applications on configured sources
+        // raise each planned title to its plan when less has been paid so far; payments
+        // above the plan stay visible. Completed and expired applications count only
+        // their payments.
         if(eligible&&card){
             const expired=config!.source.expiredStatusId===card.statusId;
-            if(expired||card.statusId!==config!.board.completedStatusId){
-                for(const [title,value] of paid)if(forecast.has(title))live.set(title,(live.get(title)??0)-value);
-                if(!expired)for(const [title,value] of forecast)live.set(title,(live.get(title)??0)+value);
+            if(!expired&&card.statusId!==config!.board.completedStatusId){
+                for(const [title,value] of forecast){const missing=value-(paid.get(title)??0);if(missing>0)live.set(title,(live.get(title)??0)+missing);}
             }
         }
         const titles=[...new Set([...approved.keys(),...paid.keys()])];

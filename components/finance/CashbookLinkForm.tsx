@@ -14,7 +14,7 @@ export function CashbookLinkForm({ id, bookId, books }: {
 }) { const [state, action, pending] = useActionState(linkFinanceCashbookAction.bind(null, id), {} as {
     error?: string;
     success?: string;
-}); return <form action={action} onReset={e => e.preventDefault()} className="space-y-3"><p className="text-sm text-slate-500">Tatsächliche Ausgaben stammen aus diesem Kassenbuch. Vor Zahlungsabschluss werden in der Live-Ansicht die eingeplanten Beträge je Haushaltstitel berücksichtigt, danach die Buchungen.</p><Select portal searchable name="cashbookId" defaultValue={bookId ? String(bookId) : ""} options={[{ value: "", label: "Kein Kassenbuch (bisherige Berechnung)" }, ...books.map(b => ({ value: String(b.id), label: b.name }))]}/><button disabled={pending} className="btn-primary">Speichern</button><p role="status" className="text-sm">{state.error ?? state.success}</p></form>; }
+}); return <form action={action} onReset={e => e.preventDefault()} className="space-y-3"><p className="text-sm text-slate-500">Tatsächliche Ausgaben stammen aus diesem Kassenbuch. In der Live-Ansicht zählen alle Buchungen. Vor dem Zahlungsabschluss zählt je Haushaltstitel mindestens der eingeplante Betrag; höhere Zahlungen bleiben sichtbar. Danach zählen nur die Buchungen.</p><Select portal searchable name="cashbookId" defaultValue={bookId ? String(bookId) : ""} options={[{ value: "", label: "Kein Kassenbuch (bisherige Berechnung)" }, ...books.map(b => ({ value: String(b.id), label: b.name }))]}/><button disabled={pending} className="btn-primary">Speichern</button><p role="status" className="text-sm">{state.error ?? state.success}</p></form>; }
 export function SourceAccountForm({ id, boardId, accountId, accounts }: {
     id: number;
     boardId: number;

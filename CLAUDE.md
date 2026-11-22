@@ -542,7 +542,8 @@ Die Live-Ausgabe verwendet je Position tatsächlich, sonst genehmigt, sonst 0.
 Pro Finanzübersicht und Quell-Board kann optional eine **Spalte für Verfallen**
 (`finance_board_sources.expired_status_id`) gewählt werden. Karten, die aktuell
 in dieser Spalte stehen, werden vollständig aus den Live-Ausgaben ausgeschlossen
-(Einzelbetrag und Budgetpositionen, einschließlich Export). Antragsübersicht und
+(Einzelbetrag und Budgetpositionen, einschließlich Export). Mit verknüpftem Kassenbuch
+entfällt nur ihre Einplanung; vorhandene Buchungen zählen weiter (siehe „Kassenbuch“). Antragsübersicht und
 tatsächliche Ausgaben bleiben unverändert. Ohne Auswahl gilt die normale
 Berechnung; beim Verlassen der Spalte zählt die Karte wieder. Die Spalte muss
 zum Quell-Board gehören. Eigentümer/Admin der Finanzübersicht verwalten diese
@@ -1300,9 +1301,13 @@ nur den jeweils jüngsten Stand einer Kette, während die Tabelle alle Stände z
 Finanzübersichten können ein Kassenbuch und je Quell-Antragsboard ein Konto zuordnen.
 Der Eigentümer benötigt weiterhin Kassenbuch-Lesezugriff. Tatsächliche Ausgaben
 verwenden die effektiven Buchungen des Kassenbuchs einschließlich Geschäftsbedarf.
-Für noch nicht abgeschlossene Anträge ersetzen die eingeplanten Beträge je Titel
-die zugehörigen gebuchten Beträge in der Live-Ansicht; nach Zahlungsabschluss gelten
-deren Buchungen. Frühere Einzel-/Positionswerte bleiben als Rückfall erhalten,
+Die Live-Ansicht beginnt mit allen effektiven Buchungen des Kassenbuchs (ohne
+Kontofilter, da ein Kassenbuch genau ein Konto abbildet). Für noch nicht abgeschlossene
+Anträge der Quell-Boards zählt je eingeplantem Titel der höhere Wert aus Einplanung und
+bisherigen Buchungen: Fehlende Beträge werden bis zur Einplanung ergänzt, Überzahlungen
+bleiben sichtbar. Nach Zahlungsabschluss gelten nur die Buchungen. Anträge in der
+Verfallen-Spalte verlieren ihre Einplanung, ihre Buchungen zählen in Live und
+Tatsächlich weiter. Frühere Einzel-/Positionswerte bleiben als Rückfall erhalten,
 wenn keine neue Einplanung vorhanden ist. Die Antragsübersicht und Exporte zeigen
 je Titel gezahlte und maximal noch offene Beträge (Einplanung minus Buchungen;
 negative Werte weisen auf eine Überschreitung hin). Ohne Kassenbuchverknüpfung
