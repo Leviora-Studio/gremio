@@ -572,8 +572,8 @@ Für Ansichtswechsel (Kanban · Liste · Tabelle · Kalender), Monat/Jahr im Rep
 
 **Input / Select / Textarea** (`.input` bleibt als Klasse):
 - Höhe 40 px (auch mobil, passend zur Buttonhöhe), `rounded-lg`, `bg-surface`, `border border-strong`, `px-3`, Text 14 (mobil 16 — bestehende iOS-Regel bleibt), Platzhalter `text-disabled`.
-- Hover `border-neutral-400`. Fokus `border-brand-500` + `shadow-[var(--focus-ring)]`, kein `ring-1` mehr.
-- Fehler `border-danger-600` + Fokusring in Danger-Tönung (`rgba(220,38,38,.22)`), `aria-invalid="true"`, `aria-describedby` auf die Fehlermeldung.
+- Hover `border-neutral-400`. Fokus in Textfeldern nur `border-brand-500`, ohne Halo und ohne `ring-1`. Select- und Datumsauslöser bekommen im geöffneten Zustand `border-neutral-400`, keinen blauen Rahmen; der Fokusring erscheint dort nur bei `focus-visible`.
+- Fehler `border-danger-600` (auch im Fokus), `aria-invalid="true"`, `aria-describedby` auf die Fehlermeldung.
 - Deaktiviert/schreibgeschützt (Lesende): `bg-neutral-50 text-secondary border-subtle cursor-not-allowed`. **Lesende sehen Werte als Text**, nicht als graue Felder, wenn ein ganzes Formular gesperrt ist (`fieldset disabled` → Darstellung über `DescriptionList`, §6.8).
 - Präfix/Suffix (€, %, Suche): Icon/Text 16 px in `text-muted`, `pl-9` bzw. `pr-9`.
 - Beträge: `text-right tabular-nums`, Suffix „€“.
@@ -637,7 +637,7 @@ Betrifft: Board-Tabellenansicht, Kassenbuch-Hauptbuch, Finanz-Antragsübersicht,
 - Container `card overflow-hidden`; bei breiten Tabellen `overflow-x-auto` mit **sticky erster Spalte** (`sticky left-0 bg-surface` + rechter Schatten-Verlauf nur beim horizontalen Scrollen, 8 px, `from-neutral-900/5`).
 - **Kopf:** `bg-neutral-50 border-b border-default`, Zellen `h-10 px-4 text-xs font-medium text-secondary text-left`, Satzschreibung, **sticky** (`top-0` innerhalb des Scrollcontainers bzw. `top-14` unter der Topbar). Sortierbare Spalten: ganzer Kopf ist ein Button, Sortierrichtung als `ArrowUp`/`ArrowDown` 14 px nach dem Text; unsortiert kein Icon (bestehende Vorgabe „keine Sortiersymbole“ im Kassenbuch bleibt bis Hover: Icon erscheint dort erst bei Hover/Fokus in `text-disabled`).
 - **Zeilen:** komfortabel `h-12` (`py-3`), kompakt `h-9` (`py-2`) über einen **Dichte-Schalter** in der Toolbar (lokal gespeichert wie die übrigen Tabellenpräferenzen). Trennung `border-b border-subtle`, letzte Zeile ohne Linie. Hover `bg-surface-hover`. Ausgewählt `bg-selected`.
-- **Ganzzeilen-Links** (Kassenbuch, bestehende Vorgabe): Zeile `cursor-pointer`, ein echter `<a>` in der ersten Zelle, Fokus = `outline-2 outline-brand-500 -outline-offset-2` auf der Zeile.
+- **Ganzzeilen-Links** (Kassenbuch, bestehende Vorgabe): Zeile `cursor-pointer`, ein echter `<a>` in der ersten Zelle, Fokusrahmen `outline-2 outline-brand-500 -outline-offset-2` auf der Zeile nur bei Tastaturfokus (`has-[:focus-visible]:`), nie nach einem Mausklick.
 - **Zahlen:** rechtsbündig, `tabular-nums`, Summenzeile `bg-neutral-50 font-semibold border-t-2 border-default`. Negative Werte `text-danger-700` mit echtem Minus (−).
 - **Kennungen:** `tabular-nums text-small` (keine Monospace-Schrift). IBAN in 4er-Gruppen (Anzeige).
 - **Status-Spalte:** `StatusPill`, nie farbiger Text allein.
@@ -1139,7 +1139,7 @@ Keine Gestaltungsänderung über Kopfzeilen-Formatierung hinaus: Kopfzeile fett,
 ## 10. Barrierefreiheit & Browser-Oberflächen
 
 - **Kontrast:** Text ≥ 4,5:1 (auch Platzhalter und `text-muted` — deshalb `neutral-500 = #5F6B7C`), große Schrift/Icons ≥ 3:1. Text auf getönten Flächen nutzt die Stufe 800 derselben Farbe, nie Grau.
-- **Fokus:** sichtbarer Fokus auf **allen** interaktiven Elementen über `focus-visible` (Ring `--focus-ring` bzw. `outline-2 outline-brand-500 outline-offset-2` für Elemente ohne Rundung). Nie `outline-none` ohne Ersatz.
+- **Fokus:** sichtbarer Fokus auf **allen** interaktiven Elementen über `focus-visible` (Ring `--focus-ring` bzw. `outline-2 outline-brand-500 outline-offset-2` für Elemente ohne Rundung). Nie `outline-none` ohne Ersatz. **Keine Fokusrahmen nach Mausklicks:** Ringe/Outlines ausschließlich über `focus-visible` (bzw. `has-[:focus-visible]` für Container), nie über `focus:` oder `focus-within:`; eine Basisregel `:focus:not(:focus-visible) { outline: none }` unterdrückt Browser-Rahmen bei Maus- und programmatischem Fokus. Einzige Ausnahme sind Textfelder (dünne `border-brand-500`, zeigt die Eingabeposition).
 - **Tastatur:** Kanban-Drag über dnd-kit-KeyboardSensor (vorhanden) beibehalten; Menüs, Tabs, SegmentedControl, Select, Befehlspalette vollständig per Tastatur. `Escape` schließt Overlays.
 - **Semantik:** genau eine `h1` pro Seite, Überschriften ohne Sprünge. Landmarks: `nav` (Sidebar, BottomNav), `header` (Topbar), `main`. Tabellen mit `<th scope>`.
 - **Live-Regionen:** SaveState `aria-live="polite"`, Toasts `role="status"`/`role="alert"`.

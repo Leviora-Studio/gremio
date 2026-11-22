@@ -138,7 +138,7 @@ export function DatePicker({
         onClick={() => !disabled && setOpen((o) => !o)}
         className={clsx(
           "flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-strong bg-surface px-3 text-left text-sm tabular-nums text-primary shadow-xs transition-[border-color,box-shadow] duration-fast hover:border-neutral-400 focus:outline-none focus-visible:border-brand-500 focus-visible:shadow-focus",
-          open && "border-brand-500 shadow-focus",
+          open && "border-neutral-400",
           disabled && "cursor-not-allowed border-subtle bg-neutral-50 text-secondary hover:border-subtle",
         )}
       >

@@ -89,6 +89,11 @@
   :root {
     accent-color: var(--action-primary);
   }
+  /* Fokusrahmen nur bei Tastaturbedienung (DESIGN.md §10): Mausklicks und
+     programmatischer Fokus nach Klicks zeigen keinen Browser-Rahmen. */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
   a {
     text-underline-offset: 3px;
     text-decoration-thickness: 1px;
@@ -149,7 +154,7 @@
 
   /* Eingaben/Selects mit gleicher Höhe wie Buttons für saubere Reihen. */
   .input {
-    @apply w-full rounded-md border border-strong bg-surface px-3 py-2 text-sm text-primary shadow-sm transition-[border-color,box-shadow] duration-fast ease-out placeholder:text-disabled focus:border-brand-500 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:border-subtle disabled:bg-neutral-50 disabled:text-secondary aria-[invalid=true]:border-danger-600 aria-[invalid=true]:focus:shadow-focus-danger;
+    @apply w-full rounded-md border border-strong bg-surface px-3 py-2 text-sm text-primary shadow-sm transition-[border-color,box-shadow] duration-fast ease-out placeholder:text-disabled focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:border-subtle disabled:bg-neutral-50 disabled:text-secondary aria-[invalid=true]:border-danger-600 aria-[invalid=true]:focus:border-danger-600;
   }
   .label {
     @apply mb-1 block text-sm font-medium text-neutral-700;

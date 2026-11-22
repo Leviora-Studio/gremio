@@ -547,7 +547,7 @@ function CategorySelect({
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          className="flex min-h-10 w-full items-center justify-between gap-2 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-left text-sm shadow-sm focus-visible:border-brand-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-500"
+          className="flex min-h-10 w-full items-center justify-between gap-2 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-left text-sm shadow-sm focus:outline-none focus-visible:border-brand-500 focus-visible:shadow-focus"
         >
           <span className="flex flex-wrap gap-1">
             {selectedOpts.length ? (
@@ -589,7 +589,7 @@ function CategorySelect({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Suchen…"
-                className="h-8 w-full rounded-lg border border-slate-300 px-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                className="h-8 w-full rounded-lg border border-slate-300 px-2 text-sm focus:border-brand-500 focus:outline-none"
               />
             </div>
             <ul className="max-h-60 overflow-auto py-1">
