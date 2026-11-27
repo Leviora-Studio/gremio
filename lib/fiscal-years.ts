@@ -9,7 +9,7 @@ import { activeRows } from "@/lib/trash-visibility";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, max, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
-  accounts, archiveAccess, boardAccounts, boardOwners, boardStatuses, boards, cardActivity, cards, cashbookAccess, cashbookActivity,
+  accounts, archiveAccess, boardAccounts, boardInstructionForms, boardOwners, boardStatuses, boards, cardActivity, cards, cashbookAccess, cashbookActivity,
   cashbookArchiveJobs, cashbookDocumentJobs, cashbookEntries, cashbooks, financeBoards, fiscalYearAccounts,
   financeBoardOwners, financePlanItems, fiscalYears, groups, nextcloudArchiveJobs, trashEntries, users, type Board, type User,
 } from "@/lib/db/schema";
@@ -223,6 +223,55 @@ async function deleteEmptyYearAccount(tx: Tx, yearId: number, accountId: number,
   await tx.delete(fiscalYearAccounts).where(and(eq(fiscalYearAccounts.fiscalYearId, yearId), eq(fiscalYearAccounts.accountId, accountId)));
 }
 
+/**
+ * Why application boards are no longer empty (empty list = removable). Cards in the
+ * card recycle bin still count; a stored instruction form or public routing blocks too.
+ */
+async function emptyBoardBlockers(list: Board[], reader: Pick<typeof db, "select" | "execute">): Promise<string[]> {
+  const problems: string[] = [];
+  for (const board of list) {
+    if (board.closedAt) problems.push(`Das Antragsboard „${board.name}“ ist gesperrt.`);
+    const [card] = await reader.select({ id: cards.id }).from(cards).where(eq(cards.boardId, board.id)).limit(1);
+    if (card) problems.push(`Auf dem Antragsboard „${board.name}“ gibt es bereits Karten (auch im Papierkorb).`);
+    const [form] = await reader.select({ boardId: boardInstructionForms.boardId }).from(boardInstructionForms).where(eq(boardInstructionForms.boardId, board.id)).limit(1);
+    if (form) problems.push(`Für das Antragsboard „${board.name}“ ist ein Anweisungsformular hinterlegt.`);
+  }
+  if (list.length) {
+    const ids = sql.join(list.map((board) => sql`${board.id}`), sql`, `);
+    const routed = await reader.execute<{ name: string }>(sql`select name from locations where target_board_id in (${ids}) union all select name from feedback_areas where target_board_id in (${ids})`);
+    if (routed.rows.length) problems.push(`Öffentliche Formulare leiten noch auf ${list.length === 1 ? `das Antragsboard „${list[0].name}“` : "Antragsboards des Jahres"}: ${routed.rows.map((row) => row.name).join(", ")}.`);
+  }
+  return problems;
+}
+
+/** Why an application board can no longer be removed from its year (empty list = removable). */
+export async function yearBoardRemovalBlockers(yearId: number, boardId: number, reader: Pick<typeof db, "select" | "execute"> = db): Promise<string[]> {
+  const [year] = await reader.select().from(fiscalYears).where(eq(fiscalYears.id, yearId));
+  if (!year) return ["Das Haushaltsjahr ist nicht verfügbar."];
+  if (year.archivedAt) return ["Das Haushaltsjahr ist archiviert."];
+  const [board] = await reader.select().from(boards).where(and(activeRows.boards, eq(boards.id, boardId), eq(boards.fiscalYearId, yearId)));
+  if (!board) return ["Das Antragsboard gehört nicht zu diesem Haushaltsjahr."];
+  return emptyBoardBlockers([board], reader);
+}
+
+/**
+ * Removes a still completely empty application board from its open year. Created and
+ * assigned boards alike are deleted permanently (year boards belong to the system, so
+ * there is no previous owner to hand it back to), including columns, fields and grants.
+ */
+export async function removeYearBoard(user: User, yearId: number, boardId: number, confirmation: unknown) {
+  requireActiveAdmin(user); requireWord(confirmation, REMOVE_WORD);
+  if (!validId(yearId) || !validId(boardId)) throw new FiscalYearError("Ungültige Auswahl.");
+  await db.transaction(async tx => {
+    await lockOpenYear(tx, yearId);
+    const [board] = await tx.select().from(boards).where(and(activeRows.boards, eq(boards.id, boardId), eq(boards.fiscalYearId, yearId))).for("update");
+    if (!board) throw new FiscalYearError("Das Antragsboard gehört nicht zu diesem Haushaltsjahr.");
+    const problems = await yearBoardRemovalBlockers(yearId, boardId, tx);
+    if (problems.length) throw new FiscalYearError(`Das Antragsboard kann nicht mehr aus dem Jahr entfernt werden, weil es nicht mehr leer ist:\n${problems.join("\n")}`);
+    await tx.delete(boards).where(eq(boards.id, boardId));
+  });
+}
+
 /** Why a whole year can no longer be deleted (empty list = deletable). */
 export async function fiscalYearDeletionBlockers(yearId: number, reader: Pick<typeof db, "select" | "execute"> = db): Promise<string[]> {
   const [year] = await reader.select().from(fiscalYears).where(eq(fiscalYears.id, yearId));
@@ -230,16 +279,7 @@ export async function fiscalYearDeletionBlockers(yearId: number, reader: Pick<ty
   if (year.archivedAt) return ["Das Haushaltsjahr ist archiviert."];
   const problems: string[] = [];
   const yearBoards = await reader.select().from(boards).where(eq(boards.fiscalYearId, yearId));
-  for (const board of yearBoards) {
-    if (board.closedAt) problems.push(`Das Antragsboard „${board.name}“ ist gesperrt.`);
-    const [card] = await reader.select({ id: cards.id }).from(cards).where(eq(cards.boardId, board.id)).limit(1);
-    if (card) problems.push(`Auf dem Antragsboard „${board.name}“ gibt es bereits Karten.`);
-  }
-  if (yearBoards.length) {
-    const ids = sql.join(yearBoards.map((board) => sql`${board.id}`), sql`, `);
-    const routed = await reader.execute<{ name: string }>(sql`select name from locations where target_board_id in (${ids}) union all select name from feedback_areas where target_board_id in (${ids})`);
-    if (routed.rows.length) problems.push(`Öffentliche Formulare leiten noch auf Antragsboards des Jahres: ${routed.rows.map((row) => row.name).join(", ")}.`);
-  }
+  problems.push(...await emptyBoardBlockers(yearBoards, reader));
   for (const member of await reader.select({ accountId: fiscalYearAccounts.accountId }).from(fiscalYearAccounts).where(eq(fiscalYearAccounts.fiscalYearId, yearId))) {
     for (const problem of await yearAccountRemovalBlockers(yearId, member.accountId, reader)) if (!problem.startsWith("Das Konto ist für Antragsboards des Jahres freigegeben")) problems.push(problem);
   }

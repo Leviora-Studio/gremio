@@ -7,7 +7,7 @@ import { Select } from "@/components/Select";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import {
   addYearAccountAction, archiveYearAction, assignBoardToYearAction, closeBoardAction, closeCashbookAction,
-  closeFinanceBoardAction, createFiscalYearAction, deleteFiscalYearAction, grantArchiveAction, moveCashbookEntriesAction, removeYearAccountAction, transferCardsAction,
+  closeFinanceBoardAction, createFiscalYearAction, deleteFiscalYearAction, grantArchiveAction, moveCashbookEntriesAction, removeYearAccountAction, removeYearBoardAction, transferCardsAction,
   type YearState,
 } from "@/app/admin/jahre/actions";
 
@@ -119,6 +119,21 @@ export function RemoveYearAccountButton({ yearId, accountId, accountName, year }
       className="btn-secondary btn-sm"
       title={`Konto „${accountName}“ aus ${year} entfernen`}
       message="Das Konto wird aus dem Haushaltsjahr entfernt; sein Kassenbuch und seine Finanzübersicht werden endgültig gelöscht, einschließlich Freigaben und Einstellungen. Das geht nur, solange noch nichts daran hängt: keine Kassenbuchvorgänge, kein Anweisungsformular, kein Haushaltsplan, keine Freigabe für Antragsboards des Jahres und keine Einplanungen."
+      confirmLabel="Endgültig entfernen"
+      confirmClassName="btn-danger"
+      requireTyped="ENTFERNEN"
+    />
+  );
+}
+
+export function RemoveYearBoardButton({ yearId, boardId, boardName, year }: { yearId: number; boardId: number; boardName: string; year: number }) {
+  return (
+    <ConfirmButton
+      action={(confirmation) => removeYearBoardAction(yearId, boardId, confirmation ?? "")}
+      label="Aus dem Jahr entfernen"
+      className="btn-secondary btn-sm"
+      title={`Antragsboard „${boardName}“ aus ${year} entfernen`}
+      message="Das Antragsboard wird endgültig gelöscht, einschließlich Spalten, Feldern, Freigaben und Einstellungen. Das gilt auch für ein zugeordnetes vorhandenes Board. Das geht nur, solange es noch vollständig leer ist: keine Karten (auch nicht im Papierkorb), kein Anweisungsformular und kein öffentliches Formular, das darauf leitet."
       confirmLabel="Endgültig entfernen"
       confirmClassName="btn-danger"
       requireTyped="ENTFERNEN"

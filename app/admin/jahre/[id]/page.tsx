@@ -9,13 +9,13 @@ import { db } from "@/lib/db";
 import { activeRows } from "@/lib/trash-visibility";
 import { boardStatuses, boardTemplates, boards, cashbooks, financeBoards, financeTemplates, fiscalYears } from "@/lib/db/schema";
 import { getAccounts } from "@/lib/accounts";
-import { fiscalYearDeletionBlockers, fiscalYearOverview, movableEntries, openCardsOfBoard, yearAccountRemovalBlockers } from "@/lib/fiscal-years";
+import { fiscalYearDeletionBlockers, fiscalYearOverview, movableEntries, openCardsOfBoard, yearAccountRemovalBlockers, yearBoardRemovalBlockers } from "@/lib/fiscal-years";
 import { formatCents } from "@/lib/money";
 import { Badge } from "@/components/ui/Badge";
 import { BackLink } from "@/components/ui/BackLink";
 import { CreateApplicationBoardForm } from "@/components/admin/CreateApplicationBoardForm";
 import {
-  AddYearAccountForm, ArchiveYearButton, AssignBoardForm, CloseResourceButton, DeleteYearButton, MoveEntriesForm, RemoveYearAccountButton, TransferCardsForm,
+  AddYearAccountForm, ArchiveYearButton, AssignBoardForm, CloseResourceButton, DeleteYearButton, MoveEntriesForm, RemoveYearAccountButton, RemoveYearBoardButton, TransferCardsForm,
 } from "@/components/admin/years/YearForms";
 
 function Status({ closedAt }: { closedAt: Date | null }) {
@@ -33,6 +33,8 @@ export default async function AdminYearPage({ params }: { params: Promise<{ id: 
   // Entfernen nur, solange wirklich nichts am Konto hängt.
   const removable = new Set<number>();
   if (!archived) for (const row of year.accounts) if (!(await yearAccountRemovalBlockers(year.id, row.accountId)).length) removable.add(row.accountId);
+  const removableBoards = new Set<number>();
+  if (!archived) for (const row of year.boards) if (!(await yearBoardRemovalBlockers(year.id, row.id)).length) removableBoards.add(row.id);
 
   const freeCashbooks = archived ? [] : await db.select({ id: cashbooks.id, name: cashbooks.name }).from(cashbooks)
     .where(and(activeRows.cashbooks, isNull(cashbooks.accountId), eq(cashbooks.year, year.year), isNull(cashbooks.closedAt))).orderBy(asc(cashbooks.name));
@@ -116,6 +118,7 @@ export default async function AdminYearPage({ params }: { params: Promise<{ id: 
                 <Link className="font-medium text-link hover:underline" href={`/intern/board/${board.id}`}>{board.name}</Link>
                 <Status closedAt={board.closedAt} />
                 {!archived && !board.closedAt && <CloseResourceButton kind="board" yearId={year.id} id={board.id} name={board.name} />}
+                {removableBoards.has(board.id) && <RemoveYearBoardButton yearId={year.id} boardId={board.id} boardName={board.name} year={year.year} />}
               </li>
             ))}
           </ul>

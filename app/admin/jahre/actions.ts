@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import {
   FiscalYearError, addYearAccount, archiveFiscalYear, assignBoardToYear, closeApplicationBoard, closeCashbook,
-  closeFinanceBoard, createFiscalYear, deleteFiscalYear, grantArchiveAccess, moveCashbookEntries, removeYearAccount, revokeArchiveAccess, transferCards,
+  closeFinanceBoard, createFiscalYear, deleteFiscalYear, grantArchiveAccess, moveCashbookEntries, removeYearAccount, removeYearBoard, revokeArchiveAccess, transferCards,
 } from "@/lib/fiscal-years";
 
 export type YearState = { error?: string; success?: string; hints?: string[] };
@@ -58,6 +58,11 @@ export async function deleteFiscalYearAction(yearId: number, confirmation: strin
 export async function removeYearAccountAction(yearId: number, accountId: number, confirmation: string): Promise<YearState> {
   const user = await requireAdmin();
   return run(yearId, async () => { await removeYearAccount(user, yearId, accountId, confirmation); return "Konto mit leerem Kassenbuch und leerer Finanzübersicht aus dem Jahr entfernt."; });
+}
+
+export async function removeYearBoardAction(yearId: number, boardId: number, confirmation: string): Promise<YearState> {
+  const user = await requireAdmin();
+  return run(yearId, async () => { await removeYearBoard(user, yearId, boardId, confirmation); return "Leeres Antragsboard aus dem Jahr entfernt."; });
 }
 
 export async function assignBoardToYearAction(yearId: number, _previous: YearState, data: FormData): Promise<YearState> {
