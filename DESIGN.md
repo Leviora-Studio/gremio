@@ -103,7 +103,7 @@ Nach Rückmeldung ging mit dem ersten Redesign zu viel vom ursprünglichen Chara
 - Kanban-Spalten mit feinem Rahmen auf hellem Slate.
 - „Dauerhaft gesperrt“ in Grün (bestätigt, eingefroren) statt Violett; das Schloss-Symbol unterscheidet es von Erfolgsmeldungen.
 
-**Aus dem Redesign (bleibt):** Kopfleiste mit Schnellsuche und Kontomenü, Brotkrumen und einheitlicher Seitenkopf, lucide-Icons statt Emojis, Zweispalten-Detailseiten, Einstellungsnavigation, kompaktere Abstände, Zustandsfarben mit fester Bedeutung, untere Tab-Leiste auf dem Handy.
+**Aus dem Redesign (bleibt):** Navigation mit Schnellsuche und Kontomenü (seit §13.3 als einklappbare Seitenleiste), Brotkrumen und einheitlicher Seitenkopf, lucide-Icons statt Emojis, Zweispalten-Detailseiten, Einstellungsnavigation, kompaktere Abstände, Zustandsfarben mit fester Bedeutung, untere Tab-Leiste auf dem Handy.
 
 Wo spätere Abschnitte dieses Dokuments davon abweichende Werte nennen, gilt dieser Abschnitt.
 
@@ -318,7 +318,7 @@ Flach wie vor dem Redesign: Karten, Buttons und Eingaben tragen den schlichten T
 | Popover, Dropdown, Menü, DatePicker, Toast | `lg` |
 | Modal, Bottom-Sheet | `xl` |
 
-**Z-Index-Skala:** Topbar 30 · Sidebar 40 · Dropdown/Popover 50 · Modal 60 · Live-Update-Hinweis 65 · Toast 70.
+**Z-Index-Skala:** mobile Kopfleiste 30 · Seitenleiste/untere Tab-Leiste 40 · Dropdown/Popover 50 · Modal 60 · Live-Update-Hinweis 65 · Toast 70.
 
 ### 3.8 Bewegung
 
@@ -348,7 +348,7 @@ Tailwind-Standard bleibt (`sm 640`, `md 768`, `lg 1024`, `xl 1280`, `2xl 1536`).
 |---|---|---|
 | Startseite | – | `House` |
 | Aufgaben | – | `ListChecks` |
-| Boards | – | `Columns3` |
+| Boards | – | `SquareKanban` |
 | Sitzungen | – | `CalendarDays` |
 | Finanzen | – | `ChartPie` |
 | Kassenbuch | – | `BookOpenText` |
@@ -389,34 +389,41 @@ Tailwind-Standard bleibt (`sm 640`, `md 768`, `lg 1024`, `xl 1280`, `2xl 1536`).
 
 ## 4. Layout- & Navigationskonzept
 
-### 4.1 App-Shell (intern, `/intern`, `/finanzen`, `/vorlagen`, `/admin`)
+### 4.1 App-Shell (intern, `/intern`, `/finanzen`, `/vorlagen`, `/admin`, `/archiv`)
 
 ```
-┌──────────────────────────────────────────────────────────────────────────┐
-│ ▣ Gremio  Startseite  Aufgaben  Boards  Sitzungen  Finanzen  …  [🔍] ◉ ▾ │ ← Kopfleiste 56px (sticky)
-│                                ‾‾‾‾‾‾                                    │
-├──────────────────────────────────────────────────────────────────────────┤
-│   Brotkrumen                                                             │
-│   PageHeader                                              [Aktionen]     │
-│   ──────────────────────────────────────────────────────────────────     │
-│   Inhalt (volle Breite, Seiten begrenzen über max-w-*)                   │
-└──────────────────────────────────────────────────────────────────────────┘
+┌──────────────┬──────────────────────────────────────────────┐
+│ ▣ Gremio     │ Brotkrumen                                   │
+│ [⌕ Suchen ⌘K]│ PageHeader                       [Aktionen]  │
+│ ⌂ Startseite │ ──────────────────────────────────────────── │
+│ ☑ Aufgaben   │ Inhalt (volle Höhe, Seiten begrenzen über    │
+│ Arbeit       │ max-w-*)                                     │
+│ ▥ Boards     │                                              │
+│ …            │                                              │
+│ ⇤ Einklappen │                                              │
+│ ◉ Name     ⇕ │                                              │
+└──────────────┴──────────────────────────────────────────────┘
+  224 px ausgeklappt · 56 px als Icon-Leiste
 ```
 
-**Kopfleiste** (`components/shell/TopBar.tsx`, ersetzt die Desktop-Hälfte von `Nav.tsx`; keine Seitenleiste):
+**Seitenleiste** (`components/shell/Sidebar.tsx`, ersetzt die frühere Kopfleiste `TopBar.tsx`):
 
-- Sichtbar ab `md`, 56 px hoch, `sticky top-0`, `bg-surface`, `border-b border-subtle`.
-- Links Logo (`/logo.png`, 28 px) + „Gremio“ 16/600.
-- Daneben **alle Bereiche nebeneinander in der bisherigen Reihenfolge:** Startseite · Aufgaben · Boards · Kassenbuch *(nur bei Zugriff)* · Sitzungen · Finanzen *(nur bei Zugriff)* · Inventar · Vorlagen *(Admin/Template-Verwalter)* · Admin Panel *(Admin)*. Reiner Text 14/500 `text-secondary`, Hover `text-primary`. **Aktiv:** `text-primary` mit 2-px-Unterstrich `bg-brand-600` an der Unterkante der Leiste, `aria-current="page"`. Reicht die Breite nicht, scrollt die Leiste horizontal (ohne Scrollbalken).
-- Rechts **Schnellsuche** (unter `lg` nur Lupe, ab `lg` „Suchen…“ mit `⌘K`/`Strg K`) und **Kontomenü** (Avatar, ab `xl` mit Anzeigename): „Mein Konto“, „Verbindungen“, Trenner, „Abmelden“ (`logoutAction`).
-- Die Befehlspalette (`components/shell/CommandPalette.tsx`) durchsucht clientseitig **nur bereits geladene Navigationsziele** (zugängliche Boards, Finanzübersichten, Kassenbücher, Inventare, Sitzungsbereiche, feste Seiten) und bietet Schnellaktionen. **Keine** Kartensuche und kein neuer Endpunkt.
-- **Brotkrumen** stehen im Seitenkopf (§13), nicht in der Kopfleiste.
+- Sichtbar ab `md`, `sticky top-0 h-screen`, `bg-surface`, `border-r border-subtle`. Es gibt auf dem Desktop **keine** Kopfleiste mehr; der Inhalt nutzt die volle Höhe.
+- Zwei Breiten: **ausgeklappt 224 px** (`14rem`) mit Beschriftungen und Gruppennamen, **eingeklappt 56 px** (`3.5rem`) als Icon-Leiste. Gruppen werden eingeklappt durch feine Trennlinien statt Namen getrennt. Breitenwechsel mit `duration-slow`.
+- Von oben nach unten: Logo + „Gremio“ → **Schnellsuche** (Feld „Suchen…“ mit `⌘K`/`Strg K`, eingeklappt nur Lupe) → **Bereiche** in Gruppen (ohne Name: Startseite, Aufgaben · Arbeit: Boards, Sitzungen · Finanzen: Finanzen *(nur bei Zugriff)*, Kassenbuch *(nur bei Zugriff)* · Ressourcen: Inventar, Archiv *(Admins/Archiv-Freigaben)* · Verwaltung: Vorlagen *(Admin/Template-Verwalter)*, Admin Panel *(Admin)*) → unten **Einklappen** und **Kontomenü** (Avatar + Name; „Mein Konto“, „Verbindungen“, Trenner, „Abmelden“).
+- Einträge 36 px hoch und lückenlos klickbar (der Link umfasst den 1-px-Abstand ober- und unterhalb, der Hintergrund liegt auf einem inneren Element; sonst flackert der Cursor beim Überfahren zwischen Pfeil und Hand), Icon 18 px, Text 14/500 `text-neutral-700`, Hover `bg-neutral-100`. **Aktiv:** `bg-selected text-brand-700`, Icon `text-brand-600`, `aria-current="page"`. Der mittlere Bereich scrollt bei geringer Fensterhöhe; Kopf und Fuß bleiben stehen.
+- **Eingeklappt** bleiben alle Beschriftungen als `sr-only` im Barrierefreiheitsbaum (gleiche zugänglichen Namen). Bei Mauszeiger und Tastaturfokus erscheint rechts ein Tooltip (dunkle Pille, `fixed`, damit der Scrollbereich ihn nicht abschneidet); das Kontomenü öffnet dann rechts neben dem Avatar, ausgeklappt oberhalb.
+- **Zustand:** reines Darstellungs-Cookie `gremio_sidebar` (`expanded`/`collapsed`, ein Jahr). Der Server liest es in `AppShell`, damit die Breite ohne Flackern stimmt. Ohne gespeicherte Wahl (`auto`) ist die Leiste unter `xl` eingeklappt und ab `xl` ausgeklappt, rein per CSS (`.app-sidebar[data-sidebar]` in `app/globals.css`).
+- Icons (§3.10): Boards `SquareKanban` (auch im Archiv), Kassenbuch `BookOpenText` (wie im Archiv), übrige wie bisher.
+- Die Befehlspalette (`components/shell/CommandPalette.tsx`) existiert genau einmal (in der Seitenleiste) und durchsucht clientseitig **nur bereits geladene Navigationsziele** (zugängliche Boards, Finanzübersichten, Kassenbücher, Inventare, Sitzungsbereiche, feste Seiten) und bietet Schnellaktionen. **Keine** Kartensuche und kein neuer Endpunkt. Der Mobilkopf öffnet dieselbe Instanz über das Fensterereignis `gremio:open-search`.
+- **Brotkrumen** stehen im Seitenkopf (§13).
+- Sticky-Elemente im Inhalt (Einstellungsnavigation, Admin-Navigation, Kartendetail-Seitenspalte, Report-Baukasten) kleben ab `lg` bei `top-6`; Sprungziele verwenden `scroll-mt-20 md:scroll-mt-6`, weil nur mobil eine Kopfleiste darüber liegt.
 
 **Hauptbereich:** `bg-app`, Inhalt in `<main id="main">` mit Seitenrändern aus §3.5. Ein „Zum Inhalt springen“-Link ist das erste fokussierbare Element.
 
 ### 4.2 Mobil (< `md`)
 
-- **Kopfleiste** 56 px: links Zurück-Pfeil (falls Unterseite) **oder** Logo, Mitte Seitentitel (16/600, einzeilig, gekürzt), rechts Avatar → Konto. Sticky, `bg-surface`, `border-b border-subtle`.
+- **Kopfleiste** 56 px: links Logo + „Gremio“, rechts Suche (Lupe, öffnet die Befehlspalette) und Avatar → Konto. Sticky, `bg-surface`, `border-b border-subtle`.
 - **BottomNav bleibt** in Form und Verhalten (inkl. Ausblenden bei offener Tastatur, Safe-Area). Neue Belegung: **Start · Aufgaben · Boards · Sitzungen · Mehr**. Finanzen und Kassenbuch wandern in „Mehr“ (Sitzungen sind für alle Nutzer verfügbar, Finanzen nur bedingt).
 - Tab: Icon 22 px, Label 11/600. Aktiv: Icon gefüllt dargestellt durch `text-brand-600` + 3-px-Pill-Indikator (24×3 px, `rounded-full bg-brand-600`) über dem Icon.
 - **Mehr-Sheet:** Bottom-Sheet (`rounded-t-2xl`, Griff 36×4 px), Inhalt = Navigationsgruppen als Liste (48 px Zeilenhöhe), unten Konto + Abmelden.
@@ -552,13 +559,13 @@ Alle Komponenten liegen unter `components/ui/`. Bestehende globale Klassen werde
 
 | Größe | Höhe | Padding | Text | Icon |
 |---|---|---|---|---|
-| `sm` | 32 px | `px-3` | 13/500 | 16 |
-| `md` (Standard) | 40 px | `px-4` | 14/500 | 16 |
+| `sm` | 28 px | `px-2.5` | 13/500 | 16 |
+| `md` (Standard) | 36 px | `px-3.5` | 14/500 | 16 |
 | `lg` | 48 px | `px-5` | 16/500 | 18 |
 
 - Gemeinsam: `inline-flex items-center justify-center gap-2 rounded-lg whitespace-nowrap transition-colors duration-[120ms] focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)] disabled:opacity-50 disabled:cursor-not-allowed`.
 - **Ladezustand:** `loading`-Prop ersetzt das führende Icon durch einen 16-px-Spinner (`Loader2` + `animate-spin`), Breite bleibt stabil, `aria-busy="true"`. `SubmitButton` nutzt das via `useFormStatus`.
-- **Mehrzeilige Buttons** (Sitzungsseite) bleiben erlaubt über `wrap`-Prop (`h-auto min-h-10 py-2 whitespace-normal text-left`).
+- **Mehrzeilige Buttons** (Sitzungsseite) bleiben erlaubt über `wrap`-Prop (`h-auto min-h-9 py-2 whitespace-normal text-left`).
 - Icon-only: `IconButton` (32/40 px quadratisch, `ghost` als Standard), immer `aria-label` + `title`.
 - Button-Reihenfolge in Dialogen und Formular-Fußzeilen: **Abbrechen links, Primär rechts**; mobil gestapelt, Primär oben.
 
@@ -903,6 +910,7 @@ Detailseite (§5.5).
   - TOP-Zeile (Raster `grid-cols-[2.5rem_3.5rem_1fr_auto]`): Griff (`GripVertical`, nur bei Hover/Fokus sichtbar, für Schreibende) · Nummer (`1`, `1.1`, `I`, mono 13/500, rechtsbündig) · Titel 14/500 + Zeile darunter (Vortragende · Art · Dauer, 12 muted; Badges Vertraulich/Finanzanträge) · rechts Zeit (`18:15`, tabular, 13 muted) + Status-Select kompakt. Unter-TOPs eingerückt (Nummer-Spalte versetzt), dünnere Trennlinie.
   - Vertagte/zurückgezogene TOPs: Status-Pill `danger` + Titel in `text-secondary` (kein Durchstreichen).
   - „Sonstiges“ ohne Griff, immer letzter öffentlicher Eintrag (Logik besteht).
+  - Haupt-TOPs mit Unter-TOPs haben links vom Titel einen Aufklapp-Pfeil (`ChevronRight`, aufgeklappt um 90° gedreht); eingeklappt zeigt die Meta-Zeile „· n Unter-TOPs ausgeblendet“ (klickbar). Über der Liste schaltet „Alle Unter-TOPs aus-/einblenden“ alle Gruppen. Standard ist aufgeklappt; der Zustand ist eine Anzeige-Vorliebe je Sitzung im Browser (`localStorage`), Zeiten und Ende zählen ausgeblendete Unter-TOPs weiter mit. Eigenständig dargestellte Unter-TOPs (Haupt-TOP nicht auf der Tagesordnung) klappen nicht weg.
   - Finanz-Unter-TOPs zeigen die Projektion kompakt: Antragsnummer (mono) · Antragsteller · Betrag rechts.
 - **Seitenleiste:** „Rund um die Sitzung“ (Ergebnisprotokoll mit Upload/Version, Unterlagen, Links) und die Einreichungs-Box (`bg-brand-50 rounded-xl p-4`, wie bisher, Text bleibt).
 - Mobil: Fakten-Leiste zweispaltig, Agenda-Zeilen zweizeilig (Nummer + Zeit oben, Titel darunter), Griff links bleibt.
@@ -927,7 +935,7 @@ Detailseite (§5.5).
 
 **Kassenbuch `/intern/kassenbuch/[id]`:**
 - PageHeader: Name + Badge Kalenderjahr („2026“, neutral). Aktionen: Primär „Buchung anlegen“; sekundär „Entwürfe {n}“ (CountPill, öffnet Modal `lg`); Mehr-Menü: Buchungstage nachtragen ({n}), Report, Exportieren, Einstellungen.
-- **Arbeitskorb** (ersetzt die Aufklapp-Stapel): Card mit Tabs als Warteschlangen, je mit CountPill — „Zu unterschreiben“ · „Vorgelegt“ · „Anweisung erteilt – offen“ · „Erledigt“ (für Bürokraft nur die letzten beiden, Logik unverändert). Einträge als Zeilen: Buchungs-/Antragsnummer (mono), Empfänger, Betrag rechts, Zustand-Badge, Alter („seit 3 Tagen“, 12 muted). Notfallmarkierte Einträge: Zeile `bg-danger-50`, Badge „Rücksprache erforderlich“ zuerst, Tab-CountPill in `danger`.
+- **Arbeitskorb** (`components/cashbook/QueueTiles.tsx`, ersetzt die Aufklapp-Stapel): kompakte Kacheln (ab `xl` vier in einer Reihe) mit Titel, CountPill und Pfeil — „Zur Unterschrift vorgelegt“ · „Zur Unterschrift vorliegend“ · „Anweisung erteilt“ · „Erledigte Anweisungen“ (für Bürokraft „Noch zu erledigende Anweisungen“ · „Erledigte Anweisungen“, Logik unverändert). Ein Klick öffnet die Einträge in einem zentrierten In-App-Dialog wie „Entwürfe“. Einträge als Zeilen: Buchungs-/Antragsnummer (mono), Empfänger, Betrag rechts, Zustand-Badge, Alter („seit 3 Tagen“, 12 muted). Notfallmarkierte Einträge: Zeile `bg-danger-50`, Badge „Rücksprache erforderlich“ zuerst, Tab-CountPill in `danger`.
 - **Hauptbuch** (LedgerTable, §6.6): Toolbar mit Text „Sortiert nach …“ links, rechts „Ansicht einstellen“ und Dichte. Spalten mono für Buchungsnummer/IBAN, Betrag rechts. Korrekturstände: Badge „Korrektur“ + Verweis „zu B-0003-2026“ (mono, Link). Summenzeile sticky unten (`sticky bottom-0 bg-neutral-50`).
 
 **Vorgang `/intern/kassenbuch/vorgang/[id]`:** Detailseite.
@@ -1225,13 +1233,13 @@ Danach werden `slate-*` → semantische Tokens, `green/emerald` → `success`, `
 
 Diese Punkte ersetzen die entsprechenden Vorgaben weiter oben.
 
-1. **Brotkrumen** stehen im Seitenkopf (`PageHeader`, `Breadcrumbs`) statt in der Topbar, weil nur die Seite die Namen ihrer Ressourcen kennt. Die Topbar enthält ausschließlich die Schnellsuche. Mobil zeigen die Brotkrumen nur den übergeordneten Eintrag als Zurück-Link.
+1. **Brotkrumen** stehen im Seitenkopf (`PageHeader`, `Breadcrumbs`), weil nur die Seite die Namen ihrer Ressourcen kennt. Mobil zeigen die Brotkrumen nur den übergeordneten Eintrag als Zurück-Link.
 2. **Untere Tab-Leiste:** Start · Aufgaben · Boards · Finanzen (nur bei Zugriff) · Mehr. Sitzungen und Kassenbuch liegen im Mehr-Sheet. Grund: gewohnte Belegung und die Browser-Tests erwarten den Finanzen-Tab bei 390 px.
-3. **Navigation oben statt seitlich:** Die Seitenleiste wurde nach Rückmeldung wieder durch eine Kopfleiste ersetzt; die Leiste oben war gewohnt und lässt dem Inhalt die volle Breite. Beschriftung und Reihenfolge wie vor dem Redesign („Admin Panel“). Die kompakteren Inhaltsbereiche (Einstellungsnavigation, dichtere Tabellen, Kopfbereiche) bleiben.
+3. **Navigation seitlich, einklappbar:** Nach erneuter Rückmeldung ersetzt eine einklappbare Seitenleiste die Kopfleiste (§4.1). Sie nimmt eingeklappt nur 56 px Breite und keine Höhe weg, gruppiert die Bereiche und zeigt aussagekräftige Icons; Beschriftungen („Admin Panel“ usw.) und Sichtbarkeitsregeln bleiben. Die kompakteren Inhaltsbereiche (Einstellungsnavigation, dichtere Tabellen, Kopfbereiche) bleiben.
 4. **Einstellungsbereiche** bleiben auch auf dem Desktop eingeklappt (`<details>`), weil Tests und Gewohnheit sie per Klick öffnen. Die Abschnittsnavigation öffnet und markiert den gewählten Bereich und zeigt Zustände (An/Aus, Anzahl). Board-Einstellungen bauen die Navigation explizit auf. Kassenbuch, Finanzübersicht, Inventar, Sitzungsbereich und Konto verwenden `AutoSettingsLayout`, das die Navigation aus den `data-settings-*`-Attributen der Bereiche (`CollapsibleSection` mit `id`, `group`, `status`, `hint`) erzeugt und bei Änderungen per MutationObserver aktualisiert.
 5. **Vorlagen** verwenden Reiter (`NavTabs`) statt eines Einstellungs-Layouts, da nur drei Bereiche existieren.
 6. **Schriften** werden per `@font-face` in `app/globals.css` geladen (getrennt nach `latin`/`latin-ext` mit `unicode-range`), nicht über `next/font/local`.
-7. **Eingabefelder** sind auch mobil 40 px hoch (passend zu den Buttons); die 16-px-Schrift gegen iOS-Zoom bleibt.
+7. **Eingabefelder** sind wie die Buttons 36 px hoch (auch Auswahlfelder und DatePicker, `rounded-md`), kleine Buttons 28 px; Labels 13/500. Die 16-px-Schrift gegen iOS-Zoom bleibt mobil. Grund: Rückmeldung „kompakter, professioneller“. Überschriften `h1`–`h3` sind global um −0,011 em gesperrt, Seitentitel zusätzlich `tracking-tight`. Das Admin Panel nutzt eine 12-rem-Bereichsnavigation mit 32-px-Einträgen.
 8. **PDF-Erzeugung:** HTML/CSS-Templates, gerendert mit Chromium über `playwright-core` (Apache-2.0), statt eines reinen pdf-lib-Layoutmoduls; dadurch echte Typografie (Kerning, Umbruch, wiederholte Tabellenköpfe). `@pdf-lib/fontkit` entfällt. Struktur: `lib/pdf-render/` (Renderer, Dokument-Tokens, Zusammensetzen mit gestempelter Kopf-/Fußzeile, generierte Schrift-Einbettung). Fallback auf die bisherigen pdf-lib-Generatoren, falls Chromium fehlt. Text der TOP-Nummern bleibt ein zusammenhängender Textlauf, damit Suche und Textextraktion „TOP 1: Titel“ finden.
 9. **Rückmeldungen:** Ein globaler `Toaster` (`components/ui/Toaster.tsx`, im Root-Layout) zeigt flüchtige Bestätigungen (z. B. „Link kopiert“, „Token kopiert“). Ergebnisse von Server Actions bleiben inline neben dem auslösenden Formular, weil Tests und Bildschirmleser sie dort erwarten. Autosave zeigt einheitlich `SaveState` (Karteneditor, Haushaltsplan) mit den bisherigen Texten. Schalter verwenden die CSS-Klasse `.switch` auf nativen Checkboxen, damit Formulardaten und Server Actions unverändert bleiben. Tabellen (Board-Tabelle, Kassenbuch) bieten eine lokal gespeicherte Dichte-Umschaltung (`useDensity`/`DensityToggle`). Routen erhalten bewusst keine `loading.tsx`: Eine Suspense-Grenze lässt Next.js vor `notFound()`/`redirect()` mit Status 200 streamen, die HTTP-Status 404 und Weiterleitungen sind aber Teil der Zugriffsgrenzen. Einstellungsnavigationen rendern ihre Beschriftungen als generierten Inhalt mit `aria-label`, damit Bereichsnamen im Seitentext eindeutig bleiben.
 10. **Neue Abhängigkeiten** (alle mit AGPL-3.0 vereinbar): `lucide-react` (ISC), `playwright-core` (Apache-2.0), `qrcode` (MIT); Schriften IBM Plex (SIL OFL 1.1). Das Docker-Image installiert Debian-`chromium`.

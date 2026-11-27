@@ -43,7 +43,7 @@ export function CollapsibleSection({
       data-settings-section={title}
       data-settings-group={group}
       data-settings-hint={hint != null ? String(hint) : undefined}
-      className={`collapsible card scroll-mt-20 ${tone === "danger" ? "border-danger-200" : ""} ${className ?? ""}`}
+      className={`collapsible card scroll-mt-20 md:scroll-mt-6 ${tone === "danger" ? "border-danger-200" : ""} ${className ?? ""}`}
       {...(defaultOpen ? { open: true } : {})}
     >
       {/* Padding liegt auf dem summary → die ganze (eingeklappte) Box ist klickbar. */}

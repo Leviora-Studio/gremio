@@ -94,6 +94,12 @@
   :focus:not(:focus-visible) {
     outline: none;
   }
+  /* Überschriften leicht enger gesetzt — ruhiger, hochwertiger Satz. */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.011em;
+  }
   a {
     text-underline-offset: 3px;
     text-decoration-thickness: 1px;
@@ -121,11 +127,11 @@
 }
 
 @layer components {
-  /* Einheitliche Höhe (h-10) für alle Buttons — verhindert unruhige Größen.
+  /* Einheitliche Höhe (h-9, 36 px) für alle Buttons — verhindert unruhige Größen.
      Varianten gemäß DESIGN.md §6.1; die Klassennamen bleiben für die
      schrittweise Migration erhalten. */
   .btn {
-    @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-md px-4 text-sm font-medium transition-[color,background-color,border-color,box-shadow] duration-fast ease-out focus:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3.5 text-sm font-medium transition-[color,background-color,border-color,box-shadow] duration-fast ease-out focus:outline-none focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
     @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800;
@@ -149,15 +155,15 @@
   }
   /* Nach den Varianten definiert, damit die kleine Größe tatsächlich greift. */
   .btn-sm {
-    @apply h-8 px-3 text-small;
+    @apply h-7 gap-1 px-2.5 text-small;
   }
 
   /* Eingaben/Selects mit gleicher Höhe wie Buttons für saubere Reihen. */
   .input {
-    @apply w-full rounded-md border border-strong bg-surface px-3 py-2 text-sm text-primary shadow-sm transition-[border-color,box-shadow] duration-fast ease-out placeholder:text-disabled focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:border-subtle disabled:bg-neutral-50 disabled:text-secondary aria-[invalid=true]:border-danger-600 aria-[invalid=true]:focus:border-danger-600;
+    @apply w-full rounded-md border border-strong bg-surface px-2.5 py-1.5 text-sm text-primary shadow-sm transition-[border-color,box-shadow] duration-fast ease-out placeholder:text-disabled focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:border-subtle disabled:bg-neutral-50 disabled:text-secondary aria-[invalid=true]:border-danger-600 aria-[invalid=true]:focus:border-danger-600;
   }
   .label {
-    @apply mb-1 block text-sm font-medium text-neutral-700;
+    @apply mb-1 block text-small font-medium text-neutral-700;
   }
   .card {
     @apply rounded-lg border border-subtle bg-surface shadow-sm;
@@ -184,7 +190,7 @@
    „enabled:input“), was einen ungültigen Selektor erzeugt. */
 select.input,
 input.input:not([type="file"]) {
-  height: 2.5rem;
+  height: 2.25rem;
 }
 
 /* Horizontal scrollbare Leisten (Reiter, Segmente, Chips) ohne sichtbaren Balken. */
@@ -228,5 +234,55 @@ details.collapsible[open] > summary .chev {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* App-Seitenleiste (DESIGN.md §4.1): 56-px-Icon-Leiste oder 224 px ausgeklappt.
+   data-sidebar="auto" (keine gespeicherte Wahl) klappt erst ab xl aus. Beschriftungen
+   bleiben eingeklappt als sr-only im Barrierefreiheitsbaum. */
+.app-sidebar {
+  width: 3.5rem;
+  transition: width var(--duration-slow) var(--ease-out);
+}
+.app-sidebar[data-sidebar="expanded"] {
+  width: 14rem;
+}
+.app-sidebar[data-sidebar="collapsed"] .sb-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+.app-sidebar[data-sidebar="collapsed"] .sb-expanded-only,
+.app-sidebar[data-sidebar="expanded"] .sb-collapsed-only {
+  display: none !important;
+}
+@media (min-width: 1280px) {
+  .app-sidebar[data-sidebar="auto"] {
+    width: 14rem;
+  }
+  .app-sidebar[data-sidebar="auto"] .sb-collapsed-only {
+    display: none !important;
+  }
+}
+@media (max-width: 1279.98px) {
+  .app-sidebar[data-sidebar="auto"] .sb-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+  .app-sidebar[data-sidebar="auto"] .sb-expanded-only {
+    display: none !important;
   }
 }

@@ -6,12 +6,12 @@ import {
   BookOpenText,
   CalendarDays,
   ChartPie,
-  Columns3,
   House,
   LayoutTemplate,
   ListChecks,
   Package,
   ShieldCheck,
+  SquareKanban,
   type LucideIcon,
 } from "lucide-react";
 import { Icon, type IconSize } from "@/components/ui/Icon";
@@ -20,7 +20,7 @@ import type { NavKey } from "./nav-items";
 export const NAV_ICONS: Record<NavKey, LucideIcon> = {
   home: House,
   tasks: ListChecks,
-  boards: Columns3,
+  boards: SquareKanban,
   meetings: CalendarDays,
   finance: ChartPie,
   cashbook: BookOpenText,

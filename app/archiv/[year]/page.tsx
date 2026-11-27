@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookOpenText, ChartPie, Columns3, FolderOpen, type LucideIcon } from "lucide-react";
+import { BookOpenText, ChartPie, FolderOpen, SquareKanban, type LucideIcon } from "lucide-react";
 import { archivedYears } from "@/lib/fiscal-years";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Icon } from "@/components/ui/Icon";
@@ -43,7 +43,7 @@ export default async function ArchiveYearPage({ params }: { params: Promise<{ ye
         meta={<span>Gesperrt und archiviert · nur lesend</span>}
       />
       <div className="grid gap-5 lg:grid-cols-3">
-        <Folder icon={Columns3} title="Antragsboards" items={year.boards.map((b) => ({ href: `/intern/board/${b.id}`, name: b.name }))} />
+        <Folder icon={SquareKanban} title="Antragsboards" items={year.boards.map((b) => ({ href: `/intern/board/${b.id}`, name: b.name }))} />
         <Folder icon={BookOpenText} title="Kassenbücher" items={year.accounts.flatMap((a) => a.cashbook ? [{ href: `/intern/kassenbuch/${a.cashbook.id}`, name: a.cashbook.name, hint: a.accountName }] : [])} />
         <Folder icon={ChartPie} title="Finanzübersichten" items={year.accounts.flatMap((a) => a.financeBoard ? [{ href: `/finanzen/${a.financeBoard.id}`, name: a.financeBoard.name, hint: a.accountName }] : [])} />
       </div>

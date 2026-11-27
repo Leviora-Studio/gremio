@@ -277,7 +277,7 @@ export default async function AntragDetailPage({
       {/* Seitenleiste: Status, Sitzung, Herkunft, Buchungen; der Hinweis zur
           dauerhaften Sperre steht zuletzt. Auf großen Bildschirmen scrollt sie
           eigenständig, damit untere Bereiche ohne Ende der linken Spalte erreichbar sind. */}
-      <aside className="space-y-4 lg:sticky lg:top-20 lg:order-2 lg:-mr-2 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:overscroll-contain lg:pb-2 lg:pr-2" aria-label="Kartendetails">
+      <aside className="space-y-4 lg:sticky lg:top-6 lg:order-2 lg:-mr-2 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:overscroll-contain lg:pb-2 lg:pr-2" aria-label="Kartendetails">
       {!card.lockedAt && <CardLockControls statusId={card.statusId} cardId={card.id} locked={false} pending={board.isApplicationBoard && !!statuses.find(s => s.id === card.statusId)?.isLockColumn} canEdit={canMove} />}
       <section className="card divide-y divide-subtle text-sm">
         <div className="space-y-2 p-4">

@@ -48,7 +48,7 @@ export function FilterableList({
       {filtered.length === 0 ? (
         <p className="rounded-lg border border-dashed border-strong px-5 py-8 text-center text-sm text-muted">{emptyText}</p>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {filtered.map((it) => (
             <div key={it.key}>{it.element}</div>
           ))}

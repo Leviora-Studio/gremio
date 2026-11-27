@@ -9,7 +9,7 @@ export function CashbookArchiveSettings({bookId,initial,bookingExample}:{bookId:
  const [enabled,setEnabled]=useState(initial.enabled),[ncUrl,setUrl]=useState(initial.ncUrl),[ncUsername,setUsername]=useState(initial.ncUsername),[ncPassword,setPassword]=useState(""),[targetFolder,setFolder]=useState(initial.targetFolder);
  const [pending,start]=useTransition(),[message,setMessage]=useState<{error?:string;success?:string}>({});const router=useRouter();
  const dirty=enabled!==initial.enabled||ncUrl!==initial.ncUrl||ncUsername!==initial.ncUsername||!!ncPassword||targetFolder!==initial.targetFolder;
- return <section id="bereich-nextcloud" data-settings-section="Nextcloud-Archivierung" data-settings-group="Integrationen" data-live-refresh-dirty={dirty} data-live-refresh-block={dirty||pending} className="card scroll-mt-20 space-y-4 p-5">
+ return <section id="bereich-nextcloud" data-settings-section="Nextcloud-Archivierung" data-settings-group="Integrationen" data-live-refresh-dirty={dirty} data-live-refresh-block={dirty||pending} className="card scroll-mt-20 md:scroll-mt-6 space-y-4 p-5">
   <h2 className="text-lg font-semibold">Nextcloud-Archivierung</h2>
   <p className="text-sm leading-relaxed text-slate-600">Die Archivierung beginnt erst, wenn der Buchungstag eingetragen ist. Dann werden der Buchungsbeleg und alle Unterlagen archiviert. Später ergänzte Ergebnisprotokolle werden nacharchiviert. Der Auftrag bleibt bei Fehlern oder einem Serverabbruch erhalten und wird erneut versucht.</p>
   <label className="flex items-center gap-3 text-sm font-medium"><input type="checkbox" className="switch" checked={enabled} onChange={e=>setEnabled(e.target.checked)} disabled={pending}/>Archivierung für dieses Kassenbuch aktiv</label>

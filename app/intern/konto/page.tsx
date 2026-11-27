@@ -93,7 +93,7 @@ export default async function KontoPage() {
       </div>
 
       <AutoSettingsLayout>
-      <section id="bereich-profil" data-settings-section="Profil & Passwort" data-settings-group="Konto" className="card scroll-mt-20 p-6">
+      <section id="bereich-profil" data-settings-section="Profil & Passwort" data-settings-group="Konto" className="card scroll-mt-20 md:scroll-mt-6 p-6">
         <h2 className="mb-1 text-lg font-semibold text-primary">Profil & Passwort</h2>
         <p className="mb-4 text-sm text-slate-500">
           Anzeigename, Profilbild und Passwort werden zentral über dein
@@ -113,7 +113,7 @@ export default async function KontoPage() {
         </div>
       </section>
 
-      <div id="bereich-zertifikat" data-settings-section="Signatur-Zertifikat" data-settings-group="Signatur" className="scroll-mt-20">
+      <div id="bereich-zertifikat" data-settings-section="Signatur-Zertifikat" data-settings-group="Signatur" className="scroll-mt-20 md:scroll-mt-6">
       <CertificateSettings
         cert={
           user.certP12Enc
@@ -132,19 +132,19 @@ export default async function KontoPage() {
 
       </div>
 
-      <div id="bereich-unterschrift" data-settings-section="Unterschriftsbild" data-settings-group="Signatur" className="scroll-mt-20">
+      <div id="bereich-unterschrift" data-settings-section="Unterschriftsbild" data-settings-group="Signatur" className="scroll-mt-20 md:scroll-mt-6">
       <SignatureSettings
         hasSignature={!!user.signaturePath}
         version={user.signaturePath ?? ""}
       />
       </div>
 
-      <section id="bereich-verbindungen" data-settings-section="Verbundene Anwendungen" data-settings-group="Zugänge" className="card scroll-mt-20 p-6">
+      <section id="bereich-verbindungen" data-settings-section="Verbundene Anwendungen" data-settings-group="Zugänge" className="card scroll-mt-20 md:scroll-mt-6 p-6">
         <h2 className="mb-2 text-lg font-semibold text-primary">Verbundene Anwendungen</h2>
         <p className="mb-4 text-sm text-slate-500">Verbinde KI-Anwendungen über MCP und verwalte ihre Rechte und freigegebenen Boards.</p>
         <a className="btn-secondary" href="/intern/konto/verbindungen">Verbindungen verwalten</a>
       </section>
-      <div id="bereich-api-tokens" data-settings-section="API-Tokens" data-settings-group="Zugänge" className="scroll-mt-20">
+      <div id="bereich-api-tokens" data-settings-section="API-Tokens" data-settings-group="Zugänge" className="scroll-mt-20 md:scroll-mt-6">
       <ApiTokens tokens={tokens} boards={boardOptions} baseUrl={baseUrl} />
       </div>
       </AutoSettingsLayout>

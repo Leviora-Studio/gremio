@@ -15,10 +15,14 @@ function normalize(value: string) {
   return value.toLocaleLowerCase("de-DE").normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
 
+/** Opens the single palette instance from elsewhere (mobile header). */
+export const OPEN_SEARCH_EVENT = "gremio:open-search";
+
 /**
  * Quick navigation (⌘K / Strg K), DESIGN.md §4.1. Searches only navigation
  * targets that the layout already loaded for the current user; no card search
- * and no extra endpoint.
+ * and no extra endpoint. Rendered once (in the sidebar); its trigger adapts to
+ * the expanded sidebar and the icon rail.
  */
 export function CommandPalette({ entries }: { entries: PaletteEntry[] }) {
   const router = useRouter();
@@ -38,8 +42,13 @@ export function CommandPalette({ entries }: { entries: PaletteEntry[] }) {
         setOpen((value) => !value);
       }
     };
+    const onOpen = () => setOpen(true);
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    window.addEventListener(OPEN_SEARCH_EVENT, onOpen);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener(OPEN_SEARCH_EVENT, onOpen);
+    };
   }, []);
 
   useEffect(() => {
@@ -97,12 +106,13 @@ export function CommandPalette({ entries }: { entries: PaletteEntry[] }) {
         ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-9 w-9 items-center justify-center gap-2 rounded-lg border border-subtle bg-surface text-small lg:w-52 lg:justify-start lg:px-3 text-muted shadow-xs transition-colors duration-fast hover:border-strong hover:text-secondary focus-visible:shadow-focus focus-visible:outline-none"
+        className="flex h-9 w-full items-center gap-3 whitespace-nowrap rounded-md border border-subtle bg-neutral-50 px-[11px] text-sm text-muted transition-colors duration-fast hover:border-strong hover:text-secondary focus-visible:shadow-focus focus-visible:outline-none"
         aria-label="Schnellsuche öffnen"
+        data-sidebar-tip={`Suchen (${mac ? "⌘K" : "Strg K"})`}
       >
-        <Icon icon={Search} />
-        <span className="hidden flex-1 text-left lg:block">Suchen…</span>
-        <kbd className="hidden rounded border border-subtle bg-neutral-50 px-1.5 tabular-nums text-2xs font-medium text-muted lg:inline">{mac ? "⌘K" : "Strg K"}</kbd>
+        <Icon icon={Search} size={16} />
+        <span className="sb-expanded-only flex-1 text-left">Suchen…</span>
+        <kbd className="sb-expanded-only rounded border border-subtle bg-surface px-1.5 tabular-nums text-2xs font-medium text-muted">{mac ? "⌘K" : "Strg K"}</kbd>
       </button>
       {open &&
         createPortal(

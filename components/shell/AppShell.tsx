@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Leviora Studio
 
 import Link from "next/link";
+import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import type { User } from "@/lib/db/schema";
 import { accessibleCashbooks } from "@/lib/cashbook/access";
@@ -13,7 +14,9 @@ import { sortByUserBoardOrder } from "@/lib/board-order";
 import { Avatar } from "@/components/Avatar";
 import { BottomNav } from "@/components/BottomNav";
 import { CommandPalette } from "./CommandPalette";
-import { TopBar } from "./TopBar";
+import { MobileSearchButton } from "./MobileSearchButton";
+import { Sidebar } from "./Sidebar";
+import { SIDEBAR_COOKIE, parseSidebarMode } from "./sidebar-mode";
 import { navGroups, type NavContext, type PaletteEntry } from "./nav-items";
 import { isArchiveReader } from "@/lib/archive-access";
 
@@ -22,8 +25,8 @@ function avatarUrl(user: User): string | null {
 }
 
 /**
- * Internal application frame (DESIGN.md §4.1/§4.2): header with all areas
- * from md, compact mobile header and the bottom tab bar below md.
+ * Internal application frame (DESIGN.md §4.1/§4.2): collapsible sidebar from md,
+ * compact mobile header and the bottom tab bar below md.
  * Loads only navigation data the user can already access.
  */
 export async function AppShell({ user, children }: { user: User; children: ReactNode }) {
@@ -41,6 +44,7 @@ export async function AppShell({ user, children }: { user: User; children: React
     hasArchive: await isArchiveReader(user),
   };
   const displayName = user.name?.trim() || user.username;
+  const sidebarMode = parseSidebarMode((await cookies()).get(SIDEBAR_COOKIE)?.value);
 
   const palette: PaletteEntry[] = [
     ...navGroups(context).flatMap((group) =>
@@ -57,27 +61,38 @@ export async function AppShell({ user, children }: { user: User; children: React
   ];
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen md:flex">
       <a
         href="#main"
         className="sr-only z-toast rounded-lg bg-surface px-4 py-2 text-sm font-medium text-primary shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Zum Inhalt springen
       </a>
-      <TopBar context={context} displayName={displayName} avatarSrc={avatarUrl(user)} search={<CommandPalette entries={palette} />} />
-      <header className="sticky top-0 z-topbar flex h-14 items-center justify-between border-b border-subtle bg-surface px-4 md:hidden">
-        <Link href="/intern" className="flex items-center gap-2 text-base font-semibold text-primary">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="Gremio Logo" className="h-7 w-auto" />
-          <span>Gremio</span>
-        </Link>
-        <Link href="/intern/konto" aria-label="Konto" className="rounded-full focus-visible:shadow-focus focus-visible:outline-none">
-          <Avatar username={displayName} src={avatarUrl(user)} size={32} />
-        </Link>
-      </header>
-      <main id="main" className="w-full px-4 pb-28 pt-6 md:px-6 md:pb-12 xl:px-8">
-        {children}
-      </main>
+      <Sidebar
+        context={context}
+        displayName={displayName}
+        avatarSrc={avatarUrl(user)}
+        initialMode={sidebarMode}
+        search={<CommandPalette entries={palette} />}
+      />
+      <div className="min-w-0 flex-1">
+        <header className="sticky top-0 z-topbar flex h-14 items-center justify-between gap-2 border-b border-subtle bg-surface px-4 md:hidden">
+          <Link href="/intern" className="flex items-center gap-2 text-base font-semibold text-primary">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="Gremio Logo" className="h-7 w-auto" />
+            <span>Gremio</span>
+          </Link>
+          <div className="flex items-center gap-1">
+            <MobileSearchButton />
+            <Link href="/intern/konto" aria-label="Konto" className="rounded-full focus-visible:shadow-focus focus-visible:outline-none">
+              <Avatar username={displayName} src={avatarUrl(user)} size={32} />
+            </Link>
+          </div>
+        </header>
+        <main id="main" className="w-full px-4 pb-28 pt-6 md:px-6 md:pb-12 xl:px-8">
+          {children}
+        </main>
+      </div>
       <BottomNav
         hasCashbook={context.hasCashbook}
         hasFinance={context.hasFinance}

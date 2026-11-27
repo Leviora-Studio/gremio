@@ -547,7 +547,7 @@ function CategorySelect({
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          className="flex min-h-10 w-full items-center justify-between gap-2 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-left text-sm shadow-sm focus:outline-none focus-visible:border-brand-500 focus-visible:shadow-focus"
+          className="flex min-h-9 w-full items-center justify-between gap-2 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-left text-sm shadow-sm focus:outline-none focus-visible:border-brand-500 focus-visible:shadow-focus"
         >
           <span className="flex flex-wrap gap-1">
             {selectedOpts.length ? (

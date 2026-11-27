@@ -29,11 +29,11 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <header className={`mb-6 ${className ?? ""}`}>
+    <header className={`mb-5 ${className ?? ""}`}>
       {breadcrumbs && breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} className="mb-2" />}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1 className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 break-words text-2xl font-bold text-primary">
+          <h1 className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 break-words text-2xl font-bold tracking-tight text-primary">
             <span className="min-w-0 break-words">{title}</span>
             {badges}
           </h1>
@@ -42,7 +42,7 @@ export function PageHeader({
         </div>
         {actions && <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0 sm:justify-end">{actions}</div>}
       </div>
-      {tabs && <div className="mt-5">{tabs}</div>}
+      {tabs && <div className="mt-4">{tabs}</div>}
     </header>
   );
 }

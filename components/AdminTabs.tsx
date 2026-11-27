@@ -67,7 +67,7 @@ export function AdminTabs() {
   const pathname = usePathname() ?? "";
   const isActive = (item: { href: string; exact?: boolean }) => (item.exact ? pathname === item.href : pathname.startsWith(item.href));
   return (
-    <nav aria-label="Admin-Bereiche" className="lg:sticky lg:top-20">
+    <nav aria-label="Admin-Bereiche" className="lg:sticky lg:top-6">
       <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
         {groups.flatMap((group) => group.items).map((item) => {
           const active = isActive(item);
@@ -77,7 +77,7 @@ export function AdminTabs() {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={clsx(
-                "inline-flex h-8 shrink-0 items-center rounded-md border px-3 text-small font-medium",
+                "inline-flex h-7 shrink-0 items-center rounded-md border px-2.5 text-small font-medium",
                 active ? "border-brand-600 bg-brand-600 text-white" : "border-strong bg-surface text-neutral-700",
               )}
             >
@@ -86,11 +86,11 @@ export function AdminTabs() {
           );
         })}
       </div>
-      <div className="hidden space-y-5 lg:block">
+      <div className="hidden space-y-4 lg:block">
         {groups.map((group) => (
           <div key={group.label}>
-            <div className="mb-1 px-2.5 text-xs font-medium text-muted">{group.label}</div>
-            <ul className="space-y-0.5">
+            <div className="mb-0.5 px-2.5 text-xs font-medium text-muted">{group.label}</div>
+            <ul>
               {group.items.map((item) => {
                 const active = isActive(item);
                 return (
@@ -99,7 +99,7 @@ export function AdminTabs() {
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={clsx(
-                        "flex h-[34px] items-center rounded-lg px-2.5 text-sm transition-colors duration-fast",
+                        "flex h-8 items-center rounded-md px-2.5 text-sm transition-colors duration-fast",
                         active ? "bg-brand-50 font-semibold text-brand-700" : "font-medium text-neutral-700 hover:bg-neutral-100 hover:text-primary",
                       )}
                     >

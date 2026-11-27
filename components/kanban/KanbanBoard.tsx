@@ -384,7 +384,7 @@ export function KanbanBoard({
             )}
             {showOverdueFilter && (
               <label className={clsx(
-                "inline-flex h-10 shrink-0 cursor-pointer select-none items-center gap-2 rounded-md border px-3.5 text-sm font-medium shadow-sm transition-colors duration-fast",
+                "inline-flex h-9 shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-md border px-3 text-sm font-medium shadow-sm transition-colors duration-fast",
                 fOverdue ? "border-danger-200 bg-danger-50 text-danger-800" : "border-strong bg-surface text-neutral-700 hover:bg-neutral-50",
               )}>
                 <input
@@ -512,7 +512,7 @@ function Column({
       ref={setNodeRef}
       data-status-id={status.id}
       className={clsx(
-        "flex w-[296px] shrink-0 flex-col rounded-lg p-2 transition-[background-color,box-shadow] duration-fast md:max-h-[calc(100vh-15rem)]",
+        "flex w-[296px] shrink-0 flex-col rounded-lg p-2 transition-[background-color,box-shadow] duration-fast md:max-h-[calc(100vh-11.5rem)]",
         isOver ? "border border-brand-300 bg-brand-50/70" : "border border-subtle bg-neutral-100/70",
       )}
     >
