@@ -244,7 +244,7 @@ async function emptyBoardBlockers(list: Board[], reader: Pick<typeof db, "select
   return problems;
 }
 
-/** Why an application board can no longer be removed from its year (empty list = removable). */
+/** Why a year application board can no longer be deleted (empty list = deletable). */
 export async function yearBoardRemovalBlockers(yearId: number, boardId: number, reader: Pick<typeof db, "select" | "execute"> = db): Promise<string[]> {
   const [year] = await reader.select().from(fiscalYears).where(eq(fiscalYears.id, yearId));
   if (!year) return ["Das Haushaltsjahr ist nicht verfügbar."];
@@ -255,19 +255,19 @@ export async function yearBoardRemovalBlockers(yearId: number, boardId: number, 
 }
 
 /**
- * Removes a still completely empty application board from its open year. Created and
+ * Deletes a still completely empty application board of an open year ("Board löschen"). Created and
  * assigned boards alike are deleted permanently (year boards belong to the system, so
  * there is no previous owner to hand it back to), including columns, fields and grants.
  */
 export async function removeYearBoard(user: User, yearId: number, boardId: number, confirmation: unknown) {
-  requireActiveAdmin(user); requireWord(confirmation, REMOVE_WORD);
+  requireActiveAdmin(user); requireWord(confirmation, DELETE_YEAR_WORD);
   if (!validId(yearId) || !validId(boardId)) throw new FiscalYearError("Ungültige Auswahl.");
   await db.transaction(async tx => {
     await lockOpenYear(tx, yearId);
     const [board] = await tx.select().from(boards).where(and(activeRows.boards, eq(boards.id, boardId), eq(boards.fiscalYearId, yearId))).for("update");
     if (!board) throw new FiscalYearError("Das Antragsboard gehört nicht zu diesem Haushaltsjahr.");
     const problems = await yearBoardRemovalBlockers(yearId, boardId, tx);
-    if (problems.length) throw new FiscalYearError(`Das Antragsboard kann nicht mehr aus dem Jahr entfernt werden, weil es nicht mehr leer ist:\n${problems.join("\n")}`);
+    if (problems.length) throw new FiscalYearError(`Das Antragsboard kann nicht mehr gelöscht werden, weil es nicht mehr leer ist:\n${problems.join("\n")}`);
     await tx.delete(boards).where(eq(boards.id, boardId));
   });
 }

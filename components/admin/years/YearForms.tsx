@@ -130,13 +130,13 @@ export function RemoveYearBoardButton({ yearId, boardId, boardName, year }: { ye
   return (
     <ConfirmButton
       action={(confirmation) => removeYearBoardAction(yearId, boardId, confirmation ?? "")}
-      label="Aus dem Jahr entfernen"
+      label="Board löschen"
       className="btn-secondary btn-sm"
-      title={`Antragsboard „${boardName}“ aus ${year} entfernen`}
+      title={`Antragsboard „${boardName}“ (${year}) löschen`}
       message="Das Antragsboard wird endgültig gelöscht, einschließlich Spalten, Feldern, Freigaben und Einstellungen. Das gilt auch für ein zugeordnetes vorhandenes Board. Das geht nur, solange es noch vollständig leer ist: keine Karten (auch nicht im Papierkorb), kein Anweisungsformular und kein öffentliches Formular, das darauf leitet."
-      confirmLabel="Endgültig entfernen"
+      confirmLabel="Endgültig löschen"
       confirmClassName="btn-danger"
-      requireTyped="ENTFERNEN"
+      requireTyped="LÖSCHEN"
     />
   );
 }

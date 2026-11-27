@@ -62,7 +62,7 @@ export async function removeYearAccountAction(yearId: number, accountId: number,
 
 export async function removeYearBoardAction(yearId: number, boardId: number, confirmation: string): Promise<YearState> {
   const user = await requireAdmin();
-  return run(yearId, async () => { await removeYearBoard(user, yearId, boardId, confirmation); return "Leeres Antragsboard aus dem Jahr entfernt."; });
+  return run(yearId, async () => { await removeYearBoard(user, yearId, boardId, confirmation); return "Leeres Antragsboard gelöscht."; });
 }
 
 export async function assignBoardToYearAction(yearId: number, _previous: YearState, data: FormData): Promise<YearState> {
