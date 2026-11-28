@@ -1,5 +1,40 @@
 # Gremio
 
+### Antragsportal für Finanzanträge (Migrationen 0121–0122)
+
+Das Modul „Finanzanträge-Formular“ nimmt Anträge nur noch über einen geführten
+Assistenten an (`/antrag/neu`). Antragstellende laden zuerst den
+Studierendenausweis hoch, erhalten einen **Entwurfslink** (30 Tage ab letzter
+Änderung gültig) und füllen dann Angaben, Veranstaltung, Kostenaufstellung,
+Anlage A (Kauf auf Rechnung mit Produktlink und Vergleichsangeboten ab der je
+Standort einstellbaren Grenze) und Anlage B (Kauf auf Quittung mit Bankdaten) aus.
+Gremio erzeugt daraus ein gebündeltes, **gesiegeltes** Antrags-PDF, das sich nach
+der Einreichung nie mehr ändert. Der alte Upload-Weg des Finanzmoduls und dessen
+öffentliche API sind entfernt.
+
+Betrieb:
+
+- **Chromium ist Voraussetzung** für Antrags-PDF, Bescheid und Entwurfslink-PDF
+  (kein pdf-lib-Ersatzweg). Ohne Chromium schlagen Vorschau und PDF-Erzeugung mit
+  einer Meldung fehl; eingereichte Anträge werden vom Hintergrundauftrag nachgeholt.
+- **Siegelzertifikat** vor dem Start unter Admin → „Antragssiegel“ erzeugen
+  (RSA 3072, 10 Jahre) oder als .p12 hochladen. Ohne Zertifikat werden Anträge
+  ungesiegelt angenommen; ein Nachsiegeln ist nicht möglich. Schlüssel und
+  Passwort liegen mit `ENCRYPTION_KEY` verschlüsselt in der Datenbank.
+  Fingerabdrücke und die Prüffunktion stehen öffentlich unter `/antragssiegel`.
+- Ein Hintergrundlauf wiederholt ausstehende PDF-Aufträge alle zwei Minuten und
+  löscht abgelaufene Entwürfe samt Ausweisdatei täglich ab 03:00 Uhr (Europe/Berlin).
+- Antragsboards brauchen **vollständige Pflichtspalten** (Sperrspalte, Abgelehnt
+  als Sperrspalte, Zurückgezogen, Verfallen, Zahlungen abgeschlossen sowie
+  Quittungsquelle und -ziel). Bestandsboards zeigen einen Hinweis; bis zur
+  Zuordnung sind Portal-Routing, Rückzug, Änderungseinreichung und Jahresabschluss
+  gesperrt. `npm run db:seed` legt die Vorlage „Antragsboard“ für neue Installationen
+  mit vorbelegten Rollen an.
+- Vor dem Produktivbetrieb: Finanzordnung um die Einreichung über das Portal
+  ergänzen und den Link zur Datenschutzerklärung im Finanzanträge-Formular eintragen.
+
+Details: `CLAUDE.md` (Abschnitt „Antragsportal“) und `docs/ANTRAGSPORTAL_PLAN.md`.
+
 ### V5-Arbeitsstand: Buchungsbelege, Sitzungsverknüpfung und Reportstudio
 
 Kassenbücher erhalten datumsabhängige Buchungsbelege, erweiterte Buchungsnummern,

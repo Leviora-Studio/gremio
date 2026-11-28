@@ -7,7 +7,7 @@ export function maskHiddenCardFields<T extends object>(value: T, visible: Readon
   const fields: Record<string, string[]> = {
     applicant: ["applicant"], submitter_email: ["submitterEmail"], budget_title: ["budgetTitle"], number: ["number"],
     creator: ["creatorUserId", "creator"], assignee: ["assigneeUserIds", "assignees"],
-    deadline: ["deadline"], meeting: ["meeting"], decision_ref: ["decisionRef"],
+    deadline: ["deadline"], meeting: ["meeting"], event_date: ["eventDate"], decision_ref: ["decisionRef"],
     instruction_date: ["instructionDate"], transfer_date: ["transferDate"],
     requested_amount: ["requestedAmount"], approved_amount: ["approvedAmount"],
     actual_amount: ["actualAmount"], priority: ["priorityId"],

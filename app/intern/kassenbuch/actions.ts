@@ -18,6 +18,8 @@ import { PDF_MIME } from "@/lib/constants";
 import { readPdfFields } from "@/lib/pdf-edit";
 import type { CashbookConfig, CashbookRole } from "@/lib/cashbook-types";
 import { requireCashbook, requireCashbookEntry } from "@/lib/cashbook/access";
+import { cashbookCandidates } from "@/lib/cashbook/projection";
+import { currentVersion, versionPayload } from "@/lib/application-portal/versions";
 import { saveCashbookConfig, saveCashbookDraft, saveCashbookGrant, transitionCashbook, correctCashbookEntry, markCashbookInstructionIncorrect, activity } from "@/lib/cashbook/service";
 import { replaceInstructionFiles, removeReplacedInstructions } from "@/lib/cashbook/instruction-files";
 import { generateCashbookPdf, signCashbookPdf, prepareSecondCashbookSignature, storeCashbookFile } from "@/lib/cashbook/files";
@@ -117,4 +119,19 @@ export async function trashCashbookAction(id:number,confirmation?:string,cashboo
  const user=await requireAdmin();
  try{await moveToTrash(user,"cashbook",id,confirmation,{cashbookName});}catch(error){return {error:error instanceof Error&&!("cause" in error)?error.message:"Verschieben in den Papierkorb fehlgeschlagen."};}
  refresh();revalidatePath("/admin/kassenbuecher");revalidatePath("/admin/papierkorb");redirect("/intern/kassenbuch");
+}
+
+/**
+ * Antragsportal: Überweisungsdaten (nur Kontoinhaber, IBAN, Bank) aus Anlage B der
+ * aktuellen Fassung. Nur für Anträge, die in diesem Kassenbuch auswählbar sind.
+ */
+export async function annexBPayeeAction(bookId: number, cardId: number): Promise<{ holder?: string; iban?: string; bank?: string; error?: string }> {
+  const user = await requireUser();
+  const { book } = await requireCashbook(user, bookId, "write");
+  const candidate = (await cashbookCandidates(user, book)).find((entry) => entry.id === cardId);
+  if (!candidate) return { error: "Dieser Antrag ist in diesem Kassenbuch nicht auswählbar." };
+  const version = await currentVersion(cardId);
+  const payee = version ? versionPayload(version).payee : null;
+  if (!payee) return { error: "Dieser Antrag hat keine Überweisungsdaten aus Anlage B." };
+  return { holder: payee.holder, iban: payee.iban, bank: payee.bank };
 }

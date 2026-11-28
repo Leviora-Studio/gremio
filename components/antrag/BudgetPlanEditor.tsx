@@ -11,11 +11,13 @@ import { Select } from "@/components/Select";
 import { saveBudgetPlanAction } from "@/app/intern/card/[id]/budget-plan-actions";
 import { MAX_BUDGET_POSITIONS } from "@/lib/card-budget";
 import { type BudgetPlanAllocation, type BudgetPlanDraft, parseBudgetPlan } from "@/lib/card-budget-plan";
-import { centsToInput, formatCents } from "@/lib/money";
+import { centsToInput, formatCents, parseEuroToCents } from "@/lib/money";
 import type { AccountOption } from "@/lib/accounts";
 
-export function BudgetPlanEditor({ cardId, initial, revision, readOnly, locked, accounts, defaultAccountId, budgetCatalogs = {}, planYear }: {
+export function BudgetPlanEditor({ cardId, initial, revision, readOnly, locked, accounts, defaultAccountId, budgetCatalogs = {}, planYear, approvedTotal = null }: {
   cardId:number; initial:BudgetPlanAllocation[]; revision:number; readOnly:boolean; locked:boolean;
+  /** Antragsportal: Summe der genehmigten Beträge; Abweichungen werden rot angezeigt, aber nicht verhindert. */
+  approvedTotal?:number|null;
   accounts:AccountOption[]; defaultAccountId:number|null; budgetCatalogs?:AccountBudgetCatalogs;
   /** Haushaltsjahr der Einplanung: Jahr der verknüpften Sitzung, sonst Eingangsjahr. */
   planYear?:number;
@@ -81,7 +83,10 @@ export function BudgetPlanEditor({ cardId, initial, revision, readOnly, locked, 
       </li>)}
     </ol> : <p className="rounded-lg border border-dashed border-subtle p-4 text-sm text-muted">Noch keine Haushaltstitel eingeplant.</p>;
   }
+  const draftTotal = rows.reduce((sum, row) => sum + (parseEuroToCents(row.amount) ?? 0), 0);
+  const comparison = (planned:number) => approvedTotal == null ? null : <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm"><span className="text-secondary">Genehmigt gesamt: <strong className="tabular-nums text-primary">{formatCents(approvedTotal)}</strong></span><span className={planned !== approvedTotal ? "font-semibold text-red-700" : "text-secondary"}>Eingeplant gesamt: <strong className="tabular-nums">{formatCents(planned)}</strong>{planned !== approvedTotal ? " – weicht vom genehmigten Betrag ab" : ""}</span></p>;
   const editor = <fieldset disabled={saving} className="min-w-0 space-y-4">
+    {comparison(draftTotal)}
     {rows.map((row,index)=><div key={index} className="min-w-0 space-y-4 rounded-lg border border-subtle bg-white p-4">
       <div className="flex items-center justify-between gap-3">
         <h4 className="text-sm font-semibold">Position {index+1}</h4>
@@ -107,6 +112,7 @@ export function BudgetPlanEditor({ cardId, initial, revision, readOnly, locked, 
     </div>
     {planYear!=null&&<p className="text-sm text-secondary">Haushaltsjahr {planYear} (Jahr der verknüpften Sitzung, sonst Eingangsjahr). Die Einplanung erscheint in der Finanzübersicht des gewählten Kontos für dieses Jahr.</p>}
     {summary(initial)}
+    {!open&&comparison(total)}
     {(!open||locked)&&!readOnly&&<button type="button" className="btn-secondary" onClick={()=>locked?setStartCorrection(true):begin()}>{locked?"Korrektureintrag anlegen":"Haushaltstitel einplanen"}</button>}
     {open&&!readOnly&&!locked&&<div className="space-y-4">{editor}{actions}</div>}
     {message&&!open&&<p role={error?"alert":"status"} className={`whitespace-pre-wrap text-sm ${error?"text-red-700":"text-secondary"}`}>{message}</p>}

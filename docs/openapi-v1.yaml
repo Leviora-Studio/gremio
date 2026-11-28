@@ -87,6 +87,10 @@ paths:
                 confirm:
                   const: true
                 expectedStatusId: *a1
+                acknowledgeUnsigned:
+                  const: true
+                  description: "Antragsportal: Sperren trotz noch nicht signiertem Antragsbescheid ausdrücklich
+                    bestätigen."
       responses:
         "200":
           description: Erfolgreich.
@@ -1784,6 +1788,7 @@ components:
               - assignee
               - deadline
               - meeting
+              - event_date
               - decision_ref
               - instruction_date
               - transfer_date

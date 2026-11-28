@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 
+import { listTemplateOptions } from "@/lib/board-template-options";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, asc, eq, gt, inArray, isNull } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { activeRows } from "@/lib/trash-visibility";
-import { boardStatuses, boardTemplates, boards, cashbooks, financeBoards, financeTemplates, fiscalYears } from "@/lib/db/schema";
+import { boardStatuses, boards, cashbooks, financeBoards, financeTemplates, fiscalYears } from "@/lib/db/schema";
 import { getAccounts } from "@/lib/accounts";
 import { fiscalYearDeletionBlockers, fiscalYearOverview, movableEntries, openCardsOfBoard, yearAccountRemovalBlockers, yearBoardRemovalBlockers } from "@/lib/fiscal-years";
 import { formatCents } from "@/lib/money";
@@ -41,7 +42,6 @@ export default async function AdminYearPage({ params }: { params: Promise<{ id: 
   const freeFinances = archived ? [] : await db.select({ id: financeBoards.id, name: financeBoards.name }).from(financeBoards)
     .where(and(activeRows.financeBoards, isNull(financeBoards.accountId), isNull(financeBoards.closedAt))).orderBy(asc(financeBoards.name));
   const financeTemplateRows = await db.select({ id: financeTemplates.id, name: financeTemplates.name }).from(financeTemplates).where(activeRows.financeTemplates).orderBy(asc(financeTemplates.name));
-  const boardTemplateRows = await db.select({ id: boardTemplates.id, name: boardTemplates.name }).from(boardTemplates).where(activeRows.boardTemplates).orderBy(asc(boardTemplates.name));
   const freeBoards = archived ? [] : await db.select({ id: boards.id, name: boards.name }).from(boards)
     .where(and(activeRows.boards, eq(boards.isApplicationBoard, true), isNull(boards.fiscalYearId), isNull(boards.inventoryBoardId), isNull(boards.closedAt))).orderBy(asc(boards.name));
 
@@ -125,7 +125,7 @@ export default async function AdminYearPage({ params }: { params: Promise<{ id: 
         )}
         {!archived && <p className="text-xs text-slate-500">Ein Antragsboard lässt sich sperren, wenn alle Karten in „Zahlungen abgeschlossen“, „Verfallen“ oder „Abgelehnt“ stehen (Board-Einstellungen → Sperrspalten und Abschlussspalten) und sein Papierkorb leer ist. Offene Karten können unten in ein Antragsboard eines anderen Jahres übertragen werden. Die erlaubten Konten wählst du in den Board-Einstellungen unter „Konten“.</p>}
         {!archived && <AssignBoardForm yearId={year.id} boards={freeBoards} />}
-        {!archived && <CreateApplicationBoardForm templates={boardTemplateRows} fiscalYearId={year.id} />}
+        {!archived && <CreateApplicationBoardForm templates={await listTemplateOptions()} fiscalYearId={year.id} />}
       </section>
 
       {!archived && (

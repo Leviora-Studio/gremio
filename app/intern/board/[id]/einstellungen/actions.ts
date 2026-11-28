@@ -3,6 +3,8 @@
 
 "use server";
 
+import { receiptsActive } from "@/lib/application-board-roles";
+import { triggerViolationMessage } from "@/lib/db-errors";
 import { deleteConfirmationError } from "@/lib/confirmation";
 import { moveToTrash } from "@/lib/trash";
 import { activeRows } from "@/lib/trash-visibility";
@@ -204,6 +206,8 @@ export async function deleteStatusAction(
           "Spalte enthält Karten oder ist Ziel eines Standorts bzw. eines Feedback-Bereichs. Bitte zuerst leeren bzw. Routing umstellen.",
       };
     }
+    const roleMessage = triggerViolationMessage(err);
+    if (roleMessage) return { error: roleMessage };
     throw err;
   }
   rev(boardId);
@@ -284,8 +288,9 @@ export async function setResubmitStatusAction(
   _prev: State,
   formData: FormData,
 ): Promise<State> {
-  await requireBoardSettingsAccess(boardId);
+  const { board } = await requireBoardSettingsAccess(boardId);
   const id = await validBoardStatus(boardId, formData.get("statusId"));
+  if (board.isApplicationBoard && id != null && id === board.withdrawnStatusId) return { error: "Die Spalte „Zurückgezogen“ kann keine Nachreichungsspalte sein." };
   await db.update(boards).set({ resubmitStatusId: id }).where(eq(boards.id, boardId));
   rev(boardId);
   return { success: "Gespeichert." };
@@ -310,8 +315,12 @@ export async function setReceiptToStatusAction(
   _prev: State,
   formData: FormData,
 ): Promise<State> {
-  await requireBoardSettingsAccess(boardId);
+  const { board } = await requireBoardSettingsAccess(boardId);
   const id = await validBoardStatus(boardId, formData.get("statusId"));
+  if (board.isApplicationBoard && receiptsActive(board)) {
+    if (id == null) return { error: "Auf Antragsboards muss eine Quittungs-Zielspalte festgelegt sein." };
+    if (id === board.withdrawnStatusId) return { error: "Die Spalte „Zurückgezogen“ kann keine Quittungsspalte sein." };
+  }
   await db
     .update(boards)
     .set({ receiptToStatusId: id })

@@ -40,6 +40,7 @@ test("limited board managers need live write access, can change only delegated s
   const [owner, writer, groupWriter, reader, outsider, coowner, admin] = people;
   const [board, normal] = await db.insert(s.boards).values([{ name: "Application", ownerId: owner.id, isApplicationBoard: true }, { name: "Normal", ownerId: owner.id }]).returning();
   const [status] = await db.insert(s.boardStatuses).values({ boardId: board.id, name: "Incoming" }).returning();
+  const [rejectedColumn, withdrawnColumn, expiredColumn] = await db.insert(s.boardStatuses).values([{ boardId: board.id, name: "Rejected", position: 1 }, { boardId: board.id, name: "Withdrawn", position: 2 }, { boardId: board.id, name: "Expired", position: 3 }]).returning();
   const [group] = await db.insert(s.groups).values({ name: `manager-group-${randomUUID()}` }).returning();
   const [finance] = await db.insert(s.financeBoards).values({ ownerId: owner.id, name: "Manager test" }).returning();
   const [cashbook] = await db.insert(s.cashbooks).values({ ownerId: owner.id, name: "Manager test", config: defaultCashbookConfig }).returning();
@@ -80,7 +81,7 @@ test("limited board managers need live write access, can change only delegated s
     ];
     for (const attempt of denied) await assert.rejects(attempt, /not-found/);
     assert.ok((await api.settings.renameStatusAction(board.id, status.id, {}, form({ name: "Accepted" }))).success);
-    const locks = form({ completedStatusId: String(status.id) }); locks.append("statusId", String(status.id));
+    const locks = form({ completedStatusId: String(status.id), rejectedStatusId: String(rejectedColumn.id), withdrawnStatusId: String(withdrawnColumn.id), expiredStatusId: String(expiredColumn.id) }); locks.append("statusId", String(status.id)); locks.append("statusId", String(rejectedColumn.id));
     assert.ok((await api.locks.saveLockColumnsAction(board.id, {}, locks)).success);
     assert.ok((await api.email.saveBoardEmailRuleAction(board.id, status.id, {}, form({ recipients: "synthetic@example.org", enabled: "on" }))).success);
     await api.settings.addAccessUserAction(board.id, form({ userId: String(outsider.id), accessLevel: "read" }));
@@ -90,9 +91,14 @@ test("limited board managers need live write access, can change only delegated s
     assert.ok((await api.settings.setDefaultAccountAction(board.id, {}, form())).success);
     assert.ok((await api.settings.setArchiveConfigAction(board.id, {}, form())).success);
     assert.match((await api.settings.testArchiveAction(board.id, {}, form())).error, /Verbindung speichern/);
-    for (const action of ["setResubmitStatusAction", "setReceiptFromStatusAction", "setReceiptToStatusAction", "setArchiveTriggerAction"]) {
+    for (const action of ["setResubmitStatusAction", "setArchiveTriggerAction"]) {
       assert.ok((await api.settings[action](board.id, {}, form())).success, action);
     }
+    // Pflichtspalten (Antragsportal): Quittungsquelle und -ziel lassen sich nicht leeren, aber delegiert setzen.
+    assert.match((await api.settings.setReceiptFromStatusAction(board.id, {}, form())).error, /Quittungen/);
+    assert.match((await api.settings.setReceiptToStatusAction(board.id, {}, form())).error, /Quittungs-Zielspalte/);
+    assert.ok((await api.settings.setReceiptFromStatusAction(board.id, {}, form({ statusIds: String(status.id) }))).success);
+    assert.ok((await api.settings.setReceiptToStatusAction(board.id, {}, form({ statusId: String(status.id) }))).success);
     for (const action of ["setDoneColumnAction", "setInstructionTriggerAction", "setTransferTriggerAction"]) {
       assert.ok((await api.settings[action](board.id, {}, form({ statusId: String(status.id) }))).error, action);
     }

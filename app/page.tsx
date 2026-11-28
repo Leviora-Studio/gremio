@@ -11,6 +11,8 @@ import { listPublicLocations } from "@/lib/public-application-submission";
 import {getApplicationModuleState} from "@/lib/application-form-modules";
 import { PublicAntragForm } from "@/components/PublicAntragForm";
 import { PublicNav } from "@/components/PublicNav";
+import { PortalStart } from "@/components/portal/PortalStart";
+import { listPortalLocations } from "@/lib/application-portal/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -33,8 +35,9 @@ export default async function Home() {
         <h1 className="text-2xl font-bold text-primary">Antrag einreichen</h1>
       </div>
       <p className="mb-8 mt-2 max-w-prose text-base text-secondary">
-        Reiche hier deinen Antrag ein. Nach dem Absenden erhältst du einen Link,
-        über den du den Status verfolgen kannst.
+        {moduleState.activeModule === "finance"
+          ? "Stelle hier deinen Finanzantrag. Du kannst jederzeit unterbrechen und später mit deinem Entwurfslink weitermachen."
+          : "Reiche hier deinen Antrag ein. Nach dem Absenden erhältst du einen Link, über den du den Status verfolgen kannst."}
       </p>
 
       {docs.length > 0 && (
@@ -56,13 +59,15 @@ export default async function Home() {
           </ul>
         </div>
       )}
-      {enabled.length === 0 ? (
+      {moduleState.activeModule === "finance" ? (
+        <PortalStart available={(await listPortalLocations()).length > 0} />
+      ) : enabled.length === 0 ? (
         <div className="card px-6 py-10 text-center text-sm text-muted">
           Aktuell ist keine Antragstellung möglich.
         </div>
       ) : (
         <div className="card p-5 sm:p-7">
-          <PublicAntragForm locations={enabled} guard={guard} financeModule={moduleState.activeModule==="finance"} />
+          <PublicAntragForm locations={enabled} guard={guard} financeModule={false} />
         </div>
       )}
 

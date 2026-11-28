@@ -28,14 +28,19 @@ const PRIORITIES: { label: string; color: string }[] = [
 ];
 
 // --- Board-Template "Antragsboard" -----------------------------------------
-const ANTRAGSBOARD_COLUMNS: { name: string; isArchiveTrigger?: boolean }[] = [
-  { name: "Eingegangen" },
+// Mit vorbelegten Spaltenrollen für Antragsboards (Pflichtspalten, Migration 0121).
+type SeedColumn = { name: string; isArchiveTrigger?: boolean; isLockColumn?: boolean; isReceiptTrigger?: boolean; allowsAmendment?: boolean; role?: "rejected" | "withdrawn" | "expired" | "completed" | "receipt_target" | "resubmit" };
+const ANTRAGSBOARD_COLUMNS: SeedColumn[] = [
+  { name: "Eingegangen", allowsAmendment: true },
+  { name: "Warten auf Nachreichung", role: "resubmit" },
   { name: "Geplant für Sitzung" },
-  { name: "Abgelehnt" },
-  { name: "Warten auf Nachreichung" },
-  { name: "Angenommen" },
-  { name: "Quittungen erhalten" },
-  { name: "Anweisung erfolgt", isArchiveTrigger: true },
+  { name: "Angenommen", isLockColumn: true, isReceiptTrigger: true },
+  { name: "Abgelehnt", isLockColumn: true, role: "rejected" },
+  { name: "Quittungen erhalten", role: "receipt_target" },
+  { name: "Anweisung erfolgt" },
+  { name: "Zahlungen abgeschlossen", role: "completed" },
+  { name: "Verfallen", role: "expired" },
+  { name: "Zurückgezogen", role: "withdrawn" },
 ];
 
 async function seedLocations() {
@@ -89,6 +94,10 @@ async function seedAntragsboardTemplate() {
       name: c.name,
       position: i,
       isArchiveTrigger: !!c.isArchiveTrigger,
+      isLockColumn: !!c.isLockColumn,
+      isReceiptTrigger: !!c.isReceiptTrigger,
+      allowsAmendment: !!c.allowsAmendment,
+      role: c.role ?? null,
     })),
   );
   console.log(

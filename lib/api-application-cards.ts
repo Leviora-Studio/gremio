@@ -9,13 +9,13 @@ import { db } from "@/lib/db";
 import { cardBudgetPlans } from "@/lib/db/schema";
 import { resolveApiCard } from "@/lib/api-access";
 import { apiError, readApiJson } from "@/lib/api";
-import { lockApplicationCard } from "@/lib/card-lock";
+import { lockApplicationCard, LockGateError } from "@/lib/card-lock";
 import { CardFrozenError } from "@/lib/card-freeze";
 import { writeBudgetPlan } from "@/lib/card-budget-plan-db";
 import { BudgetPlanError } from "@/lib/card-budget-plan";
 import { MAX_AMOUNT_CENTS } from "@/lib/money";
 
-export const lockCardSchema = z.object({ confirm: z.literal(true), expectedStatusId: z.number().int().positive().max(2147483647) }).strict();
+export const lockCardSchema = z.object({ confirm: z.literal(true), expectedStatusId: z.number().int().positive().max(2147483647), acknowledgeUnsigned: z.literal(true).optional() }).strict();
 export const budgetPlanWriteSchema = z.object({
   revision: z.number().int().min(0).max(2147483646),
   allocations: z.array(z.object({ accountId: z.number().int().positive().max(2147483647).nullable().optional(), amountCents: z.number().int().min(0).max(MAX_AMOUNT_CENTS), budgetTitle: z.string().min(1).max(200) }).strict()).max(100),
@@ -31,9 +31,10 @@ export async function lockCardApi(req: Request, id: string) {
   const parsed = lockCardSchema.safeParse(body.body);
   if (!parsed.success) return apiError(400, "Die dauerhafte Sperre muss ausdrücklich bestätigt werden; expectedStatusId ist erforderlich.");
   try {
-    await lockApplicationCard(r.ctx.user, r.card.id, parsed.data.expectedStatusId);
+    await lockApplicationCard(r.ctx.user, r.card.id, parsed.data.expectedStatusId, { acknowledgeUnsigned: parsed.data.acknowledgeUnsigned === true });
     return NextResponse.json({ ok: true });
-  } catch {
+  } catch (error) {
+    if (error instanceof LockGateError) return apiError(409, error.message);
     return apiError(409, "Sperren nicht möglich. Aktives Antragsboard, Schreibzugriff und aktuelle Sperrspalte prüfen.");
   }
 }

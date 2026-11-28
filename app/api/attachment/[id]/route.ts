@@ -4,6 +4,7 @@
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
 import { readFile } from "node:fs/promises";
+import { verifyStoredApplicationPdf } from "@/lib/application-portal/verify";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { cards, attachments } from "@/lib/db/schema";
@@ -55,6 +56,8 @@ export async function GET(
   } catch {
     return new Response("Datei fehlt", { status: 404 });
   }
+  // Antragsportal: gesiegelte Antrags-PDFs und Bescheide gegen ihre Prüfsumme prüfen.
+  if (!(await verifyStoredApplicationPdf(att.id, buf))) return new Response("Die Datei ist beschädigt oder wurde verändert. Bitte die Administration informieren.", { status: 409 });
 
   return new Response(new Uint8Array(buf), {
     headers: {

@@ -85,6 +85,11 @@ const nextConfig = {
         source,
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       })),
+      // Antragsportal: Der Entwurfslink ist geheim (Token im Pfad) und darf nie als Referrer
+      // an verlinkte Shops oder Vergleichsangebote gehen.
+      { source: "/antrag/entwurf/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }, { key: "Cache-Control", value: "private, no-store" }] },
+      // Die PDF-Vorschau wird im Assistenten eingebettet (nur gleiche Origin).
+      { source: "/antrag/entwurf/:token/vorschau", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'" }, { key: "X-Frame-Options", value: "SAMEORIGIN" }] },
     ];
   },
 };

@@ -28,6 +28,9 @@ export const ATTACHMENT_KINDS = [
   "annex_b",
   "student_card",
   "other",
+  // Antragsportal: Antragsbescheid und frühere Antragsfassungen (Migration 0122).
+  "decision",
+  "previous_version",
 ] as const;
 export type AttachmentKind = (typeof ATTACHMENT_KINDS)[number];
 
@@ -54,6 +57,8 @@ export const ATTACHMENT_KIND_LABELS: Record<AttachmentKind, string> = {
   annex_b: "Anlage B",
   student_card: "Studierendenausweis",
   other: "Weitere Dateien",
+  decision: "Antragsbescheid",
+  previous_version: "Frühere Fassung",
 };
 
 // Pro Board konfigurierbare Kartenfelder (Sichtbarkeit). Titel, Erstellungs-
@@ -71,6 +76,7 @@ export const CARD_FIELD_KEYS = [
   "assignee",
   "deadline",
   "meeting",
+  "event_date",
   "decision_ref",
   "instruction_date",
   "transfer_date",
@@ -119,6 +125,7 @@ export const CARD_FIELD_LABELS: Record<CardFieldKey, string> = {
   assignee: "Zugewiesen zu",
   deadline: "Deadline",
   meeting: "Sitzung",
+  event_date: "Veranstaltungsdatum",
   decision_ref: "Beschlussreferenz",
   priority: "Priorität",
   account: "Konto",

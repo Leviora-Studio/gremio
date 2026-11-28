@@ -30,7 +30,7 @@ export function attachmentTrashContext(value: unknown): AttachmentTrashContext {
 /** The caller already holds the card lock and checks its live write/field rights.
  * Snapshot the complete metadata and remove only the live reference atomically.
  * File bytes remain at their original path throughout the retention period. */
-export async function stageAttachmentTrash(tx: Tx, cardId: number, attachmentId: number, userId: number) {
+export async function stageAttachmentTrash(tx: Tx, cardId: number, attachmentId: number, userId: number | null) {
   const card = await requireMutableCard(tx, cardId);
   const [stored] = await tx.select({ file: attachments, uploadedAt: sql<string>`${attachments.uploadedAt}::text` }).from(attachments).where(and(eq(attachments.id, attachmentId), eq(attachments.cardId, cardId))).for("update");
   const file = stored?.file;

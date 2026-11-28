@@ -36,7 +36,7 @@ export type CashbookFile = {
     path: string;
     mime: string;
     sha256: string;
-    kind: "application" | "annex_a" | "annex_b" | "receipt" | "form" | "prepared" | "signed" | "voucher" | "protocol";
+    kind: "application" | "decision" | "annex_a" | "annex_b" | "receipt" | "form" | "prepared" | "signed" | "voucher" | "protocol";
     sourceMeetingId?: number;
     sourceProtocolId?: number;
     signatureDetails?: { place: string; date: string; userId: number };

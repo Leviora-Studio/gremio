@@ -186,7 +186,12 @@ export type SubmissionOptions<T> = {
  * Grund mit 409 ab.
  */
 export type PublicApplicationLocation = {id:number;name:string;attachmentFields?:string[];requiredAttachmentFields?:string[]};
-export async function listPublicLocations():Promise<PublicApplicationLocation[]> {
+/**
+ * Das Modul „finance“ nimmt Anträge ausschließlich über das Antragsportal an
+ * (docs/ANTRAGSPORTAL_PLAN.md); seine Standorte erscheinen hier nur für das Portal
+ * (`includeFinance`), nicht im bisherigen Formular und nicht in der öffentlichen API.
+ */
+export async function listPublicLocations(options:{includeFinance?:boolean}={}):Promise<PublicApplicationLocation[]> {
  const rows=await db.select({id:locations.id,name:locations.name,module:locations.module,boardId:boards.id,attachmentFields:boards.attachmentFields}).from(locations)
  .innerJoin(applicationFormModules,and(eq(applicationFormModules.id,1),eq(applicationFormModules.activeModule,locations.module)))
  .innerJoin(boardStatuses,trashAnd(activeRows.boardStatuses, and(eq(boardStatuses.id,locations.targetStatusId),eq(boardStatuses.boardId,locations.targetBoardId))))
@@ -195,6 +200,7 @@ export async function listPublicLocations():Promise<PublicApplicationLocation[]>
  const fieldRows=rows.length?await db.select({boardId:boardCardFields.boardId,key:boardCardFields.fieldKey}).from(boardCardFields).where(and(inArray(boardCardFields.boardId,rows.map(row=>row.boardId)),eq(boardCardFields.visible,true))):[];
  const result:PublicApplicationLocation[]=[];
  for(const row of rows){
+  if(row.module==='finance'&&!options.includeFinance)continue;
   const allowed=row.module==='finance'&&row.attachmentFields!=null?APPLICATION_FILE_SLOTS.filter(slot=>row.attachmentFields!.includes(slot.field)):APPLICATION_FILE_SLOTS;
   const required=['applicant','submitter_email',...allowed.filter(slot=>slot.required).map(slot=>slot.field)];
   const visible=fieldRows.filter(field=>field.boardId===row.boardId);
@@ -283,6 +289,15 @@ export async function submitPublicApplication<T = never>(
             .limit(1)
         )[0]
       : undefined;
+  // Finanzanträge werden ausschließlich über das Antragsportal gestellt.
+  if (location?.module === "finance") {
+    return {
+      ok: false,
+      reason: "location",
+      message: "Finanzanträge werden ausschließlich über das Antragsportal gestellt.",
+      issues: [{ field: "locationId", message: "Finanzanträge werden ausschließlich über das Antragsportal gestellt." }],
+    };
+  }
   if (
     !location ||
     !location.enabled ||

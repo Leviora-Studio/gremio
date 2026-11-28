@@ -111,6 +111,7 @@ export type CardValues = {
   assigneeUserIds: number[];
   deadline: string | null;
   meeting: string | null;
+  eventDate: string | null;
   decisionRef: string | null;
   instructionDate: string | null;
   transferDate: string | null;
@@ -195,6 +196,11 @@ export async function saveCardAction(
     if (values.deadline && !isValidDate(values.deadline))
       return { ok: false, error: "Deadline ist kein gültiges Datum (JJJJ-MM-TT)." };
     update.deadline = values.deadline || null;
+  }
+  if (visible.has("event_date") && "eventDate" in values) {
+    if (values.eventDate && !isValidDate(values.eventDate))
+      return { ok: false, error: "Veranstaltungsdatum ist kein gültiges Datum (JJJJ-MM-TT)." };
+    update.eventDate = values.eventDate || null;
   }
   if (board.isApplicationBoard && "meeting" in values) return {ok:false,error:"Bitte eine Sitzung aus dem Sitzungsbereich verknüpfen."};
   if (visible.has("meeting") && "meeting" in values) {

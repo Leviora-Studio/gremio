@@ -60,6 +60,9 @@ import { getFeedbackByCardId } from "@/lib/public-feedback-submission";
 import { deleteCardAction, deleteCommentAction } from "./actions";
 import { isCardAttachmentVisible } from "@/lib/card-attachment-visibility";
 import { instructionTemplateVersion } from "@/lib/instruction-form";
+import { loadReview } from "@/lib/application-portal/review";
+import { ApplicationReviewPanel } from "@/components/portal/ApplicationReviewPanel";
+import { History, Undo2 } from "lucide-react";
 
 function fmt(d: Date) {
   return formatDateTime(d, "medium");
@@ -241,6 +244,9 @@ export default async function AntragDetailPage({
     .where(trashAnd(activeRows.cardActivity, eq(cardActivity.cardId, card.id)))
     .orderBy(desc(cardActivity.createdAt), desc(cardActivity.id));
 
+  const review = board.isApplicationBoard ? await loadReview(card) : null;
+  const portalPdfIds = new Set(review?.versions.map((entry) => entry.pdf?.id).filter((id): id is number => id != null) ?? []);
+  const amendmentUnseen = !!card.amendedAt && (!card.amendmentSeenAt || card.amendmentSeenAt < card.amendedAt);
   const currentStatus = statuses.find(s => s.id === card.statusId);
   const pendingLock = board.isApplicationBoard && !card.lockedAt && !!currentStatus?.isLockColumn;
   const boardArchived = await isFiscalYearArchived(board.fiscalYearId);
@@ -255,6 +261,8 @@ export default async function AntragDetailPage({
           {card.lockedAt && <Badge tone="locked" icon={Lock}>Dauerhaft gesperrt</Badge>}
           {pendingLock && <Badge tone="danger" icon={LockKeyhole}>Sperre ausstehend</Badge>}
           {card.resubmittedAt && <Badge tone="warning" icon={FilePlus2}>Nachgereicht</Badge>}
+          {card.withdrawnAt && <Badge tone="danger" icon={Undo2}>Zurückgezogen</Badge>}
+          {amendmentUnseen && <Badge tone="brand" icon={History}>Neue Fassung</Badge>}
           {feedback && <Badge icon={MessageSquareText}>Feedback</Badge>}
         </>}
         meta={<>
@@ -285,7 +293,7 @@ export default async function AntragDetailPage({
           <div>
             {canMove || statuses.some(status => officeCanMove(officeMoveRules, card.statusId, status.id)) ? <StatusSelect
               cardId={card.id}
-              statuses={statuses.filter(status => canMove || status.id === card.statusId || officeCanMove(officeMoveRules, card.statusId, status.id)).filter(status => status.id === card.statusId || !bookings.length || (status.id !== board.expiredStatusId && status.id !== board.rejectedStatusId)).map((s) => ({ id: s.id, name: s.name }))}
+              statuses={statuses.filter(status => canMove || status.id === card.statusId || officeCanMove(officeMoveRules, card.statusId, status.id)).filter(status => status.id === card.statusId || !bookings.length || (status.id !== board.expiredStatusId && status.id !== board.rejectedStatusId && status.id !== board.withdrawnStatusId)).map((s) => ({ id: s.id, name: s.name }))}
               current={card.statusId}
             /> : <span className="text-sm text-primary">{currentStatus?.name}</span>}
           </div>
@@ -361,6 +369,15 @@ export default async function AntragDetailPage({
       </aside>
 
       <div className="min-w-0 space-y-6 lg:order-1">
+      {review && <ApplicationReviewPanel
+        cardId={card.id} canEdit={canMove} hasCert={hasCert} locked={!!card.lockedAt}
+        payload={review.payload} items={review.items.map((item) => ({ id: item.id, annex: item.annex, label: item.label, productName: item.productName, productUrl: item.productUrl, offers: item.offers, offerReason: item.offerReason, requestedCents: item.requestedCents, approvedCents: item.approvedCents }))}
+        totals={review.totals} version={{ number: review.version.number, submittedAt: review.version.submittedAt.toISOString(), pdfState: review.version.pdfState }}
+        versions={review.versions.map((entry) => ({ ...entry, submittedAt: entry.submittedAt.toISOString(), supersededAt: entry.supersededAt?.toISOString() ?? null, pdf: entry.pdf ? { id: entry.pdf.id, filename: entry.pdf.filename } : null }))}
+        decision={review.decision} currentDecision={card.applicationDecision}
+        withdrawn={card.withdrawnAt ? { at: card.withdrawnAt.toISOString(), reason: card.withdrawalReason, source: card.withdrawalSource, inColumn: card.statusId === board.withdrawnStatusId, statusId: board.withdrawnStatusId } : null}
+        amendment={amendmentUnseen && card.amendedAt ? { at: card.amendedAt.toISOString() } : null}
+        replacedBy={review.replacedBy.filter((entry): entry is NonNullable<typeof entry> => !!entry)} replaces={review.replaces.filter((entry): entry is NonNullable<typeof entry> => !!entry)} />}
       {/* Felder (Auto-Speichern) */}
       <section className="card p-5">
         <h2 className="mb-3 text-lg font-semibold text-primary">Felder</h2>
@@ -388,6 +405,7 @@ export default async function AntragDetailPage({
             number: card.number,
             deadline: card.deadline,
             meeting: card.meeting,
+            eventDate: card.eventDate,
             decisionRef: card.decisionRef,
             instructionDate: card.instructionDate,
             transferDate: card.transferDate,
@@ -408,7 +426,7 @@ export default async function AntragDetailPage({
         </fieldset>
       </section>
 
-      {board.isApplicationBoard && <BudgetPlanEditor cardId={card.id} initial={budgetPlan?.allocations ?? []} revision={budgetPlan?.revision ?? 0} accounts={planAccounts} budgetCatalogs={await canEditBoard(user,board)?await getAccountBudgetCatalogs(planYear):{}} defaultAccountId={board.defaultAccountId} planYear={planYear} locked={!!card.lockedAt} readOnly={!await canEditBoard(user,board)} />}
+      {board.isApplicationBoard && <BudgetPlanEditor cardId={card.id} initial={budgetPlan?.allocations ?? []} revision={budgetPlan?.revision ?? 0} accounts={planAccounts} budgetCatalogs={await canEditBoard(user,board)?await getAccountBudgetCatalogs(planYear):{}} defaultAccountId={board.defaultAccountId} planYear={planYear} locked={!!card.lockedAt} readOnly={!await canEditBoard(user,board)} approvedTotal={review ? review.totals.total.approved : null} />}
 
       {/* Anhänge */}
       <section className="card space-y-4 p-5">
@@ -418,7 +436,7 @@ export default async function AntragDetailPage({
         <AttachmentFolders canEdit={canEdit} cardId={card.id} folders={folders} />
         {visible.includes("finance_request") && (
           <AttachmentSlot
-            canEdit={canEdit}
+            canEdit={canEdit && !(slot("finance_request") && portalPdfIds.has(slot("finance_request")!.id))}
             cardId={card.id}
             kind="finance_request"
             label="Finanzantrag (PDF)"

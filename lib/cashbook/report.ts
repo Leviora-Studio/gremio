@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
+import { portalCoverRows } from "@/lib/application-portal/report";
 import { and, asc, eq } from "drizzle-orm";
 import { readFile } from "node:fs/promises";
 import { db } from "@/lib/db";
-import { cashbookEntries, cashbookSupplements, financePlanItems, type User } from "@/lib/db/schema";
+import { cards, cashbookEntries, cashbookSupplements, financePlanItems, type User } from "@/lib/db/schema";
 import { activeRows } from "@/lib/trash-visibility";
 import { requireCashbook } from "./access";
 import { syncCashbookDocuments } from "./documents";
@@ -53,7 +54,10 @@ export async function buildCashbookReport(user:User,bookId:number,options:Report
     }
     if(section==="documents"){
       if(!period.rows.length)await report.facts("Keine Buchungsvorgänge",period.label,[["Auswahl","Keine datierten Buchungen im Berichtszeitraum."]]);
-      for(const entry of period.rows){report.bookmark(entry.bookingNumber!,1);const files=[...entry.files,...(extra.get(entry.id)?.files??[])].filter(f=>!f.obsolete&&f.kind!=="protocol");const voucher=files.find(f=>f.kind==="voucher");if(!voucher)throw new Error(`Der Buchungsbeleg für ${entry.bookingNumber} konnte noch nicht erstellt werden. Bitte die Unterlagen am Vorgang prüfen.`);const priority=(file:CashbookFile)=>({voucher:0,application:1,annex_a:2,annex_b:3,signed:4,prepared:4,form:4,receipt:5,protocol:6}[file.kind]);for(const file of files.sort((a,b)=>priority(a)-priority(b))){await verifyCashbookFiles([file]);await report.append(await readFile(absPath(file.path)),file.filename,2);}}
+      for(const entry of period.rows){report.bookmark(entry.bookingNumber!,1);const files=[...entry.files,...(extra.get(entry.id)?.files??[])].filter(f=>!f.obsolete&&f.kind!=="protocol");const voucher=files.find(f=>f.kind==="voucher");if(!voucher)throw new Error(`Der Buchungsbeleg für ${entry.bookingNumber} konnte noch nicht erstellt werden. Bitte die Unterlagen am Vorgang prüfen.`);const priority=(file:CashbookFile)=>({voucher:0,decision:1,application:2,annex_a:3,annex_b:4,signed:5,prepared:5,form:5,receipt:6,protocol:7}[file.kind]);const sorted=files.sort((a,b)=>priority(a)-priority(b));await verifyCashbookFiles([sorted[0]]);await report.append(await readFile(absPath(sorted[0].path)),sorted[0].filename,2);
+        // Antragsportal: Buchungsbeleg → Antragsdeckblatt → Bescheid → Antrag → Quittungen.
+        const [sourceCard]=entry.data.cardId!=null?await db.select().from(cards).where(eq(cards.id,entry.data.cardId)):[];const cover=sourceCard?await portalCoverRows(sourceCard):null;if(cover)await report.facts(`Antragsdeckblatt ${sourceCard!.number??""}`.trim(),entry.bookingNumber!,cover,2);
+        for(const file of sorted.slice(1)){await verifyCashbookFiles([file]);await report.append(await readFile(absPath(file.path)),file.filename,2);}}
     }
     if(section==="protocols"){
       const protocols=new Map<number,CashbookFile>();

@@ -60,8 +60,9 @@ test("fiscal years: setup, carry-over, ordered closing, complete locks and read-
  // Application boards belong to a year; plans count in that year.
  const board26=await createBoardFromTemplate(admin.id,"Anträge Y",null,null,{attachmentFields:["receipts"],fiscalYearId:y26});
  const board27=await createBoardFromTemplate(admin.id,"Anträge N",null,null,{attachmentFields:["receipts"],fiscalYearId:y27});
- const [open,paid,expired,rejected,open27]=await db.insert(s.boardStatuses).values([{boardId:board26,name:"Offen",position:0},{boardId:board26,name:"Bezahlt",position:1},{boardId:board26,name:"Verfallen",position:2},{boardId:board26,name:"Abgelehnt",position:3},{boardId:board27,name:"Eingang",position:0}]).returning();
- await db.update(s.boards).set({completedStatusId:paid.id,expiredStatusId:expired.id,rejectedStatusId:rejected.id}).where(eq(s.boards.id,board26));
+ const [open,paid,expired,rejected,open27,withdrawn,receiptsIn]=await db.insert(s.boardStatuses).values([{boardId:board26,name:"Offen",position:0,isReceiptTrigger:true},{boardId:board26,name:"Bezahlt",position:1},{boardId:board26,name:"Verfallen",position:2},{boardId:board26,name:"Abgelehnt",position:3,isLockColumn:true},{boardId:board27,name:"Eingang",position:0},{boardId:board26,name:"Zurückgezogen",position:4},{boardId:board26,name:"Quittungen",position:5}]).returning();
+ // Pflichtspalten (Antragsportal Phase 1) sind Voraussetzung für den Jahresabschluss.
+ await db.update(s.boards).set({completedStatusId:paid.id,expiredStatusId:expired.id,rejectedStatusId:rejected.id,withdrawnStatusId:withdrawn.id,receiptToStatusId:receiptsIn.id}).where(eq(s.boards.id,board26));
  await db.insert(s.boardAccess).values({boardId:board26,userId:member.id,accessLevel:"write"});
  const card=(number:string,statusId:number)=>({boardId:board26,statusId,title:number,applicant:"Synthetic",token:randomUUID(),number,createdAt:new Date(`${P}-12-20T10:00Z`)});
  const [done,carry,refused,booked]=await db.insert(s.cards).values([card("A-1",open.id),card("A-2",open.id),card("A-3",open.id),card("A-4",open.id)]).returning();

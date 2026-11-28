@@ -3,6 +3,9 @@
 
 import {
   PDFArray,
+  PDFHexString,
+  PDFInvalidObject,
+  PDFNumber,
   PDFContentStream,
   PDFDict,
   PDFDocument,
@@ -21,6 +24,11 @@ import { P12Signer } from "@signpdf/signer-p12";
 import { pdflibAddPlaceholder } from "@signpdf/placeholder-pdf-lib";
 import { appendPdfRevision, documentHasSignatures } from "@/lib/pdf-incremental";
 import { placeVisibleBox, sanitizeWinAnsi } from "@/lib/pdf-edit";
+
+const SIGNATURE_LENGTH = 30000;
+// Gleiche Werte wie die Voreinstellungen von @signpdf (Platzhalter, PKCS#7 detached).
+const DEFAULT_BYTE_RANGE_PLACEHOLDER = "**********";
+const SUBFILTER_ADOBE_PKCS7_DETACHED = "adbe.pkcs7.detached";
 
 // Sichtbare Platzierung der Signatur: Anteile der Seitenmaße von OBEN-LINKS.
 export type SignPlacement = {
@@ -41,6 +49,12 @@ export type SignOptions = {
   placement?: SignPlacement; // fehlt → unsichtbare (nur kryptografische) Signatur
   additionalText?: { placement: SignPlacement; text: string }[];
   signatureImage?: Buffer; // optionales Unterschriftsbild (PNG/JPG), rein optisch
+  /**
+   * Zertifizierungssignatur (DocMDP) statt gewöhnlicher Signatur. 1 = keine
+   * Änderungen erlaubt (Antragssiegel, docs/ANTRAGSPORTAL_PLAN.md). Nur für das
+   * erste Signieren eines Dokuments zulässig.
+   */
+  certify?: 1 | 2 | 3;
 };
 
 /**
@@ -82,7 +96,10 @@ function prepareAcroFormForSigning(doc: PDFDocument): void {
  */
 export async function signPdf(pdf: Buffer, opts: SignOptions): Promise<Buffer> {
   const doc = await PDFDocument.load(pdf, { ignoreEncryption: true, updateMetadata: false });
-  if (documentHasSignatures(doc)) return signPdfIncremental(pdf, opts);
+  if (documentHasSignatures(doc)) {
+    if (opts.certify) throw new Error("Eine Zertifizierungssignatur muss die erste Signatur eines Dokuments sein.");
+    return signPdfIncremental(pdf, opts);
+  }
   // AcroForm fürs Signieren vorbereiten: Felder retten + NeedAppearances entfernen
   // (sonst zeigt Adobe die Signatur bei Formularen nicht an — s. Helfer).
   prepareAcroFormForSigning(doc);
@@ -109,16 +126,45 @@ export async function signPdf(pdf: Buffer, opts: SignOptions): Promise<Buffer> {
   return signed;
 }
 
+/**
+ * Macht die Signatur zur Zertifizierungssignatur (ISO 32000-1, 12.8.2.2): Die
+ * Signatur verweist per DocMDP-Transformation auf die erlaubten Änderungen, der
+ * Katalog nennt sie unter /Perms. P=1 untersagt jede weitere Änderung.
+ * Der Platzhalter von @signpdf liegt als vorab serialisiertes Objekt vor; es wird
+ * mit denselben Einträgen plus /Reference neu geschrieben.
+ */
+function certifySignature(doc: PDFDocument, widget: PDFDict, permission: 1 | 2 | 3, opts: SignOptions, signingTime: Date) {
+  const signatureRef = widget.get(PDFName.of("V"));
+  if (!(signatureRef instanceof PDFRef)) throw new Error("Signaturwörterbuch fehlt.");
+  const byteRange = PDFArray.withContext(doc.context);
+  byteRange.push(PDFNumber.of(0));
+  for (let i = 0; i < 3; i++) byteRange.push(PDFName.of(DEFAULT_BYTE_RANGE_PLACEHOLDER));
+  const signature = doc.context.obj({
+    Type: "Sig", Filter: "Adobe.PPKLite", SubFilter: SUBFILTER_ADOBE_PKCS7_DETACHED, ByteRange: byteRange,
+    Contents: PDFHexString.of(String.fromCharCode(0).repeat(SIGNATURE_LENGTH)),
+    Reason: PDFString.of(opts.reason ?? "Digitale Signatur"), M: PDFString.fromDate(signingTime), ContactInfo: PDFString.of(""),
+    Name: PDFString.of(opts.signerName), Location: PDFString.of(opts.location ?? ""),
+    Prop_Build: { Filter: { Name: "Adobe.PPKLite" }, App: { Name: "Gremio" } },
+    Reference: [{ Type: "SigRef", TransformMethod: "DocMDP", TransformParams: { Type: "TransformParams", P: permission, V: PDFName.of("1.2") } }],
+  });
+  const buffer = new Uint8Array(signature.sizeInBytes());
+  signature.copyBytesInto(buffer, 0);
+  doc.context.assign(signatureRef, PDFInvalidObject.of(buffer));
+  doc.catalog.set(PDFName.of("Perms"), doc.context.obj({ DocMDP: signatureRef }));
+}
+
 /** The upstream placeholder always uses Signature1; PDF field names must be unique. */
 async function addSignaturePlaceholder(doc: PDFDocument, page: PDFPage, opts: SignOptions, widgetRect: number[]) {
   const usedNames = new Set(doc.getForm().getFields().map(field => field.getName()));
   let counter = 1;
   while (usedNames.has(`Signature${counter}`)) counter++;
+  const signingTime = new Date();
   pdflibAddPlaceholder({pdfPage:page, reason:opts.reason ?? "Digitale Signatur", contactInfo:"", name:opts.signerName,
-    location:opts.location ?? "", signingTime:new Date(), widgetRect, appName:"Gremio", signatureLength:30000});
+    location:opts.location ?? "", signingTime, widgetRect, appName:"Gremio", signatureLength:SIGNATURE_LENGTH});
   const fields = doc.catalog.lookup(PDFName.of("AcroForm"), PDFDict).lookup(PDFName.of("Fields"), PDFArray);
   const widget = fields.lookup(fields.size()-1, PDFDict);
   widget.set(PDFName.of("T"), PDFString.of(`Signature${counter}`));
+  if (opts.certify) certifySignature(doc, widget, opts.certify, opts, signingTime);
   if (!opts.placement) return;
   const box = placeVisibleBox(page, opts.placement, {width:60,height:28});
   const scratch = PDFPage.create(doc);

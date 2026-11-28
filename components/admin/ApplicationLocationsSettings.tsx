@@ -15,6 +15,9 @@ import { CreateLocationForm } from "@/components/admin/CreateLocationForm";
 
 import {getApplicationModuleState,type ApplicationModule} from "@/lib/application-form-modules";
 import {ApplicationModuleControl} from "@/components/admin/ApplicationModuleControl";
+import {OfferThresholdForm,PortalSettingsForm} from "@/components/admin/PortalSettingsForms";
+import {getApplicationSettings} from "@/lib/application-portal/settings";
+import {applicationRoleIssues} from "@/lib/application-board-roles";
 
 export async function ApplicationLocationsSettings({module}:{module:ApplicationModule}) {
   // Nicht nur im Layout: Guard in JEDEM Handler (CLAUDE.md) — Layout-Guards
@@ -43,13 +46,14 @@ export async function ApplicationLocationsSettings({module}:{module:ApplicationM
   const boardsWithStatuses = allBoards.map((b) => ({
     id: b.id,
     name: b.name,
-    missingRequiredFields:APPLICATION_REQUIRED_CARD_FIELD_KEYS.filter(key=>module!=="finance"||!["finance_request","student_card"].includes(key)||b.attachmentFields==null||b.attachmentFields.includes(key)).filter(key=>!fieldRows.some(field=>field.boardId===b.id&&field.fieldKey===key&&field.visible)).map(key=>CARD_FIELD_LABELS[key as CardFieldKey]),
+    missingRequiredFields:[...(module==="finance"&&applicationRoleIssues(b,allStatuses.filter(s=>s.boardId===b.id)).length?["Pflichtspalten (Board-Einstellungen)"]:[]),...APPLICATION_REQUIRED_CARD_FIELD_KEYS.filter(key=>module!=="finance"||!["finance_request","student_card"].includes(key)||b.attachmentFields==null||b.attachmentFields.includes(key)).filter(key=>!fieldRows.some(field=>field.boardId===b.id&&field.fieldKey===key&&field.visible)).map(key=>CARD_FIELD_LABELS[key as CardFieldKey])],
     statuses: allStatuses
       .filter((s) => s.boardId === b.id)
       .map((s) => ({ id: s.id, name: s.name })),
   }));
 
   const state=await getApplicationModuleState();
+  const portal=module==="finance"?await getApplicationSettings():null;
   return (
     <div className="space-y-4">
       <div>
@@ -62,6 +66,7 @@ export async function ApplicationLocationsSettings({module}:{module:ApplicationM
       </div>
 
       <ApplicationModuleControl module={module} activeModule={state.activeModule} revision={state.revision}/>
+      {portal&&<section className="card space-y-3 p-5"><h3 className="font-semibold">Antragsportal</h3><p className="text-sm text-slate-500">Finanzanträge werden ausschließlich über den Antragsassistenten gestellt. Gremio erzeugt daraus ein gesiegeltes Antrags-PDF (Siegelzertifikat unter „Antragssiegel“). Ziel-Boards brauchen vollständige Pflichtspalten sowie die Anhangsbereiche Finanzantrag und Studierendenausweis.</p><PortalSettingsForm revision={portal.revision} declarationText={portal.declarationText} declarationVersion={portal.declarationVersion} privacyUrl={portal.privacyUrl}/></section>}
       <CreateLocationForm module={module}/>
 
       {allBoards.length === 0 && (
@@ -81,7 +86,7 @@ export async function ApplicationLocationsSettings({module}:{module:ApplicationM
             targetStatusId: loc.targetStatusId,
           }}
           boards={boardsWithStatuses}
-          receiptSettings={<ReceiptBrandingForm scope={{kind:"location",id:loc.id}} enabled={loc.receiptBrandingEnabled} organization={loc.receiptOrganization} hasLogo={!!loc.receiptLogoPng} version={logoVersion(loc.receiptLogoPng)} resourceName={loc.name}/>}
+          receiptSettings={<>{module==="finance"&&<div className="mb-4 border-b border-slate-200 pb-4"><OfferThresholdForm locationId={loc.id} cents={loc.offerThresholdCents}/></div>}<ReceiptBrandingForm scope={{kind:"location",id:loc.id}} enabled={loc.receiptBrandingEnabled} organization={loc.receiptOrganization} hasLogo={!!loc.receiptLogoPng} version={logoVersion(loc.receiptLogoPng)} resourceName={loc.name}/></>}
         />
       ))}
     </div>

@@ -50,6 +50,9 @@ Tracking-board deletion already checked trimmed, case-sensitive `LÖSCHEN` in
 | Correct a locked application's allocations | `BESTÄTIGEN` | `writeBudgetPlan` | Already checked, including REST/MCP use of the shared writer |
 | Correct a posted cashbook entry | `BESTÄTIGEN` | `correctCashbookAction` → `correctCashbookEntry` | Already checked |
 | Emergency marking of an instruction | `MARKIEREN` | `markCashbookInstructionIncorrectAction` → `markCashbookInstructionIncorrect` | Already checked |
+| Generate the instance seal certificate | `ERZEUGEN` | `generateSealAction` (admin, `lib/seal.ts`) | Added (application portal) |
+| Upload a seal certificate | `ERSETZEN` | `uploadSealAction` (admin) | Added (application portal) |
+| Mark a seal certificate compromised | `KOMPROMITTIERT` | `compromiseSealAction` (admin) | Added (application portal) |
 
 Role and owner words are trimmed and case-sensitive, matching their UI. Module,
 allocation, cashbook-correction and emergency words require exact matches.

@@ -12,6 +12,7 @@ import { requireTemplateManager } from "@/lib/auth";
 import { SubmitButton } from "@/components/SubmitButton";
 import { RenameTemplateForm } from "@/components/admin/RenameTemplateForm";
 import { TemplateStatusList } from "@/components/admin/TemplateStatusList";
+import { TemplateRolesForm } from "@/components/admin/TemplateRolesForm";
 import { addTemplateStatusAction } from "../actions";
 
 export default async function TemplateDetailPage({
@@ -76,6 +77,17 @@ export default async function TemplateDetailPage({
           <SubmitButton className="btn-primary">Hinzufügen</SubmitButton>
         </form>
       </section>
+
+      {statuses.length > 0 && (
+        <section className="card p-5">
+          <h2 className="mb-1 text-lg font-semibold text-primary">Spaltenrollen für Antragsboards</h2>
+          <TemplateRolesForm
+            key={statuses.map((s) => s.id).join("-")}
+            templateId={templateId}
+            columns={statuses.map((s) => ({ id: s.id, name: s.name, role: s.role, isLockColumn: s.isLockColumn, isReceiptTrigger: s.isReceiptTrigger, allowsAmendment: s.allowsAmendment }))}
+          />
+        </section>
+      )}
     </div>
   );
 }

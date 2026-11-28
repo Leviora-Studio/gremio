@@ -316,6 +316,9 @@ export async function storeApiAttachment(
   return result;
 }
 
+/** Antragsportal: Bescheid und frühere Fassungen gehören nicht zum externen API-Vertrag. */
+const PORTAL_ONLY_KINDS = new Set<string>(["decision", "previous_version"]);
+
 export async function resolveApiAttachment(req: Request, id: string, attachmentId: string) {
   const r = await resolveApiCard(req, id);
   if (r instanceof NextResponse) return r;
@@ -324,7 +327,7 @@ export async function resolveApiAttachment(req: Request, id: string, attachmentI
   const [attachment] = await db.select().from(attachments)
     .where(trashAnd(activeRows.attachments, and(eq(attachments.id, aid), eq(attachments.cardId, r.card.id))));
   const visible = await getVisibleFieldKeys(r.board.id);
-  if (!attachment || !isCardAttachmentVisible(attachment, visible))
+  if (!attachment || !isCardAttachmentVisible(attachment, visible) || PORTAL_ONLY_KINDS.has(attachment.kind))
     return apiError(404, "Anhang nicht gefunden.");
   return { ...r, attachment };
 }
@@ -425,7 +428,7 @@ export async function attachmentsApi(
       .from(attachments)
       .where(trashAnd(activeRows.attachments, eq(attachments.cardId, r.card.id)))
       .orderBy(asc(attachments.id))
-  ).filter((a) => isCardAttachmentVisible(a, visible));
+  ).filter((a) => isCardAttachmentVisible(a, visible) && !PORTAL_ONLY_KINDS.has(a.kind));
   const { limit, offset } = p.data;
   return NextResponse.json({
     attachments: all.slice(offset, offset + limit).map(attachmentMetadata),

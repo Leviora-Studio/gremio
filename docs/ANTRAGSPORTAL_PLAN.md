@@ -1,6 +1,6 @@
 # Umsetzungsplan: Antragsportal für Finanzanträge
 
-Stand: 28.11.2026 · Status: **abgestimmt, noch nicht umgesetzt**
+Stand: 28.11.2026 · Status: **umgesetzt** (Migrationen 0121–0122, Abschnitt „Antragsportal für Finanzanträge“ in `CLAUDE.md`)
 
 Dieser Plan ersetzt den bisherigen Upload-Weg des Moduls **Finanzanträge-Formular**
 durch einen geführten Assistenten. Gremio erzeugt den Finanzantrag selbst als
@@ -449,3 +449,18 @@ Alle DB- und Browsertests laufen ausschließlich gegen isolierte, migrierte Test
 | 11 | API-Ausschluss, Doku | klein | alle |
 
 Ab Phase 5 können Anträge über das Portal eingereicht werden. Für den Produktivbetrieb sollten mindestens die Phasen 1 bis 7 abgeschlossen sein.
+
+---
+
+## 6. Umsetzungsnotizen
+
+- Migrationen: `0121_application_board_roles` (Pflichtspalten), `0122_application_portal`
+  (Portal, Siegel, Bescheid, Rückzug). Fachlogik in `lib/application-portal/`.
+- Abweichung zu Abschnitt 2: Der Standort wird im Schritt „Angaben zu dir“ gewählt,
+  weil die Grenze für Vergleichsangebote je Standort gilt.
+- Bescheide werden über den vorhandenen PDF-Viewer im Modus „nur signieren“ signiert;
+  die Signatur wird wie bisher inkrementell angehängt.
+- Das neue Kartenfeld „Veranstaltungsdatum“ ist bei Bestandsboards zunächst
+  ausgeblendet (Migration), bei neuen Boards sichtbar.
+- Für Portal-Karten bleibt der REST/MCP-Vertrag unverändert; ergänzt ist nur das
+  optionale Feld `acknowledgeUnsigned` beim Sperren.

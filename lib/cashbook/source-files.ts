@@ -28,7 +28,7 @@ export async function publishCopy(path:string,bytes:Buffer,sha256:string){
  }finally{await unlink(temporary).catch(()=>{});}
 }
 
-export async function copyAttachment(bookId:number,cardId:number,source:typeof attachments.$inferSelect,kind:"application"|"receipt"|"annex_a"|"annex_b"):Promise<CashbookFile>{
+export async function copyAttachment(bookId:number,cardId:number,source:typeof attachments.$inferSelect,kind:"application"|"decision"|"receipt"|"annex_a"|"annex_b"):Promise<CashbookFile>{
  // Existing snapshots remain usable even if the board's original is subsequently unavailable.
  const matches=await db.select({files:cashbookEntries.files}).from(cashbookEntries).where(trashAnd(activeRows.cashbookEntries, and(eq(cashbookEntries.cashbookId,bookId),sql`exists(select 1 from jsonb_array_elements(${cashbookEntries.files}) f where f->>'sourceAttachmentId'=${String(source.id)} and f->>'sourceCardId'=${String(cardId)})`))).limit(1);
  const existing=matches[0]?.files.find(f=>f.sourceAttachmentId===source.id&&f.sourceCardId===cardId&&f.kind===kind);
@@ -38,7 +38,7 @@ export async function copyAttachment(bookId:number,cardId:number,source:typeof a
   return {...existing,obsolete:false};
  }
  const bytes=await readFile(absPath(source.path)),sha256=digest(bytes);
- const path=`cashbooks/${bookId}/${kind==="receipt"?"receipts":"applications"}/${cardId}/${source.id}/${sha256}.pdf`;
+ const path=`cashbooks/${bookId}/${kind==="receipt"?"receipts":kind==="decision"?"decisions":"applications"}/${cardId}/${source.id}/${sha256}.pdf`;
  await publishCopy(path,bytes,sha256);
  return {id:`source-${source.id}-${sha256}`,filename:source.filename,path,mime:source.mime,sha256,kind,sourceCardId:cardId,sourceAttachmentId:source.id};
 }
@@ -56,7 +56,9 @@ export async function snapshotCashbookSources(user:User,book:Cashbook,data:Cashb
  if(!application)throw new Error("Für diesen Antrag ist kein freigegebenes Antrags-PDF vorhanden. Für die Buchung wird das PDF aus dem Feld Finanzantrag benötigt.");
  const receipts=data.receiptIds.map(id=>sourceFiles.find(file=>file.id===id&&file.uploadPurpose==="receipt"&&file.mime==="application/pdf"));
  if(!receipts.length||receipts.some(file=>!file))throw new Error("Bitte freigegebene Quittungen dieses Antrags auswählen.");
- const snapshots=[await copyAttachment(book.id,card.id,application,"application")];
+ // Antragsportal: Der Antragsbescheid gesperrter Karten wird mitkopiert (Reihenfolge Bescheid → Antrag).
+ const decision=card.lockedAt?sourceFiles.find(file=>file.kind==="decision"&&file.mime==="application/pdf"):undefined;
+ const snapshots=[...(decision?[await copyAttachment(book.id,card.id,decision,"decision")]:[]),await copyAttachment(book.id,card.id,application,"application")];
  for(const annex of sourceFiles.filter(file=>["annex_a","annex_b"].includes(file.kind)&&file.mime==="application/pdf"))snapshots.push(await copyAttachment(book.id,card.id,annex,annex.kind as "annex_a"|"annex_b"));
  for(const receipt of receipts)snapshots.push(await copyAttachment(book.id,card.id,receipt!,"receipt"));
  return snapshots;

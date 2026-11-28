@@ -9,6 +9,9 @@ export const CARD_ATTACHMENT_FIELD: Record<AttachmentKind, string> = {
   annex_b: "annex_b",
   student_card: "student_card",
   other: "other_pdfs",
+  // Antragsportal: Bescheid und frühere Fassungen folgen dem Finanzantrag.
+  decision: "finance_request",
+  previous_version: "finance_request",
 };
 
 type CardAttachmentVisibility = {

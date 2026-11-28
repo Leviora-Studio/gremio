@@ -10,13 +10,18 @@ import { attachments, boards, cards, cardActivity } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth";
 import { canEditBoard } from "@/lib/authz";
 import { deleteStoredFile, nextReceiptIndex, receiptFileName, saveAntragFile, validateUpload } from "@/lib/attachments";
-import { lockApplicationCard } from "@/lib/card-lock";
+import { lockApplicationCard, LockGateError } from "@/lib/card-lock";
 import { PDF_MIME } from "@/lib/constants";
-export async function lockCardAction(cardId: number, expectedStatusId: number) {
+export async function lockCardAction(cardId: number, expectedStatusId: number, acknowledgeUnsigned = false): Promise<{ error?: string; unsigned?: boolean }> {
     const user = await requireUser();
-    await lockApplicationCard(user, cardId, expectedStatusId);
+    try { await lockApplicationCard(user, cardId, expectedStatusId, { acknowledgeUnsigned }); }
+    catch (error) {
+        if (error instanceof LockGateError) return { error: error.message, unsigned: error.unsigned };
+        throw error;
+    }
     revalidatePath(`/intern/card/${cardId}`);
     revalidatePath("/intern/board", "layout");
+    return {};
 }
 export async function uploadReceiptAction(cardId: number, _prev: {
     error?: string;

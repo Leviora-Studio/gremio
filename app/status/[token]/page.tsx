@@ -16,6 +16,8 @@ import { getApplicationStatusByToken } from "@/lib/public-status";
 import { PublicUploadScope } from "@/components/PublicUploadScope";
 import { formatCents } from "@/lib/money";
 import { PublicGate } from "@/components/PublicGate";
+import { portalPublicView } from "@/lib/application-portal/public-view";
+import { PortalStatusSection } from "@/components/portal/PortalStatusSection";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -44,6 +46,8 @@ export default async function StatusPage({
   const { canResubmit, canReceipt } = antrag;
 
   const link = `${publicBaseUrl()}/status/${token}`;
+  // Antragsportal: eigene Sicht auf Angaben, Fassungen, Bescheid und Aktionen.
+  const portal = await portalPublicView(token);
 
   return (
     // Etwas breiter als die übrigen öffentlichen Seiten: Der Status-Link oben
@@ -97,15 +101,17 @@ export default async function StatusPage({
             </div>
           )}
         </div>
-        <div>
+        {!portal && <div>
           <div className="text-xs font-medium text-muted">Genehmigter Betrag</div>
           <div>{antrag.approvedAmountCents == null ? "Noch nicht eingetragen" : formatCents(antrag.approvedAmountCents)}</div>
-        </div>
+        </div>}
         <div className="grid grid-cols-1 gap-2 border-t border-subtle pt-4 text-small text-muted sm:grid-cols-2">
           <div>Eingegangen: {fmt(antrag.createdAt)}</div>
           <div>Letzte Änderung: {fmt(antrag.updatedAt)}</div>
         </div>
       </div>
+
+      {portal && <div className="mt-6"><PortalStatusSection token={token} view={{ ...portal, submittedAt: portal.submittedAt.toISOString(), withdrawn: portal.withdrawn ? { at: portal.withdrawn.at.toISOString(), reason: portal.withdrawn.reason } : null, versions: portal.versions.map((entry) => ({ ...entry, submittedAt: entry.submittedAt.toISOString() })) }} /></div>}
 
       {/* Hinweis für den Antragsteller (vom Gremium gesetzt) */}
       {antrag.applicantNote && antrag.applicantNote.trim() !== "" && (

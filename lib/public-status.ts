@@ -179,6 +179,7 @@ export async function getApplicationStatusByToken(
         boardId: cards.boardId,
         statusId: sql<number>`${cards.publicStatusId}`,
         lockedAt: cards.lockedAt,
+        withdrawnAt: cards.withdrawnAt,
         number: cards.number,
         approvedAmountCents: cards.approvedAmount,
         title: cards.title,
@@ -227,8 +228,8 @@ export async function getApplicationStatusByToken(
   const target = board?.receiptToStatusId == null ? [] : await db.select({ id: boardStatuses.id }).from(boardStatuses).where(trashAnd(activeRows.boardStatuses, and(eq(boardStatuses.id, board.receiptToStatusId), eq(boardStatuses.boardId, row.boardId))));
   const publicAccess = publicGates(archived, !!row.isReceiptTrigger, row.statusId, board ?? { resubmitStatusId: null, receiptToStatusId: null }, target.length > 0);
 
-  const canResubmit = !row.lockedAt && publicAccess.canResubmit;
-  const canReceipt = !archived && (board?.attachmentFields==null||board.attachmentFields.includes("receipts")) && (!!row.lockedAt || publicAccess.canReceipt);
+  const canResubmit = !row.lockedAt && !row.withdrawnAt && publicAccess.canResubmit;
+  const canReceipt = !archived && !row.withdrawnAt && (board?.attachmentFields==null||board.attachmentFields.includes("receipts")) && (!!row.lockedAt || publicAccess.canReceipt);
   const atts = await db
     .select()
     .from(attachments)
@@ -282,7 +283,7 @@ export async function getApplicationStatusByToken(
     applicantNote: row.applicantNote,
     archived,
     // Exakt die Bedingung der Webansicht: Uploads entfallen erst mit dem Archiv.
-    canUploadDocuments: !archived && !row.lockedAt,
+    canUploadDocuments: !archived && !row.lockedAt && !row.withdrawnAt,
     submitMode: canResubmit ? "resubmission" : canReceipt ? "receipt" : null,
     documents,
   };

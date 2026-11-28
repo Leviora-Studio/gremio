@@ -21,7 +21,7 @@ import { DensityToggle, useDensity } from "@/components/ui/Density";
 
 export type BoardView = "kanban" | "list" | "table" | "calendar";
 type Status = { id: number; name: string };
-const tableFields = new Set(["number", "applicant", "submitter_email", "assignee", "priority", "deadline", "meeting", "budget_title", "account", "requested_amount", "approved_amount", "actual_amount", "instruction_date", "transfer_date", "decision_ref"]);
+const tableFields = new Set(["number", "applicant", "submitter_email", "assignee", "priority", "deadline", "meeting", "event_date", "budget_title", "account", "requested_amount", "approved_amount", "actual_amount", "instruction_date", "transfer_date", "decision_ref"]);
 const dateLabel = (date: string) => date.split("-").reverse().join(".");
 
 export function BoardViews({ view, cards, statuses, visible, priorities, preferenceKey, onMove, resultFocusKey, canEdit = true, officeMoveRules }: {
@@ -121,11 +121,12 @@ export function BoardViews({ view, cards, statuses, visible, priorities, prefere
     const v = value(card, key);
     if (v == null || v === "") return "—";
     if (key.endsWith("_amount") && typeof v === "number") return formatCents(v);
-    if (["deadline", "meeting", "instruction_date", "transfer_date"].includes(key)) return dateLabel(String(v));
+    if (["deadline", "meeting", "event_date", "instruction_date", "transfer_date"].includes(key)) return dateLabel(String(v));
     return String(v);
   }
   function title(card: KanbanCard) {
     return <><Link className="font-medium text-primary hover:text-brand-700 hover:underline" href={`/intern/card/${card.id}`}>{card.title}</Link>
+      {card.withdrawn && <span className="ml-2 inline-flex h-5 items-center whitespace-nowrap rounded-md bg-danger-50 px-1.5 text-xs font-semibold text-red-700 ring-1 ring-inset ring-danger-200" title={card.withdrawn}>Zurückgezogen</span>}{card.amended && <span className="ml-2 inline-flex h-5 items-center whitespace-nowrap rounded-md bg-brand-50 px-1.5 text-xs font-medium text-brand-800 ring-1 ring-inset ring-brand-200">Neue Fassung</span>}
       {card.pendingLock && <span className="ml-2 inline-flex h-5 items-center rounded-md bg-danger-50 px-1.5 text-xs font-medium text-danger-800 ring-1 ring-inset ring-danger-200">Sperrbestätigung ausstehend</span>}{card.resubmitted && <span className="ml-2 inline-flex h-5 items-center whitespace-nowrap rounded-md bg-warning-50 px-1.5 text-xs font-medium text-warning-800 ring-1 ring-inset ring-warning-200">Nachgereicht</span>}</>;
   }
   function statusSelect(card: KanbanCard) {
@@ -145,9 +146,10 @@ export function BoardViews({ view, cards, statuses, visible, priorities, prefere
   const dateFields = [
     ...(visible.includes("deadline") ? [{ value: "deadline", label: "Fristen" }] : []),
     ...(visible.includes("meeting") ? [{ value: "meeting", label: "Sitzungen" }] : []),
+    ...(visible.includes("event_date") ? [{ value: "event_date", label: "Veranstaltungen" }] : []),
   ];
   const effectiveDateField = dateFields.some(f => f.value === dateField) ? dateField : dateFields[0]?.value;
-  const cardDate = (card: KanbanCard) => effectiveDateField === "meeting" ? card.meeting : card.deadline;
+  const cardDate = (card: KanbanCard) => effectiveDateField === "meeting" ? card.meeting : effectiveDateField === "event_date" ? (card.fields?.event_date as string | null | undefined) ?? null : card.deadline;
   const matchingDates = cards.map(cardDate).filter((date): date is string => !!date).sort();
   const matchingMonthsKey = [...new Set(matchingDates.map(date => date.slice(0, 7)))].join(",");
   useEffect(() => {
@@ -245,7 +247,7 @@ export function BoardViews({ view, cards, statuses, visible, priorities, prefere
       </table>{cards.length === 0 && empty}</div>
       </DndContext>
     </>}
-    {view === "calendar" && (dateFields.length === 0 ? <p className="card p-4 text-sm text-muted">Für den Kalender muss das Feld „Deadline“ oder „Sitzung“ in den Board-Einstellungen aktiviert sein.</p> : <>
+    {view === "calendar" && (dateFields.length === 0 ? <p className="card p-4 text-sm text-muted">Für den Kalender muss das Feld „Deadline“, „Sitzung“ oder „Veranstaltungsdatum“ in den Board-Einstellungen aktiviert sein.</p> : <>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="w-40"><Select ariaLabel="Kalenderdatum" value={effectiveDateField} options={dateFields} onChange={setDateField} /></div>
         <button type="button" className="btn-secondary w-10 px-0" aria-label="Vorheriger Monat" onClick={() => shiftMonth(-1)}><Icon icon={ChevronLeft} /></button>

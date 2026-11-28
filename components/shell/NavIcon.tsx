@@ -10,6 +10,7 @@ import {
   LayoutTemplate,
   ListChecks,
   Package,
+  FileSearch,
   ShieldCheck,
   SquareKanban,
   type LucideIcon,
@@ -26,6 +27,7 @@ export const NAV_ICONS: Record<NavKey, LucideIcon> = {
   cashbook: BookOpenText,
   inventory: Package,
   archive: Archive,
+  verify: FileSearch,
   templates: LayoutTemplate,
   admin: ShieldCheck,
 };

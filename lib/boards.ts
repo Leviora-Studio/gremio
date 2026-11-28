@@ -20,6 +20,19 @@ import {
   type InventoryBoard, fiscalYears } from "@/lib/db/schema";
 import { CARD_FIELD_KEYS, LEGACY_FINANCE_FIELD_KEYS, ATTACHMENT_FIELD_KEYS } from "@/lib/constants";
 
+/** Spaltenrollen als Indizes in die (sortierten) Vorlagenspalten. */
+export type TemplateRoleAssignment = {
+  lock: number[]; receipt: number[]; amendment: number[];
+  rejected?: number | null; withdrawn?: number | null; expired?: number | null; completed?: number | null; receipt_target?: number | null; resubmit?: number | null;
+};
+
+/** Vorbelegung aus den Rollen der Vorlagenspalten. */
+export function templateRoleAssignment(columns: { role: string | null; isLockColumn: boolean; isReceiptTrigger: boolean; allowsAmendment: boolean }[]): TemplateRoleAssignment {
+  const index = (role: string) => { const found = columns.findIndex((column) => column.role === role); return found >= 0 ? found : null; };
+  const flags = (key: "isLockColumn" | "isReceiptTrigger" | "allowsAmendment") => columns.flatMap((column, i) => column[key] ? [i] : []);
+  return { lock: flags("isLockColumn"), receipt: flags("isReceiptTrigger"), amendment: flags("allowsAmendment"), rejected: index("rejected"), withdrawn: index("withdrawn"), expired: index("expired"), completed: index("completed"), receipt_target: index("receipt_target"), resubmit: index("resubmit") };
+}
+
 // Standard-Spalten eines automatisch erzeugten Leihvorgang-Boards.
 export const LOAN_BOARD_COLUMNS = [
   "Eingegangen",
@@ -93,7 +106,7 @@ export async function createBoardFromTemplate(
   name: string,
   description: string | null,
   templateId: number | null,
-  application?: { attachmentFields: string[]; fiscalYearId?: number | null },
+  application?: { attachmentFields: string[]; fiscalYearId?: number | null; roles?: TemplateRoleAssignment },
 ): Promise<number> {
   if (application) {
     const [creator] = await db.select().from(users).where(eq(users.id, ownerId));
@@ -121,14 +134,29 @@ export async function createBoardFromTemplate(
       .values({ name, description: description ?? null, ownerId: application?.fiscalYearId != null ? await systemUserId(tx) : ownerId, isApplicationBoard: !!application, attachmentFields: application?.attachmentFields ?? [], fiscalYearId: application?.fiscalYearId ?? null })
       .returning();
 
+    // Spaltenrollen (Migration 0121): ausdrücklich bestätigte Zuordnung aus dem
+    // Erstell-Dialog, sonst die Vorbelegung der Vorlage. Nur auf Antragsboards.
+    const roles = application ? application.roles ?? templateRoleAssignment(templateStatuses) : null;
+    const created: number[] = [];
     for (let index = 0; index < templateStatuses.length; index++) {
       const status = templateStatuses[index];
-      await tx.insert(boardStatuses).values({
+      const [row] = await tx.insert(boardStatuses).values({
         boardId: board.id,
         name: status.name,
         position: index,
         isArchiveTrigger: status.isArchiveTrigger,
-      });
+        isLockColumn: !!roles?.lock.includes(index),
+        isReceiptTrigger: !!roles?.receipt.includes(index),
+        allowsAmendment: !!roles?.amendment.includes(index),
+      }).returning({ id: boardStatuses.id });
+      created.push(row.id);
+    }
+    if (roles) {
+      const at = (index: number | null | undefined) => index != null && created[index] != null ? created[index] : null;
+      await tx.update(boards).set({
+        rejectedStatusId: at(roles.rejected), withdrawnStatusId: at(roles.withdrawn), expiredStatusId: at(roles.expired),
+        completedStatusId: at(roles.completed), receiptToStatusId: at(roles.receipt_target), resubmitStatusId: at(roles.resubmit),
+      }).where(eq(boards.id, board.id));
     }
 
     for (let i = 0; i < CARD_FIELD_KEYS.length; i++) {

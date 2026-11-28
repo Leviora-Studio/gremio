@@ -6,6 +6,7 @@
 // with planned amounts on the account for this year or payments in this year's
 // cashbook of the account. Payments count by cashbook year; planned amounts by
 // the card's plan year (linked meeting, otherwise creation year).
+import { noForecastStatusIds } from "@/lib/application-board-roles";
 import { asResourceViewer } from "@/lib/system-user";
 import { activeRows } from "@/lib/trash-visibility";
 import { and, eq, inArray, sql } from "drizzle-orm";
@@ -93,7 +94,7 @@ export async function accountFinanceProjection(fb: FinanceBoard): Promise<Accoun
     const paid = paidAll.get(id) ?? new Map<string, number>();
     // Open applications count at least their plan per title; overpayments and
     // payments of completed, expired or rejected applications stay as booked.
-    if (plannedInYear && card && board && card.statusId !== board.completedStatusId && card.statusId !== board.expiredStatusId && card.statusId !== board.rejectedStatusId) {
+    if (plannedInYear && card && board && !noForecastStatusIds(board).includes(card.statusId)) {
       for (const [title, value] of planned) { const missing = value - (paid.get(title) ?? 0); if (missing > 0) add(live, title, missing); }
     }
     const titles = [...new Set([...planned.keys(), ...paid.keys()])];

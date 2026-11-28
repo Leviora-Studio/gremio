@@ -61,6 +61,7 @@ export function CardEditor({
     number: string | null;
     deadline: string | null;
     meeting: string | null;
+    eventDate?: string | null;
     decisionRef: string | null;
     instructionDate: string | null;
     transferDate: string | null;
@@ -94,6 +95,7 @@ export function CardEditor({
     assigneeUserIds: assignees.map((a) => a.id),
     deadline: initial.deadline,
     meeting: initial.meeting,
+    eventDate: initial.eventDate ?? null,
     decisionRef: initial.decisionRef,
     instructionDate: initial.instructionDate,
     transferDate: initial.transferDate,
@@ -313,6 +315,15 @@ export function CardEditor({
         <DatePicker
           defaultValue={valuesRef.current.deadline ?? ""}
           onChange={(v) => update({ deadline: v || null }, true)}
+        />
+      </div>
+    ),
+    event_date: (
+      <div>
+        <label className="label">Veranstaltungsdatum</label>
+        <DatePicker
+          defaultValue={valuesRef.current.eventDate ?? ""}
+          onChange={(v) => update({ eventDate: v || null }, true)}
         />
       </div>
     ),

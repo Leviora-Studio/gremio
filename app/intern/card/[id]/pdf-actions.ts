@@ -3,6 +3,7 @@
 
 "use server";
 
+import { isPortalApplicationPdf, recordDecisionHash } from "@/lib/application-portal/review";
 import { activeRows } from "@/lib/trash-visibility";
 import { and as trashAnd } from "drizzle-orm";
 import { readFile } from "node:fs/promises";
@@ -90,6 +91,13 @@ export async function savePdfEditsAction(
   if (!isCardAttachmentVisible(att, visible)) {
     return { ok: false, error: "Dieses Dateifeld ist auf dem Board nicht aktiviert." };
   }
+  // Antragsportal: das eingereichte Antrags-PDF ist unveränderlich, der
+  // Antragsbescheid kann ausschließlich signiert werden (docs/ANTRAGSPORTAL_PLAN.md).
+  if (await isPortalApplicationPdf(att.id)) return { ok: false, error: "Das eingereichte Antrags-PDF ist gesiegelt und kann nicht bearbeitet werden." };
+  if (att.kind === "decision") {
+    if (mode !== "replace" || !input.signature || input.edits?.texts?.length || input.edits?.fields?.length)
+      return { ok: false, error: "Der Antragsbescheid kann nur signiert, nicht bearbeitet werden." };
+  }
   if (mode === "new" && !visible.has("other_pdfs")) {
     return {
       ok: false,
@@ -174,6 +182,7 @@ export async function savePdfEditsAction(
       return { ok: false, error: "Die PDF-Datei konnte nicht gespeichert werden." };
     }
     await deleteStoredFile(oldPath);
+    if (att.kind === "decision") await recordDecisionHash(card.id, att.id, pdf);
     revalidatePath(`/intern/card/${card.id}`);
     return { ok: true, attachmentId: att.id, signed, warning };
   }

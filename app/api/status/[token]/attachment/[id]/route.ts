@@ -10,6 +10,7 @@ import { cards, attachments } from "@/lib/db/schema";
 import { absPath, contentDisposition } from "@/lib/attachments";
 import { resolveApplicationCardId } from "@/lib/public-status";
 import { PUBLIC_ATTACHMENT_KINDS } from "@/lib/constants";
+import { verifyStoredApplicationPdf } from "@/lib/application-portal/verify";
 
 export const dynamic = "force-dynamic";
 
@@ -29,13 +30,15 @@ export async function GET(
   if (!Number.isInteger(attId)) return new Response("Not found", { status: 404 });
 
   const [row] = await db
-    .select({ att: attachments, cardToken: cards.token })
+    .select({ att: attachments, cardToken: cards.token, lockedAt: cards.lockedAt })
     .from(attachments)
     .innerJoin(cards, trashAnd(activeRows.cards, eq(cards.id, attachments.cardId)))
     .where(trashAnd(activeRows.attachments, eq(attachments.id, attId)))
     .limit(1);
 
-  if (!row || row.cardToken !== token || !PUBLIC.has(row.att.kind)) {
+  // Antragsportal: frühere Fassungen sind öffentlich, der Antragsbescheid erst nach der Kartensperre.
+  const portalVisible = row?.att.kind === "previous_version" || (row?.att.kind === "decision" && row.lockedAt != null);
+  if (!row || row.cardToken !== token || (!PUBLIC.has(row.att.kind) && !portalVisible)) {
     return new Response("Not found", { status: 404 });
   }
   // Feedback-Tokens gehören NICHT hierher: Eine Feedback-Karte ist eine ganz
@@ -51,6 +54,8 @@ export async function GET(
   } catch {
     return new Response("Datei fehlt", { status: 404 });
   }
+  // Gesiegelte Antrags-PDFs werden vor der Auslieferung gegen die gespeicherte Prüfsumme geprüft.
+  if (!(await verifyStoredApplicationPdf(row.att.id, buf))) return new Response("Die Datei ist beschädigt oder wurde verändert.", { status: 409 });
 
   return new Response(new Uint8Array(buf), {
     headers: {

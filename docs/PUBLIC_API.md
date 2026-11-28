@@ -630,15 +630,20 @@ Einreichungen werden abgewiesen. Gespeicherte Statuslinks und bestehende Anträg
 bleiben davon unabhängig nutzbar. Nach einem Modulwechsel müssen Clients die
 Standortliste neu laden; alte Standort-IDs dürfen nicht weiterverwendet werden.
 
-Im Finanzanträge-Modul enthält jeder Standort optional `attachmentFields` mit den
-eingerichteten Upload-Slots und `requiredAttachmentFields` mit den Pflicht-Slots.
-Es werden ausschließlich die bekannten Werte `finance_request`, `student_card`,
-`annex_a`, `annex_b` verwendet; Pflicht-Slots sind Finanzantrag und/oder Ausweis,
-wenn bei der Boarderstellung ausgewählt. Nicht aufgeführte Uploads sind unzulässig.
-Fehlen die beiden Eigenschaften beim bisherigen Modul, gilt unverändert: alle
-vier Slots sind verfügbar, Finanzantrag und Studierendenausweis sind Pflicht.
-Die öffentlichen Metadaten enthalten weder Board-IDs noch Konten oder interne
-Details. Die Einreichung prüft aktive Modulzuordnung und Routing auch beim Commit.
+**Finanzanträge-Modul:** Finanzanträge werden ausschließlich über das
+Antragsportal im Browser gestellt (Assistent mit Entwurfslink, gesiegeltes
+Antrags-PDF). Die öffentliche API bietet dafür keine Funktion: Standorte dieses
+Moduls erscheinen nicht in `/locations`, und `POST /applications` lehnt sie mit
+„Finanzanträge werden ausschließlich über das Antragsportal gestellt.“ ab. Ist das
+Finanzanträge-Modul aktiv, ist die Standortliste der API deshalb leer.
+`attachmentFields` und `requiredAttachmentFields` bleiben aus Kompatibilitätsgründen
+im Schema, werden aber nicht mehr geliefert; beim Standort-Modul gilt unverändert:
+alle vier Slots sind verfügbar, Finanzantrag und Studierendenausweis sind Pflicht.
+
+Für Portal-Anträge liefert `GET /status/{token}` den bisherigen Vertrag ohne neue
+Felder: keine Positionen, keine Bankdaten, keine Fassungen und keinen Bescheid.
+Zurückgezogene Anträge melden `canUploadDocuments`, `canResubmit` und `canReceipt`
+als `false`.
 
 ### Archiv-Trigger bei Antragsboards
 

@@ -67,3 +67,14 @@ export function dbErrorWithoutParams(e: unknown, context: string): Error {
     `${context}: Datenbankfehler${code ? ` (SQLSTATE ${code})` : ""}`,
   );
 }
+
+/**
+ * Lesbare Meldung eines Gremio-Triggers (RAISE EXCEPTION … ERRCODE 23514), sonst null.
+ * Die Trigger formulieren ihre Meldungen bewusst für Nutzer und ohne Werte.
+ */
+export function triggerViolationMessage(e: unknown): string | null {
+  const err = e as { message?: string; cause?: { message?: string } };
+  if (pgError(e).code !== "23514") return null;
+  const message = err.cause?.message ?? err.message ?? "";
+  return message && !message.includes("violates check constraint") ? message.split("\n")[0] : null;
+}

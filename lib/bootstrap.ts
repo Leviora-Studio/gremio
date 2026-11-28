@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Leviora Studio
 
 import { startTrashScheduler } from "@/lib/trash";
+import { startApplicationPortalScheduler } from "@/lib/application-portal/scheduler";
 import { startMcpCredentialSweeper } from "@/lib/mcp-oauth";
 import { join } from "node:path";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
@@ -102,5 +103,6 @@ export async function runStartupBootstrap(): Promise<void> {
   startIdempotencySweeper();
   startMcpCredentialSweeper();
   startTrashScheduler();
+  startApplicationPortalScheduler();
   console.log("[bootstrap] Migrationen angewendet (kein Auto-Seed).");
 }

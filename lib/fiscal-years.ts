@@ -4,6 +4,7 @@
 // Fiscal years, closing and archive (Migration 0119). Every mutation here is an
 // admin-only, session-bound action; the database triggers enforce the closed and
 // archived states independently of these checks.
+import { boardRoleIssues, finalStatusIds } from "@/lib/application-board-roles";
 import { systemUserId } from "@/lib/system-user";
 import { activeRows } from "@/lib/trash-visibility";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, max, sql } from "drizzle-orm";
@@ -352,7 +353,7 @@ export async function yearAccountIds(board: Pick<Board, "fiscalYearId">, reader:
 
 /** Cards that are neither paid, expired nor rejected and can move to another year. */
 export async function openCardsOfBoard(board: Board) {
-  const finals = [board.completedStatusId, board.expiredStatusId, board.rejectedStatusId].filter((id): id is number => id != null);
+  const finals = finalStatusIds(board);
   const rows = await db.select({ id: cards.id, number: cards.number, title: cards.title, statusId: cards.statusId, statusName: boardStatuses.name })
     .from(cards).innerJoin(boardStatuses, eq(boardStatuses.id, cards.statusId))
     .where(and(activeRows.cards, eq(cards.boardId, board.id))).orderBy(asc(boardStatuses.position), asc(cards.position), asc(cards.id));
@@ -385,7 +386,7 @@ export async function transferCards(user: User, cardIds: number[], targetBoardId
       if (!source?.isApplicationBoard || source.fiscalYearId == null || source.closedAt || source.id === target.id) throw new FiscalYearError(`Karte ${card.number ?? card.id} liegt nicht auf einem offenen Antragsboard eines anderen Haushaltsjahres.`);
       const sourceYear = await lockOpenYear(tx, source.fiscalYearId);
       if (sourceYear.id === targetYear.id) throw new FiscalYearError("Bitte ein Antragsboard eines anderen Haushaltsjahres wählen.");
-      if ([source.completedStatusId, source.expiredStatusId, source.rejectedStatusId].includes(card.statusId)) throw new FiscalYearError(`Karte ${card.number ?? card.id} ist bereits abgeschlossen, verfallen oder abgelehnt.`);
+      if (finalStatusIds(source).includes(card.statusId)) throw new FiscalYearError(`Karte ${card.number ?? card.id} ist bereits abgeschlossen, verfallen, abgelehnt oder zurückgezogen.`);
       await tx.execute(sql`select set_config('gremio.year_transfer', ${String(card.id)}, true)`);
       await tx.update(cards).set({ boardId: target.id, statusId: status.id, position: position++, updatedAt: new Date() }).where(eq(cards.id, card.id));
       await tx.execute(sql`select set_config('gremio.year_transfer', '', true)`);
@@ -477,11 +478,12 @@ export async function moveCashbookEntries(user: User, entryIds: number[], target
 
 async function boardBlockers(tx: Tx, board: Board) {
   const problems: string[] = [];
-  if (!board.completedStatusId) problems.push("In den Board-Einstellungen ist keine Spalte „Zahlungen abgeschlossen“ festgelegt.");
-  const finals = [board.completedStatusId, board.expiredStatusId, board.rejectedStatusId].filter((id): id is number => id != null);
+  const roleIssues = await boardRoleIssues(board, tx);
+  if (roleIssues.length) problems.push(`Pflichtspalten fehlen: ${roleIssues.join(" ")}`);
+  const finals = finalStatusIds(board);
   const open = await tx.select({ id: cards.id, number: cards.number, statusId: cards.statusId }).from(cards).where(and(isNull(cards.deletedAt), eq(cards.boardId, board.id)));
   const pending = open.filter(card => !finals.includes(card.statusId));
-  if (pending.length) problems.push(`${pending.length} Karte(n) stehen nicht in „Zahlungen abgeschlossen“, „Verfallen“ oder „Abgelehnt“: ${pending.slice(0, 10).map(card => card.number ?? `#${card.id}`).join(", ")}${pending.length > 10 ? " …" : ""}.`);
+  if (pending.length) problems.push(`${pending.length} Karte(n) stehen nicht in „Zahlungen abgeschlossen“, „Verfallen“, „Abgelehnt“ oder „Zurückgezogen“: ${pending.slice(0, 10).map(card => card.number ?? `#${card.id}`).join(", ")}${pending.length > 10 ? " …" : ""}.`);
   const bin = await tx.select({ id: trashEntries.id }).from(trashEntries).where(and(inArray(trashEntries.kind, ["card", "attachment"]), inArray(trashEntries.state, ["trashed", "purging"]), sql`${trashEntries.context}->>'boardId' = ${String(board.id)}`)).limit(1);
   const trashedCards = await tx.select({ id: cards.id }).from(cards).where(and(eq(cards.boardId, board.id), isNotNull(cards.deletedAt))).limit(1);
   if (bin.length || trashedCards.length) problems.push("Im Papierkorb des Boards liegen noch Karten oder Dateien. Bitte wiederherstellen oder endgültig löschen.");

@@ -31,6 +31,7 @@ async function lockedWorkflow(tx: Tx, cardId: number) {
   const status = statuses.find((s) => s.id === card.publicStatusId);
   if (!board || !statuses.some(s => s.id === card.statusId) || board.inventoryBoardId != null) throw new PublicWorkflowError("Antrag nicht gefunden.");
   if (board.closedAt) throw new PublicWorkflowError("Das Haushaltsjahr dieses Antrags ist abgeschlossen. Es können keine Dateien mehr eingereicht werden.");
+  if (card.withdrawnAt) throw new PublicWorkflowError("Dieser Antrag wurde zurückgezogen. Es können keine Dateien mehr eingereicht werden.");
   const archived = isArchiveTriggerEnabled(board, status);
   const gates = publicGates(archived, !!status?.isReceiptTrigger, card.publicStatusId ?? 0, board, statuses.some((s) => s.id === board.receiptToStatusId));
   if (!gates.canUploadDocuments) throw new PublicWorkflowError("Dieser Antrag ist bereits archiviert. Es können keine Dateien mehr eingereicht werden.");

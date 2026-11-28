@@ -218,7 +218,7 @@ export const extraPaths = {
     post: {
       tags: ["Karten"], operationId: "lockApplicationCard", summary: "Antrag dauerhaft sperren",
       description: "Irreversible. Requires write scope, live board write access, active application board and the current lock column. No unlock operation exists. A configured Nextcloud archive trigger runs only once the status is published, after the lock transaction commits. After locking, only column/position changes and new receipts are allowed. Cashbook functions are not exposed.",
-      parameters: [pathId()], requestBody: body({ type: "object", additionalProperties: false, required: ["confirm", "expectedStatusId"], properties: { confirm: { const: true }, expectedStatusId: integerId } }),
+      parameters: [pathId()], requestBody: body({ type: "object", additionalProperties: false, required: ["confirm", "expectedStatusId"], properties: { confirm: { const: true }, expectedStatusId: integerId, acknowledgeUnsigned: { const: true, description: "Antragsportal: Sperren trotz noch nicht signiertem Antragsbescheid ausdrücklich bestätigen." } } }),
       responses: responses({ type: "object", required: ["ok"], properties: { ok: { const: true } } }),
     },
   },

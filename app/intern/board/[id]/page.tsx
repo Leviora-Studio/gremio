@@ -77,6 +77,11 @@ export default async function BoardPage({
       priorityId: cards.priorityId,
       resubmittedAt: cards.resubmittedAt,
       lockedAt: cards.lockedAt,
+      withdrawnAt: cards.withdrawnAt,
+      withdrawalReason: cards.withdrawalReason,
+      amendedAt: cards.amendedAt,
+      amendmentSeenAt: cards.amendmentSeenAt,
+      eventDate: cards.eventDate,
       deadline: cards.deadline,
       meeting: cards.meeting,
       budgetTitle: cards.budgetTitle,
@@ -144,6 +149,9 @@ export default async function BoardPage({
       applicant: r.applicant,
       priorityId: r.priorityId,
       resubmitted: r.resubmittedAt != null,
+      // Antragsportal: zurückgezogen (rot, bis die Karte in der Zurückgezogen-Spalte liegt) und neue Fassung.
+      withdrawn: r.withdrawnAt != null && r.statusId !== board.withdrawnStatusId ? (r.withdrawalReason || "ohne Begründung") : null,
+      amended: r.amendedAt != null && (r.amendmentSeenAt == null || r.amendmentSeenAt < r.amendedAt),
       pendingLock: board.isApplicationBoard && !r.lockedAt && !!statuses.find(s => s.id === r.statusId)?.isLockColumn,
       deadline: r.deadline,
       meeting: r.meeting,
@@ -158,6 +166,7 @@ export default async function BoardPage({
         instruction_date: r.instructionDate,
         transfer_date: r.transferDate,
         decision_ref: r.decisionRef,
+        event_date: r.eventDate,
       },
       searchText,
     };
@@ -246,7 +255,7 @@ export default async function BoardPage({
           }))}
           officeMoveRules={officeMoveRules}
           canEdit={canEdit}
-          finalStatusIds={[board.expiredStatusId, board.rejectedStatusId].filter((id): id is number => id != null)}
+          finalStatusIds={[board.expiredStatusId, board.rejectedStatusId, board.withdrawnStatusId].filter((id): id is number => id != null)}
           bookedCardIds={board.isApplicationBoard ? [...(await bookedCardIds(kanbanCards.map((c) => c.id)))] : []}
           preferenceKey={`gremio:board:${boardId}:user:${user.id}`}
           cards={kanbanCards}

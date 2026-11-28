@@ -17,6 +17,7 @@ export type NavKey =
   | "cashbook"
   | "inventory"
   | "archive"
+  | "verify"
   | "templates"
   | "admin";
 
@@ -59,6 +60,7 @@ export function navGroups({ role, hasFinance, hasCashbook, hasArchive = false }:
       items: [
         { key: "inventory", href: "/intern/inventar", label: "Inventar" },
         ...(hasArchive ? [{ key: "archive" as const, href: "/archiv", label: "Archiv" }] : []),
+        { key: "verify", href: "/intern/datei-pruefen", label: "Datei prüfen" },
       ],
     },
     {
@@ -93,6 +95,8 @@ export function isNavActive(key: NavKey, pathname: string): boolean {
       return pathname.startsWith("/intern/inventar");
     case "archive":
       return pathname.startsWith("/archiv");
+    case "verify":
+      return pathname.startsWith("/intern/datei-pruefen");
     case "templates":
       return pathname.startsWith("/vorlagen");
     case "admin":

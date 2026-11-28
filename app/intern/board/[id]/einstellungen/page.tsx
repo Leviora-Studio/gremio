@@ -31,6 +31,7 @@ import { DeleteConfirm } from "@/components/DeleteConfirm";
 import { Select } from "@/components/Select";
 import { Avatar } from "@/components/Avatar";
 import { LockColumnsForm } from "@/components/board/LockColumnsForm";
+import { applicationRoleIssues } from "@/lib/application-board-roles";
 import { RenameBoardForm } from "@/components/board/RenameBoardForm";
 import { BoardAccountsForm } from "@/components/board/BoardAccountsForm";
 import { yearAccountIds } from "@/lib/fiscal-years";
@@ -87,6 +88,7 @@ export default async function BoardSettingsPage({
     .from(boardStatuses)
     .where(trashAnd(activeRows.boardStatuses, eq(boardStatuses.boardId, boardId)))
     .orderBy(asc(boardStatuses.position));
+  const roleIssues = applicationRoleIssues(board, statuses);
   const people = await getBoardMemberUsers(board);
   const [officeRole] = await db.select().from(boardOfficeRoles).where(eq(boardOfficeRoles.boardId, boardId));
   const officeStatuses = await db.select().from(boardOfficeStatuses).where(eq(boardOfficeStatuses.boardId, boardId));
@@ -200,7 +202,7 @@ export default async function BoardSettingsPage({
     { label: "Automatik", items: [
       { id: "antragsnummer", label: "Automatische Antragsnummer", hint: numbering.enabled ? "An" : "Aus" },
       { id: "trigger", label: "Trigger-Spalten" },
-      ...(board.isApplicationBoard ? [{ id: "sperrspalten", label: "Sperrspalten", hint: statuses.filter((status) => status.isLockColumn).length || "Aus" }] : []),
+      ...(board.isApplicationBoard ? [{ id: "sperrspalten", label: "Pflichtspalten", hint: roleIssues.length ? "Fehlt" : "OK" }] : []),
       { id: "standardkonto", label: board.isApplicationBoard ? "Konten" : "Standardkonto" },
     ] },
     { label: "Zugriff", items: [
@@ -225,6 +227,7 @@ export default async function BoardSettingsPage({
       />
 
       <SettingsLayout nav={nav}>
+      {roleIssues.length > 0 && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">Pflichtspalten fehlen: {roleIssues.join(" ")} <a className="font-semibold underline" href="#sperrspalten">Jetzt zuordnen</a></p>}
       {!fullManagement && <p className="rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900">Du hast begrenzte Verwaltungsrechte für dieses Board. Hier siehst du die dafür freigegebenen Einstellungen.</p>}
 
       {fullManagement && <CollapsibleSection id="allgemein" title="Allgemein">
@@ -236,7 +239,7 @@ export default async function BoardSettingsPage({
         />
       </CollapsibleSection>}
 
-      {board.isApplicationBoard && <CollapsibleSection id="sperrspalten" title="Sperrspalten und Abschlussspalten"><LockColumnsForm boardId={boardId} statuses={statuses} completedStatusId={board.completedStatusId} expiredStatusId={board.expiredStatusId} rejectedStatusId={board.rejectedStatusId}/></CollapsibleSection>}
+      {board.isApplicationBoard && <CollapsibleSection id="sperrspalten" title="Pflichtspalten"><LockColumnsForm boardId={boardId} statuses={statuses} completedStatusId={board.completedStatusId} expiredStatusId={board.expiredStatusId} rejectedStatusId={board.rejectedStatusId} withdrawnStatusId={board.withdrawnStatusId} issues={roleIssues}/></CollapsibleSection>}
 
       <CollapsibleSection id="email" title="Email-Settings"><BoardEmailSettings boardId={boardId} /></CollapsibleSection>
 

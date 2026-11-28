@@ -212,10 +212,39 @@ export async function duplicateTemplateAction(templateId: number): Promise<void>
           name: c.name,
           position: c.position,
           isArchiveTrigger: c.isArchiveTrigger,
+          isLockColumn: c.isLockColumn,
+          isReceiptTrigger: c.isReceiptTrigger,
+          allowsAmendment: c.allowsAmendment,
+          role: c.role,
         })),
       );
     }
   });
   revalidatePath("/vorlagen/boards");
   if (newId) redirect(`/vorlagen/boards/${newId}`);
+}
+
+/**
+ * Spaltenrollen einer Vorlage für Antragsboards (Migration 0121). Sie werden beim
+ * Erstellen eines Antragsboards vorbelegt und dort noch einmal bestätigt.
+ */
+export async function saveTemplateRolesAction(templateId: number, _previous: { error?: string; success?: string }, form: FormData): Promise<{ error?: string; success?: string }> {
+  await requireTemplateManager();
+  const columns = await db.select({ id: boardTemplateStatuses.id }).from(boardTemplateStatuses)
+    .where(trashAnd(activeRows.boardTemplateStatuses, eq(boardTemplateStatuses.templateId, templateId)));
+  const known = new Set(columns.map((column) => column.id));
+  const pick = (key: string) => { const value = Number(form.get(key)); return known.has(value) ? value : null; };
+  const list = (key: string) => [...new Set(form.getAll(key).map(Number))].filter((id) => known.has(id));
+  const roles = { rejected: pick("rejected"), withdrawn: pick("withdrawn"), expired: pick("expired"), completed: pick("completed"), receipt_target: pick("receipt_target"), resubmit: pick("resubmit") };
+  const singles = Object.values(roles).filter((id): id is number => id != null);
+  if (new Set(singles).size !== singles.length) return { error: "Jede Spalte kann höchstens eine dieser Rollen haben." };
+  await db.transaction(async (tx) => {
+    await tx.update(boardTemplateStatuses).set({ role: null, isLockColumn: false, isReceiptTrigger: false, allowsAmendment: false }).where(eq(boardTemplateStatuses.templateId, templateId));
+    for (const [role, id] of Object.entries(roles)) if (id != null) await tx.update(boardTemplateStatuses).set({ role: role as (typeof boardTemplateStatuses.$inferSelect)["role"] }).where(eq(boardTemplateStatuses.id, id));
+    for (const id of list("lock")) await tx.update(boardTemplateStatuses).set({ isLockColumn: true }).where(eq(boardTemplateStatuses.id, id));
+    for (const id of list("receipt")) await tx.update(boardTemplateStatuses).set({ isReceiptTrigger: true }).where(eq(boardTemplateStatuses.id, id));
+    for (const id of list("amendment")) await tx.update(boardTemplateStatuses).set({ allowsAmendment: true }).where(eq(boardTemplateStatuses.id, id));
+  });
+  rev(templateId);
+  return { success: "Spaltenrollen gespeichert." };
 }

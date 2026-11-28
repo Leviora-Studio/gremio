@@ -8,6 +8,7 @@ import type { EmailPayload } from "@/lib/email-validation";
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  date,
   check,
   foreignKey,
   integer,
@@ -108,6 +109,8 @@ export const boards = pgTable("boards", {
   // Haushaltsjahr, Spalte „Abgelehnt“ und Jahressperre (Migration 0119).
   fiscalYearId: integer("fiscal_year_id").references((): AnyPgColumn => fiscalYears.id, { onDelete: "restrict" }),
   rejectedStatusId: integer("rejected_status_id").references((): AnyPgColumn => boardStatuses.id, { onDelete: "set null" }),
+  // Spalte für vom Antragsteller zurückgezogene Anträge (Migration 0121, Pflicht auf Antragsboards).
+  withdrawnStatusId: integer("withdrawn_status_id").references((): AnyPgColumn => boardStatuses.id, { onDelete: "set null" }),
   closedAt: timestamp("closed_at", { withTimezone: true }),
   closedBy: integer("closed_by").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
   isApplicationBoard: boolean("is_application_board").notNull().default(false),
@@ -228,6 +231,8 @@ export const boardStatuses = pgTable(
       .default(false),
     // Retired date-trigger flag, kept only for historical configuration.
     isTransferTrigger: boolean("is_transfer_trigger").notNull().default(false),
+    // Antragsportal (Migration 0121): Antragstellende dürfen hier eine neue Fassung einreichen.
+    allowsAmendment: boolean("allows_amendment").notNull().default(false),
     createdAt: createdAt(),
   },
   (t) => ({
@@ -342,6 +347,8 @@ export const boardTriggerAssignees = pgTable(
 export const locations = pgTable("locations", {
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
   module: text("module").notNull().default("locations"),
+  // Grenze für Vergleichsangebote im Antragsportal (Migration 0122, nur Modul „finance“).
+  offerThresholdCents: integer("offer_threshold_cents").notNull().default(3000),
   receiptBrandingEnabled: boolean("receipt_branding_enabled").notNull().default(false),
   receiptOrganization: text("receipt_organization").notNull().default(""),
   receiptLogoPng: text("receipt_logo_png"),
@@ -424,6 +431,17 @@ export const cards = pgTable(
     // eingereicht hat (Gate 1). Markiert die Karte farblich; wird bei jedem
     // Statuswechsel wieder geleert.
     resubmittedAt: timestamp("resubmitted_at", { withTimezone: true }),
+    // Antragsportal (Migration 0122): Veranstaltungsdatum, Rückzug, Bescheid, neue Fassung.
+    eventDate: date("event_date"),
+    withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
+    withdrawalReason: text("withdrawal_reason"),
+    withdrawalSource: text("withdrawal_source").$type<"applicant" | "replacement" | null>(),
+    applicationDecision: text("application_decision").$type<"approved" | "rejected" | null>(),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    decidedBy: integer("decided_by").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
+    decisionDataHash: text("decision_data_hash"),
+    amendedAt: timestamp("amended_at", { withTimezone: true }),
+    amendmentSeenAt: timestamp("amendment_seen_at", { withTimezone: true }),
     position: integer("position").notNull().default(0), // Reihenfolge in der Spalte
     // „Done"-Archiv: gesetzt → Karte ist erledigt & ausgeblendet (nicht gelöscht).
     archivedAt: timestamp("archived_at", { withTimezone: true }),
@@ -522,6 +540,9 @@ export const attachments = pgTable(
         "annex_b",
         "student_card",
         "other",
+        // Antragsportal (Migration 0122): Bescheid und frühere Antragsfassungen.
+        "decision",
+        "previous_version",
       ],
     }).notNull(),
     uploadPurpose: text("upload_purpose"), // null = legacy/internal; never infer from filename
@@ -540,7 +561,7 @@ export const attachments = pgTable(
   (t) => ({
     slotUnique: uniqueIndex("attachments_slot_uq")
       .on(t.cardId, t.kind)
-      .where(sql`${t.kind} <> 'other'`),
+      .where(sql`${t.kind} NOT IN ('other', 'previous_version')`),
     folderCard: foreignKey({
       columns: [t.cardId, t.folderId],
       foreignColumns: [attachmentFolders.cardId, attachmentFolders.id],
@@ -586,6 +607,11 @@ export const boardTemplateStatuses = pgTable(
     name: text("name").notNull(),
     position: integer("position").notNull().default(0),
     isArchiveTrigger: boolean("is_archive_trigger").notNull().default(false),
+    // Spaltenrollen für Antragsboards (Migration 0121); beim Erstellen vorbelegt.
+    isLockColumn: boolean("is_lock_column").notNull().default(false),
+    isReceiptTrigger: boolean("is_receipt_trigger").notNull().default(false),
+    allowsAmendment: boolean("allows_amendment").notNull().default(false),
+    role: text("role").$type<"rejected" | "withdrawn" | "expired" | "completed" | "receipt_target" | "resubmit" | null>(),
   },
 );
 
@@ -1748,3 +1774,116 @@ export const cashbookDocumentJobs = pgTable("cashbook_document_jobs", {
 export const cashbookSupplementArchives = pgTable("cashbook_supplement_archives", {
  entryId:integer("entry_id").notNull().references(()=>cashbookEntries.id,{onDelete:"cascade"}),fileId:text("file_id").notNull(),archivedAt:timestamp("archived_at",{withTimezone:true}),
 },t=>({pk:primaryKey({columns:[t.entryId,t.fileId]})}));
+
+// ---------------------------------------------------------------------------
+// Antragsportal (Migration 0122, docs/ANTRAGSPORTAL_PLAN.md)
+// ---------------------------------------------------------------------------
+
+export const applicationSettings = pgTable("application_settings", {
+  id: integer("id").primaryKey().default(1),
+  declarationText: text("declaration_text").notNull(),
+  declarationVersion: integer("declaration_version").notNull().default(1),
+  privacyUrl: text("privacy_url"),
+  revision: integer("revision").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const sealCertificates = pgTable("seal_certificates", {
+  id: serial("id").primaryKey(),
+  certPem: text("cert_pem").notNull(),
+  p12Enc: text("p12_enc").notNull(),
+  passEnc: text("pass_enc").notNull(),
+  subject: text("subject").notNull(),
+  fingerprintSha256: text("fingerprint_sha256").notNull().unique(),
+  notBefore: timestamp("not_before", { withTimezone: true }).notNull(),
+  notAfter: timestamp("not_after", { withTimezone: true }).notNull(),
+  source: text("source").$type<"generated" | "uploaded">().notNull(),
+  createdBy: integer("created_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+  activatedAt: timestamp("activated_at", { withTimezone: true }).notNull().defaultNow(),
+  retiredAt: timestamp("retired_at", { withTimezone: true }),
+  compromisedAt: timestamp("compromised_at", { withTimezone: true }),
+});
+
+export type ApplicationDraftMode = "new" | "amendment" | "replacement";
+export const applicationDrafts = pgTable("application_drafts", {
+  id: serial("id").primaryKey(),
+  tokenHash: text("token_hash").notNull().unique(),
+  mode: text("mode").$type<ApplicationDraftMode>().notNull().default("new"),
+  sourceCardId: integer("source_card_id").references(() => cards.id, { onDelete: "cascade" }),
+  locationId: integer("location_id").references(() => locations.id, { onDelete: "set null" }),
+  data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
+  revision: integer("revision").notNull().default(0),
+  studentCardPath: text("student_card_path"),
+  studentCardName: text("student_card_name"),
+  studentCardMime: text("student_card_mime"),
+  studentCardSize: integer("student_card_size"),
+  studentCardSha256: text("student_card_sha256"),
+  clientHash: text("client_hash").notNull(),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
+export const applicationVersions = pgTable("application_versions", {
+  id: serial("id").primaryKey(),
+  cardId: integer("card_id").notNull().references(() => cards.id, { onDelete: "cascade" }),
+  version: integer("version").notNull(),
+  payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+  declarationText: text("declaration_text").notNull(),
+  declarationVersion: integer("declaration_version").notNull(),
+  submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
+  supersededAt: timestamp("superseded_at", { withTimezone: true }),
+  clientHash: text("client_hash").notNull(),
+  dataHash: text("data_hash").notNull(),
+  pdfAttachmentId: integer("pdf_attachment_id"),
+  pdfSha256: text("pdf_sha256"),
+  pdfLength: integer("pdf_length"),
+  pdfState: text("pdf_state").$type<"pending" | "ready" | "failed">().notNull().default("pending"),
+  sealCertificateId: integer("seal_certificate_id").references(() => sealCertificates.id, { onDelete: "set null" }),
+}, (t) => ({ versionUnique: unique("application_versions_card_id_version_key").on(t.cardId, t.version) }));
+
+export type ApplicationOffer = { url: string; priceCents: number };
+export const applicationItems = pgTable("application_items", {
+  id: serial("id").primaryKey(),
+  cardId: integer("card_id").notNull().references(() => cards.id, { onDelete: "cascade" }),
+  versionId: integer("version_id").notNull().references(() => applicationVersions.id, { onDelete: "cascade" }),
+  position: integer("position").notNull(),
+  annex: text("annex").$type<"A" | "B">().notNull(),
+  label: text("label").notNull(),
+  productName: text("product_name"),
+  requestedCents: integer("requested_cents").notNull(),
+  productUrl: text("product_url"),
+  offers: jsonb("offers").$type<ApplicationOffer[]>().notNull().default([]),
+  offerReason: text("offer_reason"),
+  approvedCents: integer("approved_cents"),
+});
+
+export const applicationPdfJobs = pgTable("application_pdf_jobs", {
+  versionId: integer("version_id").primaryKey().references(() => applicationVersions.id, { onDelete: "cascade" }),
+  cardId: integer("card_id").notNull().references(() => cards.id, { onDelete: "cascade" }),
+  attempts: integer("attempts").notNull().default(0),
+  lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true }),
+  lastError: text("last_error"),
+  createdAt: createdAt(),
+});
+
+export const applicationReplacements = pgTable("application_replacements", {
+  oldCardId: integer("old_card_id").notNull().references(() => cards.id, { onDelete: "cascade" }),
+  newCardId: integer("new_card_id").notNull().references(() => cards.id, { onDelete: "cascade" }),
+  createdAt: createdAt(),
+}, (t) => ({ pk: primaryKey({ columns: [t.oldCardId, t.newCardId] }) }));
+
+export const decisionHashes = pgTable("decision_hashes", {
+  id: serial("id").primaryKey(),
+  cardId: integer("card_id").notNull().references(() => cards.id, { onDelete: "cascade" }),
+  attachmentId: integer("attachment_id").notNull(),
+  sha256: text("sha256").notNull(),
+  length: integer("length").notNull(),
+  recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type ApplicationVersion = typeof applicationVersions.$inferSelect;
+export type ApplicationItem = typeof applicationItems.$inferSelect;
+export type ApplicationDraft = typeof applicationDrafts.$inferSelect;
+export type SealCertificate = typeof sealCertificates.$inferSelect;

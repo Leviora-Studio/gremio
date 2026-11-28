@@ -41,6 +41,7 @@ const groups: { label: string; items: { href: string; label: string; exact?: boo
       { href: "/admin/finanzantraege-formular", label: "Finanzanträge-Formular" },
       { href: "/admin/umfragen", label: "Umfragen" },
       { href: "/admin/empfangsbestaetigung", label: "Empfangsbestätigungen" },
+      { href: "/admin/siegel", label: "Antragssiegel" },
     ],
   },
   {

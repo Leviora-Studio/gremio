@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { cashbookEntries, cashbooks } from "@/lib/db/schema";
 
 type Reader = Pick<typeof db, "select" | "selectDistinct">;
-export const BOOKED_FINAL_STATUS_ERROR = "Karten mit Buchungen im Kassenbuch können nicht nach „Verfallen“ oder „Abgelehnt“ verschoben werden.";
+export const BOOKED_FINAL_STATUS_ERROR = "Karten mit Buchungen im Kassenbuch können nicht nach „Verfallen“, „Abgelehnt“ oder „Zurückgezogen“ verschoben werden.";
 
 /** Card ids (of the given list) with at least one posted booking in an active cashbook. */
 export async function bookedCardIds(cardIds: number[], reader: Reader = db): Promise<Set<number>> {
@@ -20,7 +20,7 @@ export async function bookedCardIds(cardIds: number[], reader: Reader = db): Pro
 }
 
 /** Error text when the move is not allowed, otherwise null. */
-export async function bookedFinalStatusError(cardId: number, board: { expiredStatusId: number | null; rejectedStatusId: number | null }, statusId: number, reader: Reader = db): Promise<string | null> {
-  if (statusId !== board.expiredStatusId && statusId !== board.rejectedStatusId) return null;
+export async function bookedFinalStatusError(cardId: number, board: { expiredStatusId: number | null; rejectedStatusId: number | null; withdrawnStatusId?: number | null }, statusId: number, reader: Reader = db): Promise<string | null> {
+  if (statusId !== board.expiredStatusId && statusId !== board.rejectedStatusId && statusId !== board.withdrawnStatusId) return null;
   return (await bookedCardIds([cardId], reader)).has(cardId) ? BOOKED_FINAL_STATUS_ERROR : null;
 }

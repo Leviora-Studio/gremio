@@ -479,7 +479,12 @@ Sperrbestätigung vom noch bestätigten öffentlichen Status abweichen.
 `POST /api/v1/cards/{id}/lock` sperrt mit `{ "confirm": true,
 "expectedStatusId": 123 }` ausdrücklich und unwiderruflich. Erforderlich sind ein
 aktives Antragsboard, die aktuelle Sperrspalte, Schreib-Token und aktuelles
-Board-Schreibrecht. Es gibt keinen Weg zum Entsperren. `card.lockedAt`, `lockedBy`
+Board-Schreibrecht. Für Anträge aus dem Antragsportal müssen zusätzlich das
+Antrags-PDF erzeugt und ein aktueller Antragsbescheid vorhanden sein (sonst `409`
+mit Erklärung); ist der Bescheid noch nicht signiert, muss das Sperren mit
+`"acknowledgeUnsigned": true` ausdrücklich bestätigt werden. Bescheid, genehmigte
+Beträge, Positionen und Fassungen werden über die API weder gelesen noch geschrieben.
+Es gibt keinen Weg zum Entsperren. `card.lockedAt`, `lockedBy`
 und `publicStatusId` sind ausschließlich lesbare Metadaten; Board/Spalten liefern
 `isApplicationBoard`, `completedStatusId` und `isLockColumn`.
 

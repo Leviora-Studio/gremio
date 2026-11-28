@@ -68,17 +68,16 @@ test("application boards are admin-created with immutable attachment areas; publ
    assert.deepEqual(await getApplicationModuleState(),state);
   }
   await setApplicationModule(admin,"finance",true,state.revision,"BESTÄTIGEN");
-  const listed=await listPublicLocations();assert.ok(!listed.some(row=>row.id===oldLocation.id));
+  // Antragsportal: Das Finanzmodul erscheint nicht im bisherigen Formular und nicht in der öffentlichen API.
+  assert.deepEqual(await listPublicLocations(),[]);
+  const listed=await listPublicLocations({includeFinance:true});assert.ok(!listed.some(row=>row.id===oldLocation.id));
   assert.deepEqual(listed.find(row=>row.id===newLocation.id),{id:newLocation.id,name:newLocation.name,attachmentFields:["finance_request"],requiredAttachmentFields:["finance_request"]});
-  const forbidden=await submitPublicApplication({...raw,locationId:newLocation.id,files:{...raw.files,student_card:file()}},{activityDetail:"Forbidden"});assert.equal(forbidden.ok,false);
-  const beforeRace=await db.select({id:s.cards.id}).from(s.cards);
-  const active=await getApplicationModuleState();
-  class SwitchingFile extends File {async arrayBuffer(){await setApplicationModule(admin,"finance",false,active.revision,"DEAKTIVIEREN");return super.arrayBuffer();}}
-  const interrupted=await submitPublicApplication({...raw,locationId:newLocation.id,files:{finance_request:new SwitchingFile([Uint8Array.from(bytes).buffer],"stale.pdf",{type:"application/pdf"})}},{activityDetail:"Stale form"});
-  assert.equal(interrupted.ok,false);if(!interrupted.ok&&"message" in interrupted)assert.match(interrupted.message,/umgestellt/);
-  assert.deepEqual(await db.select({id:s.cards.id}).from(s.cards),beforeRace,"a switch during file preparation cannot create a card");
-  await setApplicationModule(admin,"finance",true,(await getApplicationModuleState()).revision,"BESTÄTIGEN");
-  const result=await submitPublicApplication({...raw,locationId:newLocation.id},{activityDetail:"Finance module submission"});assert.equal(result.ok,true);if(!result.ok)throw Error(JSON.stringify(result));
+  const beforeRejected=await db.select({id:s.cards.id}).from(s.cards);
+  const rejected=await submitPublicApplication({...raw,locationId:newLocation.id},{activityDetail:"Finance module submission"});assert.equal(rejected.ok,false);
+  if(!rejected.ok&&"message" in rejected)assert.match(rejected.message,/Antragsportal/);
+  assert.deepEqual(await db.select({id:s.cards.id}).from(s.cards),beforeRejected,"the former upload path cannot create finance cards");
+  const [result]=await db.insert(s.cards).values({boardId:appId,statusId:appStatus.id,title:"Portal",applicant:"",token:randomUUID().replace(/-/g,"").slice(0,30)}).returning({cardId:s.cards.id,token:s.cards.token});
+  await db.insert(s.attachments).values({cardId:result.cardId,kind:"finance_request",filename:"a.pdf",path:"synthetic-only.pdf",mime:"application/pdf",size:1});
   const stored=await db.select().from(s.attachments).where(eq(s.attachments.cardId,result.cardId));assert.deepEqual(stored.map(row=>row.kind),["finance_request"]);
   await storeApiAttachment(result.cardId,admin.id,"other",file(),"receipt");
   await assert.rejects(storeApiAttachment(result.cardId,admin.id,"student_card",file()));
@@ -91,7 +90,7 @@ test("application boards are admin-created with immutable attachment areas; publ
   const race=await Promise.allSettled([setApplicationModule(admin,"locations",true,state.revision,"BESTÄTIGEN"),setApplicationModule(admin,"finance",true,state.revision,"BESTÄTIGEN")]);
   assert.equal(race.filter(value=>value.status==="fulfilled").length,1);
   const live=await getApplicationModuleState();assert.ok(["locations","finance"].includes(live.activeModule!));
-  const selected=await listPublicLocations();assert.equal(selected.some(row=>row.id===oldLocation.id),live.activeModule==="locations");assert.equal(selected.some(row=>row.id===newLocation.id),live.activeModule==="finance");
+  const selected=await listPublicLocations({includeFinance:true});assert.equal(selected.some(row=>row.id===oldLocation.id),live.activeModule==="locations");assert.equal(selected.some(row=>row.id===newLocation.id),live.activeModule==="finance");
  }finally{
   const current=await getApplicationModuleState();if(current.activeModule)await setApplicationModule(admin,current.activeModule,false,current.revision,"DEAKTIVIEREN");
   await setApplicationModule(admin,"locations",true,(await getApplicationModuleState()).revision,"BESTÄTIGEN");

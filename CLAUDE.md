@@ -238,6 +238,7 @@ are unchanged. Confirmation words express intent and do not replace authorizatio
 > 6. **Antragsnummer** — wird bei aktiver Board-Nummerierung automatisch vergeben.
 > 7. **Leihvorgang-Sync** (Inventar) — die Spalte der Leihkarte setzt den Vorgangsstatus (siehe „Inventar- & Entleihsystem").
 > 8. **Trigger-Zuweisungen** — jeder verfügbare Board-Trigger (Nachreichung, Rückmeldung, Nextcloud-Archiv; Done-Spalte nur auf normalen Boards) kann beim Auslösen optional **alle Zuweisungen entfernen** und/oder **zusätzlich Nutzer zuweisen** (siehe „Trigger-Zuweisungen").
+> 9. **Rückzug über das Antragsportal** — zieht Antragstellende ihren Antrag zurück, werden offene, noch nicht behandelte Finanz-Unter-TOPs offener Sitzungen auf „Zurückgezogen“ gesetzt (siehe „Antragsportal für Finanzanträge“).
 
 ### Trigger-Zuweisungen
 
@@ -338,7 +339,11 @@ Bei Einreichung: App erzeugt den Antrag auf `target_board_id` in Spalte `target_
 
 ```
 /                        → Antragsformular (öffentlich)
-/status/{token}          → Statusseite für Antragsteller (öffentlich, nur per Token): Status ansehen, Dokumente ansehen, PDFs nachreichen
+/status/{token}          → Statusseite für Antragsteller (öffentlich, nur per Token): Status ansehen, Dokumente ansehen, PDFs nachreichen; bei Portal-Anträgen zusätzlich Angaben, Fassungen, Bescheid (nach Sperre), Änderung/Rückzug
+/antrag/neu              → Antragsportal: neuen Finanzantrag beginnen (Studierendenausweis hochladen)
+/antrag/fortsetzen       → Antragsentwurf über den Entwurfslink fortsetzen
+/antrag/entwurf/{token}  → Antragsassistent (nur per Entwurfslink); /vorschau (PDF-Vorschau), /entwurfslink (PDF)
+/antragssiegel           → Fingerabdrücke der Siegelzertifikate und öffentliche Prüfung von Antrags-PDFs/Bescheiden
 /status/{token}/pdf      → Eingangsbestätigung als PDF (öffentlich, nur per Token)
 /feedback                → Öffentliches Feedback-Formular (Bereichsauswahl, Name, Freitext)
 /feedback/status/{token} → Statusseite eines Feedbacks (öffentlich, nur per Token)
@@ -357,6 +362,7 @@ Bei Einreichung: App erzeugt den Antrag auf `target_board_id` in Spalte `target_
 /intern                  → Startseite: Dashboard + Navigations-Buttons zu den Bereichen
 /intern/boards           → Alle zugänglichen Kanban-Boards (persönlich sortierbar)
 /intern/aufgaben         → „Meine Aufgaben": board-übergreifend die eigenen/zugewiesenen Karten
+/intern/datei-pruefen    → Antrags-PDFs und Antragsbescheide auf Echtheit prüfen
 /intern/konto            → Eigenes Konto: Profilbild, Signatur-Zertifikat + Unterschriftsbild, API-Tokens, „Profil neu abgleichen". Benutzername/Anzeigename/Passwort kommen aus dem SSO
 /intern/board/neu        → Board erstellen (jeder eingeloggte Nutzer)
 /intern/board/{id}       → Kanban-Board (Board-Zugriff erforderlich)
@@ -393,13 +399,14 @@ Bei Einreichung: App erzeugt den Antrag auf `target_board_id` in Spalte `target_
 /admin/umfragen          → Feedback-Bereiche: wie Standorte, aber fürs Feedback-Formular (nur Admin)
 /admin/priorities        → Prioritäten: Bezeichnung + Farbe je Stufe anpassen (nur Admin)
 /admin/accounts          → Konten: Auswahloptionen für das Kartenfeld „Konto" verwalten (nur Admin)
+/admin/siegel            → Siegelzertifikat des Antragsportals erzeugen/hochladen, Verlauf, Kompromittiert-Markierung (nur Admin)
 /admin/formular          → Antragsformular: Dateien („Wichtige Dokumente") verwalten, die öffentlich auf der Antragsseite erscheinen (nur Admin)
 ```
 
 > Pfade = Next.js-App-Router-Routen (z.B. `app/status/[token]`, `app/intern`, `app/admin/...`). Interne APIs (z.B. Nutzer-Typeahead für Ersteller/Zugewiesen, Upload-Endpunkte) als Route Handlers unter `app/api/...` bzw. via Server Actions.
 
 ### Navigation (nach Login)
-Desktop: einklappbare Seitenleiste (`components/shell/Sidebar.tsx`) mit Logo, Schnellsuche (⌘K/Strg K, nur bereits geladene Navigationsziele, kein neuer Endpunkt), den gruppierten Bereichen (Startseite · Aufgaben · Arbeit: Boards, Sitzungen · Finanzen: Finanzen, Kassenbuch · Ressourcen: Inventar, Archiv · Verwaltung: Vorlagen, Admin Panel; Kassenbuch/Finanzen nur bei Zugriff, Archiv nur für Admins und Archiv-Freigaben) und unten Einklappen sowie Kontomenü (Mein Konto, Verbindungen, Abmelden). Eingeklappt bleibt eine 56 px schmale Icon-Leiste mit Tooltips. Die Wahl liegt im reinen Darstellungs-Cookie `gremio_sidebar` (`expanded`/`collapsed`), damit der Server ohne Flackern die richtige Breite rendert; ohne Wahl ist die Leiste unter 1280 px eingeklappt und darüber ausgeklappt. Mobil: Kopfleiste mit Suche und Konto sowie untere Tab-Leiste (Start · Aufgaben · Boards · Finanzen bei Zugriff · Mehr). Das Admin Panel nutzt eine gruppierte Bereichsnavigation statt einzelner Tabs.
+Desktop: einklappbare Seitenleiste (`components/shell/Sidebar.tsx`) mit Logo, Schnellsuche (⌘K/Strg K, nur bereits geladene Navigationsziele, kein neuer Endpunkt), den gruppierten Bereichen (Startseite · Aufgaben · Arbeit: Boards, Sitzungen · Finanzen: Finanzen, Kassenbuch · Ressourcen: Inventar, Archiv, Datei prüfen · Verwaltung: Vorlagen, Admin Panel; Kassenbuch/Finanzen nur bei Zugriff, Archiv nur für Admins und Archiv-Freigaben) und unten Einklappen sowie Kontomenü (Mein Konto, Verbindungen, Abmelden). Eingeklappt bleibt eine 56 px schmale Icon-Leiste mit Tooltips. Die Wahl liegt im reinen Darstellungs-Cookie `gremio_sidebar` (`expanded`/`collapsed`), damit der Server ohne Flackern die richtige Breite rendert; ohne Wahl ist die Leiste unter 1280 px eingeklappt und darüber ausgeklappt. Mobil: Kopfleiste mit Suche und Konto sowie untere Tab-Leiste (Start · Aufgaben · Boards · Finanzen bei Zugriff · Mehr). Das Admin Panel nutzt eine gruppierte Bereichsnavigation statt einzelner Tabs.
 
 Nach dem Login landet jeder Nutzer auf der **Startseite** (`/intern`): Dashboard plus Buttons zu den Bereichen, eingeblendet nach Rolle/Rechten:
 - **Boards** (`/intern/boards`), **Finanzen** (`/finanzen`), **Inventar** (`/intern/inventar`), **Meine Aufgaben** (`/intern/aufgaben`) — jeder Nutzer
@@ -2058,3 +2065,103 @@ und Exportregressionen. `scripts/seed-v5-showcase.ts` läuft ausschließlich auf
 PDFs, zwölf Sitzungen, einen HHP, gebuchte/offene Vorgänge, eine Korrektur und
 Entwürfe. Es simuliert keine echten Unterschriften. Der Seed ergänzt seine eigenen
 Demo-Ressourcen idempotent und verwendet keine produktiven Daten.
+
+## Antragsportal für Finanzanträge (Migrationen 0121–0122)
+
+Vollständiger Entwurf und Entscheidungen: `docs/ANTRAGSPORTAL_PLAN.md`. Fachlogik in
+`lib/application-portal/`, Pflichtspalten in `lib/application-board-roles.ts`,
+Siegel in `lib/seal.ts`.
+
+**Pflichtspalten auf Antragsboards (0121).** Sperrspalte(n) (mind. eine), „Abgelehnt“
+(selbst Sperrspalte), „Zurückgezogen“ (`boards.withdrawn_status_id`, weder Sperr-,
+Änderungs-, Nachreichungs- noch Quittungsspalte), „Verfallen“, „Zahlungen
+abgeschlossen“ sowie bei aktivem Quittungsbereich Quittungsquelle(n) und -ziel. Die
+vier Abschlussspalten sind paarweise verschieden. Optional sind Änderungsspalten
+(`board_statuses.allows_amendment`, keine Sperr- oder Abschlussspalten; die
+Nachreichungsspalte zählt automatisch dazu). `applicationRoleIssues` ist die eine
+Prüfung für Einstellungen („Pflichtspalten“), Erstell-Dialog, Portal-Routing,
+Rückzug, Änderung und Jahresabschluss. Ein DB-Trigger verhindert das Löschen einer
+Spalte mit Pflichtrolle; Rollen sind änderbar, aber nie leer (auch Quittungsquelle und
+-ziel). Board-Vorlagen tragen Rollen (`board_template_statuses.role`, Flags); der
+Erstell-Dialog für Antragsboards verlangt die vollständige Zuordnung. Bestandsboards
+erhalten keine automatische Zuordnung, nur einen Hinweis. Zurückgezogen zählt wie
+Abgelehnt/Verfallen nicht in Live-Ausgaben, gilt als vierte Abschlussspalte im
+Jahresabschluss/Übertrag und ist bei Kassenbuchbuchungen als Ziel gesperrt.
+
+**Assistent und Entwürfe.** Ist das Modul „Finanzanträge-Formular“ aktiv, zeigt `/`
+die Kacheln „Neuen Antrag stellen“/„Antragsentwurf fortsetzen“. Der Entwurf entsteht
+mit dem Ausweis-Upload (`application_drafts`, nur `token_hash`, Revision, 30 Tage ab
+letzter Änderung, höchstens 20 neue Entwürfe pro Client und Tag, Honeypot/Zeitfalle).
+`/antrag/entwurf/{token}` ist der Entwurfslink; das Entwurfslink-PDF wird nie per
+Mail verschickt. Schritte: Ausweis · Angaben zu dir (Name, E-Mail, Studiengang,
+Standort) · Veranstaltung (Titel, Datum, Ort, Teilnehmerzahl, Beschreibung) ·
+Kostenaufstellung (Gegenstand + Betrag, max. 50) · Kauf auf Rechnung · Anlage A
+(Produktlink Pflicht, ab `locations.offer_threshold_cents` zwei Vergleichsangebote mit
+Link und Preis, Begründung bei günstigerem Angebot) · Kauf auf Quittung · Anlage B
+(Kontoinhaber, SEPA-IBAN, Bank, Begründung) · Gesamtübersicht · PDF-Vorschau ·
+Versicherung + „Verbindlich einreichen“. `lib/application-portal/model.ts` enthält die
+gemeinsame Validierung für Browser und Server. Der Erklärungstext ist versioniert
+(`application_settings`); ein Absatz „[Anlage B] …“ erscheint nur mit Quittungskäufen.
+Die Einreichung prüft Revision, Daten-Hash der zuletzt gespeicherten Fassung und
+Erklärungsversion. Der alte Upload-Weg des Finanzmoduls ist entfernt:
+`listPublicLocations()` liefert Finanzmodul-Standorte nur mit `includeFinance`
+(Portal), `submitPublicApplication` und die öffentliche API weisen sie ab.
+
+**Antrags-PDF und Siegel.** Nach dem Commit rendert Chromium den gebündelten
+Finanzantrag (Antrag, Gesamtübersicht, Anlage A, Anlage B, Erklärung, Ausweis-Hash,
+Bestätigungsvermerk); `application_pdf_jobs` wiederholt Fehlschläge. Das aktive
+Siegelzertifikat (`seal_certificates`, erzeugt oder hochgeladen, ASCII-Name, genau eins
+aktiv, frühere bleiben, Kompromittiert-Markierung) setzt eine Zertifizierungssignatur
+ohne erlaubte Änderungen (DocMDP P=1). Das PDF liegt als `finance_request` und ist per
+Trigger unveränderlich, unlöschbar und nicht editierbar (auch nicht über den
+PDF-Editor); erlaubt ist nur der Artwechsel zu `previous_version`. Fassungen
+(`application_versions`) und Positionen (`application_items`) sind unveränderlich bis
+auf `approved_cents` (folgt der Kartensperre) und die PDF-Verarbeitung. Downloads prüfen
+die gespeicherte SHA-256. Neues Kartenfeld `event_date` (Veranstaltungsdatum).
+
+**Interne Bearbeitung.** Kartendetails zeigen „Antragsinformationen“ mit genehmigten
+Beträgen je Position („Alle beantragten übernehmen“ füllt leere Felder, überschreibt
+nur nach Rückfrage), Anlagen A/B, Fassungen samt Siegelstatus und den Bereich
+„Antragsbescheid“. Die Einplanung zeigt „Genehmigt gesamt“ neben „Eingeplant gesamt“
+und markiert Abweichungen rot, ohne sie zu verhindern. „Antrag annehmen“/„Antrag
+ablehnen“ erzeugt den Slot `decision` (`<Nr>_Antragsannahme.pdf` bzw.
+`<Nr>_Antragsablehnung.pdf`; Annahme mit Tabellen, Ablehnung nur Text und Hinweis);
+Ersetzen löscht den alten Bescheid endgültig mit Aktivitätseintrag. Der Bescheid ist
+nur signierbar (Viewer `signOnly`, serverseitig erzwungen) und gilt als veraltet, wenn
+sich Entscheidung, Fassung, genehmigte Beträge oder Hinweis ändern
+(`decision_data_hash`). `lockApplicationCard` verlangt für Portal-Karten ein fertiges
+Antrags-PDF und einen aktuellen Bescheid; ohne Signatur nur mit ausdrücklicher
+Bestätigung (UI-Dialog, REST/MCP `acknowledgeUnsigned: true`). `decision_hashes`
+speichert Prüfsummen nach Erzeugen, Signatur und Sperre.
+
+**Öffentliche Sicht.** Die Statusseite zeigt eingereichte Angaben (IBAN gekürzt),
+Antrags-PDF und frühere Fassungen als „veraltet“; genehmigte Beträge und den Bescheid
+erst nach der Kartensperre. Die öffentliche Status-API bleibt unverändert.
+
+**Änderung, Rückzug, Neu stellen.** In Änderungsspalten (nicht gesperrt, nicht
+zurückgezogen, höchstens 10 Fassungen) reicht „Änderung einreichen“ über einen
+vorausgefüllten Entwurf eine neue Fassung ein: altes PDF → `previous_version`,
+Kartenfelder auf den neuen Stand, genehmigte Beträge leer, Bescheid veraltet,
+Kennzeichnung „Neue Fassung“ bis „gesehen“, in der Nachreichungsspalte zusätzlich
+`resubmitted_at` und Nachreichungs-Trigger. Rückzug ist bis zur Kartensperre möglich
+(`withdrawn_at`, freiwillige Begründung, keine Reaktivierung, keine Uploads mehr). Die
+Karte ist rot markiert, bis sie in die Zurückgezogen-Spalte verschoben wird. Offene,
+unbehandelte Finanz-Unter-TOPs offener Sitzungen werden dabei auf „Zurückgezogen“
+gesetzt (neunter Automatismus; abgeschlossene Sitzungen und behandelte TOPs bleiben).
+„Zurückziehen und neuen Antrag mit diesen Daten anlegen“ zieht den alten Antrag erst
+mit der verbindlichen Einreichung des neuen zurück (`application_replacements`); ist der
+alte inzwischen gesperrt oder zurückgezogen, wird die Einreichung abgewiesen.
+
+**Prüfen, Kassenbuch, Exporte.** `/antragssiegel` zeigt Fingerabdrücke und prüft
+hochgeladene PDFs nur im Arbeitsspeicher (echt / echter Bescheid gesperrter Karten /
+verändert per Präfix-Prüfsumme / nicht bekannt). Intern: „Datei prüfen“
+(`/intern/datei-pruefen`) mit Kartenlink bei Board-Lesezugriff. Das Kassenbuch kopiert
+den Bescheid gesperrter Karten mit (`cashbooks/<Buch>/decisions/…`); „Überweisungsdaten
+aus Anlage B übernehmen“ füllt nur Kontoinhaber, IBAN und Bank. Exporte/Reports:
+Antragsdeckblatt → Bescheid → Antrag; im Kassenbuch-Report steht der Buchungsbeleg
+davor; ungesperrte Bescheide sind als Entwurf gekennzeichnet. REST/MCP liefern weder
+Bescheid noch frühere Fassungen, Positionen oder Portal-Daten.
+
+Prüfungen: `tests/application-portal-db.test.ts`, `tests/application-portal-review-db.test.ts`,
+`tests/application-portal-seal-db.test.ts` (optional pyHanko über
+`GREMIO_SIGNATURE_VALIDATOR_PYTHON`, nur synthetische Zertifikate).

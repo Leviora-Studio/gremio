@@ -155,7 +155,7 @@ Sie ist für **direkte native Clients** (Android/iOS) gedacht — es gibt keinen
         tags: ["Öffentliche Antragstellung"],
         summary: "Auswählbare Standorte abrufen",
         description:
-          "Liefert genau die Standorte, die auch im öffentlichen Formular zur Auswahl stehen: aktiviert und vollständig geroutet (Ziel-Board und Zielspalte vorhanden, Zielspalte gehört zum Ziel-Board). Reihenfolge wie im Formular. Es werden nur Standorte des aktiven Moduls geliefert; sind beide Module deaktiviert, ist die Liste leer. Im Finanzanträge-Modul beschreiben attachmentFields und requiredAttachmentFields die beim Ziel-Antragsboard eingerichteten Uploads.",
+          "Liefert genau die Standorte, die auch im öffentlichen Formular zur Auswahl stehen: aktiviert und vollständig geroutet (Ziel-Board und Zielspalte vorhanden, Zielspalte gehört zum Ziel-Board). Reihenfolge wie im Formular. Es werden nur Standorte des aktiven Standort-Moduls geliefert. Finanzanträge werden ausschließlich über das Antragsportal im Browser gestellt: Ist das Finanzanträge-Modul aktiv oder sind beide Module deaktiviert, ist die Liste leer und Einreichungen werden abgewiesen. attachmentFields und requiredAttachmentFields bleiben aus Kompatibilitätsgründen im Schema, werden aber nicht mehr geliefert.",
         operationId: "listPublicLocations",
         security: [],
         responses: {

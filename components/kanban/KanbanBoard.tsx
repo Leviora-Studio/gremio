@@ -52,6 +52,10 @@ export type KanbanCard = {
   priorityId: number | null;
   resubmitted: boolean;
   pendingLock?: boolean;
+  /** Antragsportal: Rückzugsgrund, solange die Karte nicht in der Zurückgezogen-Spalte liegt. */
+  withdrawn?: string | null;
+  /** Antragsportal: neue Fassung noch nicht als gesehen markiert. */
+  amended?: boolean;
   deadline: string | null;
   meeting: string | null;
   assignees: { id: number; name: string; avatarPath: string | null }[];
@@ -298,7 +302,7 @@ export function KanbanBoard({
     const dropTarget = over ? containerOf(over.id) : null;
     if (to == null || !card || dropTarget == null || !canMoveCard(card, dropTarget) || !canMoveCard(card, to)) { restoreCards(); return; }
     if (card.statusId !== to && finalStatusIds.includes(to) && bookedCardIds.includes(card.id)) {
-      setMoveError("Karten mit Buchungen im Kassenbuch können nicht nach „Verfallen“ oder „Abgelehnt“ verschoben werden.");
+      setMoveError("Karten mit Buchungen im Kassenbuch können nicht nach „Verfallen“, „Abgelehnt“ oder „Zurückgezogen“ verschoben werden.");
       restoreCards();
       return;
     }
@@ -425,7 +429,7 @@ export function KanbanBoard({
           onMove={async (cardId, statusId) => {
             const card = cardById.get(cardId);
             if (!card || !canMoveCard(card, statusId)) return;
-            if (card.statusId !== statusId && finalStatusIds.includes(statusId) && bookedCardIds.includes(card.id)) { setMoveError("Karten mit Buchungen im Kassenbuch können nicht nach „Verfallen“ oder „Abgelehnt“ verschoben werden."); return; }
+            if (card.statusId !== statusId && finalStatusIds.includes(statusId) && bookedCardIds.includes(card.id)) { setMoveError("Karten mit Buchungen im Kassenbuch können nicht nach „Verfallen“, „Abgelehnt“ oder „Zurückgezogen“ verschoben werden."); return; }
             await moveCardAction(cardId, statusId, [...(cols[statusId] ?? []).filter(id => id !== cardId), cardId]);
             router.refresh();
           }} />
@@ -581,12 +585,13 @@ function SortableCard({
       className={clsx(
         "rounded-lg border bg-surface p-3 shadow-xs transition-[border-color,box-shadow] duration-fast hover:shadow-sm",
         canEdit ? "cursor-grab touch-none active:cursor-grabbing" : "cursor-pointer",
-        card.pendingLock ? "border-danger-600 ring-1 ring-danger-600/30" : card.resubmitted
+        card.withdrawn ? "border-danger-600 bg-danger-50 ring-1 ring-danger-600/30" : card.pendingLock ? "border-danger-600 ring-1 ring-danger-600/30" : card.resubmitted
           ? "border-warning-200 hover:border-warning-600/60"
           : "border-subtle hover:border-neutral-300",
         isDragging && "border-2 border-dashed border-brand-300 bg-brand-50/50 shadow-none [&>*]:invisible",
       )}
     >
+      {card.withdrawn && <p className="mb-2 rounded-md bg-surface px-2 py-1 text-xs font-semibold text-red-700 ring-1 ring-inset ring-danger-200"><Icon icon={RotateCcw} size={14} className="mr-1 inline align-[-0.15em]" />Zurückgezogen: {card.withdrawn}</p>}
       {card.pendingLock && <p className="mb-2 inline-flex h-6 items-center gap-1 rounded-md bg-danger-50 px-2 text-xs font-semibold text-red-700 ring-1 ring-inset ring-danger-200"><Icon icon={LockKeyhole} size={14} />Sperrbestätigung ausstehend</p>}
       <CardView card={card} visibleSet={visibleSet} priorityMap={priorityMap} />
     </div>
@@ -633,8 +638,14 @@ function CardView({
       {visibleSet.has("submitter_email") && card.fields?.submitter_email && (
         <div className="break-all text-xs text-muted">{card.fields.submitter_email}</div>
       )}
-      {(card.resubmitted || (visibleSet.has("priority") && prio)) && (
+      {(card.resubmitted || card.amended || (visibleSet.has("priority") && prio)) && (
         <div className="mt-2 flex flex-wrap items-center gap-1">
+          {card.amended && (
+            <span className="inline-flex h-6 items-center gap-1 rounded-md bg-brand-50 px-2 text-xs font-medium text-brand-800 ring-1 ring-inset ring-brand-200">
+              <Icon icon={FilePlus2} size={14} />
+              Neue Fassung
+            </span>
+          )}
           {card.resubmitted && (
             <span className="inline-flex h-6 items-center gap-1 rounded-md bg-warning-50 px-2 text-xs font-medium text-warning-800 ring-1 ring-inset ring-warning-200">
               <Icon icon={FilePlus2} size={14} />
