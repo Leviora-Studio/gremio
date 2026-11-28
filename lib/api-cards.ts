@@ -45,6 +45,7 @@ import { budgetPositionsInputSchema } from "@/lib/card-budget";
 import { limitArrayLength } from "@/lib/zod-limits";
 import { BudgetValidationError, guardBudgetCardUpdate, writeBudgetPositions } from "@/lib/card-budget-db";
 import { CardFrozenError } from "@/lib/card-freeze";
+import { isPortalCard, lockedSubmissionKeys, PORTAL_SUBMISSION_API_KEYS, PORTAL_SUBMISSION_LOCKED_MESSAGE } from "@/lib/application-portal/locked-fields";
 
 const dateRe = /^\d{4}-\d{2}-\d{2}$/;
 /** Echtes Kalenderdatum (nicht nur Format) — weist z. B. 2026-99-99 ab. */
@@ -418,6 +419,7 @@ export async function updateCardViaApi(
 ): Promise<ApiResult<Card>> {
   const fullWrite = await canEditBoard(user, board);
   if (card.lockedAt && Object.keys(input).some(key => !["statusId", "position"].includes(key))) return fail(409, new CardFrozenError().message);
+  if (lockedSubmissionKeys(input, PORTAL_SUBMISSION_API_KEYS).length && await isPortalCard(card.id)) return fail(409, PORTAL_SUBMISSION_LOCKED_MESSAGE);
   const statusOnly = Object.keys(input).length === 1 && typeof input.statusId === "number";
   if (!fullWrite && (!statusOnly || !(await canMoveBoardCard(user, board, card, input.statusId!)))) return fail(403, "Nur ausdrücklich erlaubte Statuswechsel sind zulässig.");
   if ("title" in input && (!input.title || !input.title.trim()))

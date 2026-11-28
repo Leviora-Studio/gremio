@@ -20,6 +20,8 @@ import { amendmentGateTx, draftState, previewDraftPdf, submitDraft } from "../li
 import { withdrawApplication } from "../lib/application-portal/withdrawal";
 import { currentVersion, draftFromVersion, versionItems, versionPayload } from "../lib/application-portal/versions";
 import { getApplicationSettings } from "../lib/application-portal/settings";
+import { isPortalCard } from "../lib/application-portal/locked-fields";
+import { updateCardViaApi } from "../lib/api-cards";
 import { absPath } from "../lib/attachments";
 import { emptyDraft, type DraftData } from "../lib/application-portal/model";
 
@@ -95,6 +97,16 @@ test("application portal: draft, sealed submission, immutability, amendment, rep
     assert.equal(card.title, "Spieleabend");
     assert.equal(card.requestedAmount, 9200);
     assert.equal(card.eventDate, "2027-03-12");
+    // Antragsangaben sind auf Portal-Karten intern gesperrt; Arbeitsfelder bleiben änderbar.
+    assert.equal(await isPortalCard(card.id), true);
+    for (const patch of [{ title: "Umbenannt" }, { applicant: "Jemand anderes" }, { requestedAmountCents: 1 }]) {
+      const denied = await updateCardViaApi(admin, board, card, patch);
+      assert.ok(!denied.ok && denied.status === 409 && /eingereichten Antrag/.test(denied.error), JSON.stringify(patch));
+    }
+    const allowed = await updateCardViaApi(admin, board, card, { notes: "Intern geprüft" });
+    assert.ok(allowed.ok);
+    const [unchanged] = await db.select().from(s.cards).where(eq(s.cards.id, card.id));
+    assert.deepEqual([unchanged.title, unchanged.applicant, unchanged.requestedAmount, unchanged.notes], [card.title, card.applicant, card.requestedAmount, "Intern geprüft"]);
     const version = (await currentVersion(card.id))!;
     assert.equal(version.version, 1);
     assert.equal(version.pdfState, "ready");

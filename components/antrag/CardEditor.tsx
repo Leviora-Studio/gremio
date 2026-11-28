@@ -17,6 +17,7 @@ import { UserMultiTypeahead } from "./UserMultiTypeahead";
 import { BudgetPositionsEditor } from "./BudgetPositionsEditor";
 import { BUDGET_FIELDS, type BudgetPosition } from "@/lib/card-budget";
 import { centsToInput } from "@/lib/money";
+import { PORTAL_SUBMISSION_FIELD_KEYS } from "@/lib/application-portal/field-keys";
 import {
   saveCardAction,
   type CardValues,
@@ -48,8 +49,11 @@ export function CardEditor({
   budgetMode = "single",
   onDirtyChange,
   readOnly = false,
+  submissionLocked = false,
 }: {
   readOnly?: boolean;
+  /** Portal-Karte: Titel und Antragsangaben stammen aus dem eingereichten Antrag und sind hier nicht bearbeitbar. */
+  submissionLocked?: boolean;
   cardId: number;
   boardId: number;
   visible: string[];
@@ -409,6 +413,12 @@ export function CardEditor({
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+      {submissionLocked ? (
+        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 sm:col-span-2">
+          <p className="min-w-0 flex-1 text-sm text-muted">Titel, Antragsteller, E-Mail, Veranstaltungsdatum und beantragter Betrag stammen aus dem eingereichten Antrag und stehen oben unter „Antragsinformationen“. Sie ändern sich nur mit einer neuen Fassung.</p>
+          {readOnly ? <span className="text-xs text-muted">Lesender Zugriff</span> : <SaveIndicator status={status} errorMsg={errorMsg} />}
+        </div>
+      ) : (
       <div className="relative sm:col-span-2">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <label className="label">Titel *</label>
@@ -422,13 +432,14 @@ export function CardEditor({
           onBlur={flushNow}
         />
       </div>
-      {visible.map((k) =>
+      )}
+      {visible.filter((k) => !submissionLocked || !(PORTAL_SUBMISSION_FIELD_KEYS as readonly string[]).includes(k)).map((k) =>
         positionsActive && Object.values(BUDGET_FIELDS).includes(k as never) ? null : fieldNodes[k] ? <Fragment key={k}>{fieldNodes[k]}</Fragment> : null,
       )}
-      <BudgetPositionsEditor cardId={cardId} initial={budgetPositions} revision={budgetRevision} accounts={accounts} visible={visible} active={positionsActive} onDirtyChange={setBudgetDirty} onActive={(active, single) => {
+      {!submissionLocked && <BudgetPositionsEditor cardId={cardId} initial={budgetPositions} revision={budgetRevision} accounts={accounts} visible={visible} active={positionsActive} onDirtyChange={setBudgetDirty} onActive={(active, single) => {
         if (single) valuesRef.current = { ...valuesRef.current, budgetTitle: single.budgetTitle, accountId: single.accountId, requestedAmount: centsToInput(single.requestedAmount), approvedAmount: centsToInput(single.approvedAmount), actualAmount: centsToInput(single.actualAmount) };
         setPositionsActive(active);
-      }} />
+      }} />}
     </div>
   );
 }

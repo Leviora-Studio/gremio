@@ -2124,7 +2124,13 @@ PDF-Editor); erlaubt ist nur der Artwechsel zu `previous_version`. Fassungen
 auf `approved_cents` (folgt der Kartensperre) und die PDF-Verarbeitung. Downloads prüfen
 die gespeicherte SHA-256. Neues Kartenfeld `event_date` (Veranstaltungsdatum).
 
-**Interne Bearbeitung.** Kartendetails zeigen „Antragsinformationen“ mit genehmigten
+**Interne Bearbeitung.** Auf Portal-Karten (mindestens eine Antragsfassung) sind Titel,
+Antragsteller, E-Mail, Veranstaltungsdatum und beantragter Betrag intern nicht änderbar:
+Sie stammen aus dem Antrag und ändern sich nur mit einer neuen Fassung. Der Bereich
+„Felder“ zeigt dort nur die internen Arbeitsfelder nach Kartenfelder-Einstellung und den
+Hinweis für den Antragsteller; Web-Speichern, Haushaltspositionen und REST/MCP-PATCH
+weisen Änderungen ab (`lib/application-portal/locked-fields.ts`). Manuell angelegte
+Karten behalten alle Felder. Kartendetails zeigen „Antragsinformationen“ mit genehmigten
 Beträgen je Position („Alle beantragten übernehmen“ füllt leere Felder, überschreibt
 nur nach Rückfrage), Anlagen A/B, Fassungen samt Siegelstatus und den Bereich
 „Antragsbescheid“. Die Einplanung zeigt „Genehmigt gesamt“ neben „Eingeplant gesamt“

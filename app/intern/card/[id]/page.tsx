@@ -384,6 +384,7 @@ export default async function AntragDetailPage({
         <fieldset disabled={!canEdit} className="min-w-0">
         <CardEditor
           readOnly={!canEdit}
+          submissionLocked={!!review}
           budgetPositions={budget.rows.map((row) => ({ ...row,
             budgetTitle: visible.includes("budget_title") ? row.budgetTitle : null,
             description: visible.includes("budget_title") ? row.description : null,

@@ -59,6 +59,7 @@ import { doneSinceForStatus } from "@/lib/done-archive";
 import { syncLoanFromCard } from "@/lib/inventory-loans";
 import { BudgetValidationError, guardBudgetCardUpdate, writeBudgetPositions, loadBudgetSnapshot } from "@/lib/card-budget-db";
 import { AMOUNT_KEYS, BUDGET_FIELDS } from "@/lib/card-budget";
+import { isPortalCard, lockedSubmissionKeys, PORTAL_SUBMISSION_LOCKED_MESSAGE, PORTAL_SUBMISSION_VALUE_KEYS } from "@/lib/application-portal/locked-fields";
 
 export type State = { error?: string; success?: string };
 
@@ -132,6 +133,8 @@ export async function saveCardAction(
   const { user, board, card } = await loadCard(cardId);
   const visible = await visibleFields(board.id);
   const update: Partial<typeof cards.$inferInsert> = { updatedAt: new Date() };
+  if (lockedSubmissionKeys(values, PORTAL_SUBMISSION_VALUE_KEYS).length && await isPortalCard(card.id))
+    return { ok: false, error: PORTAL_SUBMISSION_LOCKED_MESSAGE };
 
   // Freie Texte laufen — wie REST-API und öffentliches Formular — durch die
   // Eingangsbereinigung (`lib/text.ts`): NUL lehnt PostgreSQL ab (das Auto-
@@ -338,6 +341,7 @@ export async function saveCardAction(
 
 export async function saveBudgetPositionsAction(cardId: number, rows: unknown, revision: number) {
   const { card, board } = await loadCard(cardId);
+  if (await isPortalCard(card.id)) return { ok: false as const, error: PORTAL_SUBMISSION_LOCKED_MESSAGE };
   const visible = await visibleFields(board.id);
   try {
     const result = await db.transaction(async (tx) => {
