@@ -153,6 +153,6 @@ export async function createDraftFromCard(cardId: number, mode: "amendment" | "r
     const bytes = await readFile(absPath(rel));
     prepared = { path: rel, name: studentCard.filename, mime: studentCard.mime, size: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
   }
-  return insertDraft({ mode, sourceCardId: cardId, locationId, data: { ...data, invoiceChosen: true, receiptConfirmed: false }, card: prepared });
+  return insertDraft({ mode, sourceCardId: cardId, locationId, data: { ...data, invoiceChosen: true, receiptConfirmed: true }, card: prepared });
 }
 

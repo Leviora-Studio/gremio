@@ -261,7 +261,7 @@ export default async function AntragDetailPage({
           {card.lockedAt && <Badge tone="locked" icon={Lock}>Dauerhaft gesperrt</Badge>}
           {pendingLock && <Badge tone="danger" icon={LockKeyhole}>Sperre ausstehend</Badge>}
           {card.resubmittedAt && <Badge tone="warning" icon={FilePlus2}>Nachgereicht</Badge>}
-          {card.withdrawnAt && <Badge tone="danger" icon={Undo2}>Zurückgezogen</Badge>}
+          {card.withdrawnAt && <Badge tone={card.statusId === board.withdrawnStatusId ? "neutral" : "danger"} icon={Undo2}>Zurückgezogen</Badge>}
           {amendmentUnseen && <Badge tone="brand" icon={History}>Neue Fassung</Badge>}
           {feedback && <Badge icon={MessageSquareText}>Feedback</Badge>}
         </>}

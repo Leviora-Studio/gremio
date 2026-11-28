@@ -3,6 +3,7 @@
 
 import "dotenv/config";
 import { test, before, after } from "node:test";
+import { withFormModule } from "./helpers/form-module";
 import assert from "node:assert/strict";
 import { asc, eq } from "drizzle-orm";
 import { db, pool } from "../lib/db";
@@ -62,7 +63,7 @@ after(async () => {
   await pool.end().catch(() => {});
 });
 
-test("Leih-System-Board ist kein gültiges Routing-Ziel", async (t) => {
+test("Leih-System-Board ist kein gültiges Routing-Ziel", (t) => withFormModule("locations", async () => {
   if (!verfuegbar) return t.skip("keine Datenbank erreichbar");
 
   const suffix = `t${process.pid}`;
@@ -160,4 +161,4 @@ test("Leih-System-Board ist kein gültiges Routing-Ziel", async (t) => {
     "area",
     "Grund muss der ungültige Bereich sein",
   );
-});
+}));

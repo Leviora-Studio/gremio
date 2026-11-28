@@ -4,6 +4,7 @@
 // Unveränderlichkeit, Änderungsfassung, Neu stellen und Rückzug. Nur gegen eine
 // isolierte, migrierte Testdatenbank mit temporärem Upload-Verzeichnis.
 import { test, after } from "node:test";
+import { withFormModule } from "./helpers/form-module";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
@@ -43,7 +44,7 @@ function draftData(overrides: Partial<DraftData> = {}): DraftData {
   };
 }
 
-test("application portal: draft, sealed submission, immutability, amendment, replacement and withdrawal", { timeout: 240_000 }, async () => {
+test("application portal: draft, sealed submission, immutability, amendment, replacement and withdrawal", { timeout: 240_000 }, () => withFormModule("finance", async () => {
   assert.match(new URL(process.env.DATABASE_URL!).pathname, /^\/gremio_workflows_test_/);
   const suffix = randomUUID();
   const [admin] = await db.insert(s.users).values({ username: `portal-admin-${suffix}`, role: "admin" }).returning();
@@ -64,8 +65,6 @@ test("application portal: draft, sealed submission, immutability, amendment, rep
   const [board] = await db.select().from(s.boards).where(eq(s.boards.id, boardId));
   assert.equal(board.withdrawnStatusId, status("Zurückgezogen").id, "template roles are copied");
   const [location] = await db.insert(s.locations).values({ name: `Portal ${suffix}`, module: "finance", enabled: true, targetBoardId: boardId, targetStatusId: status("Eingegangen").id, offerThresholdCents: 3000 }).returning();
-  const [moduleBefore] = await db.select().from(s.applicationFormModules).where(eq(s.applicationFormModules.id, 1));
-  await db.update(s.applicationFormModules).set({ activeModule: "finance" }).where(eq(s.applicationFormModules.id, 1));
   try {
     const certificate = await generateSealCertificate(admin, "StuRa Testhausen");
     const settings = await getApplicationSettings();
@@ -178,7 +177,6 @@ test("application portal: draft, sealed submission, immutability, amendment, rep
     assert.ok(await purgeExpiredDrafts() >= 1);
     assert.equal(await loadDraft(stale), null);
   } finally {
-    await db.update(s.applicationFormModules).set({ activeModule: moduleBefore?.activeModule ?? "locations" }).where(eq(s.applicationFormModules.id, 1));
     await db.update(s.locations).set({ enabled: false }).where(eq(s.locations.id, location.id));
   }
-});
+}));

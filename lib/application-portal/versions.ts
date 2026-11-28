@@ -59,7 +59,7 @@ export function draftFromVersion(version: ApplicationVersion, items: Application
       offers: item.offers.map((offer) => ({ url: offer.url, priceCents: offer.priceCents })), offerReason: item.offerReason ?? "",
     })),
     invoiceChosen: true,
-    receiptConfirmed: false,
+    receiptConfirmed: true,
     payee: payload.payee ?? { holder: payload.applicant.name, iban: "", bank: "", reason: "" },
     holderTouched: !!payload.payee && payload.payee.holder !== payload.applicant.name,
   };

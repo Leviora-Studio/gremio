@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Leviora Studio
 import "dotenv/config";
 import { test } from "node:test";
+import { withFormModule } from "./helpers/form-module";
 import assert from "node:assert/strict";
 import { createServer } from "node:net";
 import { randomUUID } from "node:crypto";
@@ -22,7 +23,7 @@ import { checkEmailSettings } from "./email-settings.fixture";
 test("SMTP and receipt settings require admin; column rules require management", checkEmailSettings);
 
 // Deliberately requires an isolated migrated DB. Never run against normal app data.
-test("durable private email delivery, all public receipts, rollback, status transitions and retries", async () => {
+test("durable private email delivery, all public receipts, rollback, status transitions and retries", () => withFormModule("locations", async () => {
   assert.match(new URL(process.env.DATABASE_URL!).pathname, /^\/gremio_workflows_test_/);
   const captured: string[] = [];
   const recipients: string[] = [];
@@ -145,4 +146,4 @@ test("durable private email delivery, all public receipts, rollback, status tran
     if (ownerId) await db.delete(users).where(eq(users.id, ownerId));
     await new Promise<void>(resolve => server.close(() => resolve())); await pool.end();
   }
-});
+}));

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Leviora Studio
 import {after,test} from "node:test";
+import { withFormModule } from "./helpers/form-module";
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
 import {eq} from "drizzle-orm";
@@ -17,7 +18,7 @@ import {getApplicationStatusByToken} from "../lib/public-status";
 import {insertPublicAttachment} from "../lib/public-workflow";
 after(()=>pool.end());
 
-test("application boards are admin-created with immutable attachment areas; public modules switch explicitly and never overlap",async()=>{
+test("application boards are admin-created with immutable attachment areas; public modules switch explicitly and never overlap",() => withFormModule("locations", async () => {
  assert.match(new URL(process.env.DATABASE_URL!).pathname,/^\/gremio_workflows_test_/);
  assert.match(process.env.UPLOAD_DIR!,/^\/private\/tmp\/gremio-cashbook-test-/);
  const suffix=randomUUID();
@@ -95,4 +96,4 @@ test("application boards are admin-created with immutable attachment areas; publ
   const current=await getApplicationModuleState();if(current.activeModule)await setApplicationModule(admin,current.activeModule,false,current.revision,"DEAKTIVIEREN");
   await setApplicationModule(admin,"locations",true,(await getApplicationModuleState()).revision,"BESTÄTIGEN");
  }
-});
+}));

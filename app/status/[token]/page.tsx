@@ -48,6 +48,8 @@ export default async function StatusPage({
   const link = `${publicBaseUrl()}/status/${token}`;
   // Antragsportal: eigene Sicht auf Angaben, Fassungen, Bescheid und Aktionen.
   const portal = await portalPublicView(token);
+  // Portal-Anträge zeigen ihre Antrags-PDFs im eigenen Bereich (mit Fassungen); hier nur übrige Dateien.
+  const documents = portal ? antrag.documents.filter((d) => d.kind !== "finance_request") : antrag.documents;
 
   return (
     // Etwas breiter als die übrigen öffentlichen Seiten: Der Status-Link oben
@@ -128,13 +130,13 @@ export default async function StatusPage({
       {/* Dokumente (nur ansehen) */}
       <div className="card mt-6 space-y-3 p-6">
         <h2 className="text-lg font-semibold">Dokumente</h2>
-        {antrag.documents.length === 0 ? (
+        {documents.length === 0 ? (
           <p className="text-sm text-slate-500">
             Aktuell sind keine Dokumente hinterlegt.
           </p>
         ) : (
           <ul className="space-y-2 text-sm">
-            {antrag.documents.map((d) => (
+            {documents.map((d) => (
               <li key={d.id}>
                 {/* Benannte Slots zeigen ihr Label plus den Dateinamen;
                     nachgereichte Dateien nur den Dateinamen. */}

@@ -75,7 +75,6 @@ export function ApplicationWizard(props: WizardProps) {
   const dirty = useRef(false);
   const saving = useRef<Promise<void> | null>(null);
   const latest = useRef({ data, locationId });
-  latest.current = { data, locationId };
   const location = locations.find((row) => row.id === locationId) ?? null;
   const threshold = location?.thresholdCents ?? 3000;
   const issues = stepIssues(data, { hasStudentCard: !!studentCardName, locationValid: !!location, thresholdCents: threshold });
@@ -112,12 +111,13 @@ export function ApplicationWizard(props: WizardProps) {
     return () => window.removeEventListener("beforeunload", warn);
   }, []);
 
+  // Änderungen gehen sofort in den Speicherpuffer, damit ein direkt folgendes Speichern
+  // (z. B. „Bestätigen und weiter“) den neuen Stand schreibt und nichts verloren geht.
   const update = (change: (draft: DraftData) => DraftData) => {
-    setData((current) => {
-      const next = change(structuredClone(current));
-      if (!next.holderTouched) next.payee.holder = next.applicant.name;
-      return next;
-    });
+    const next = change(structuredClone(latest.current.data));
+    if (!next.holderTouched) next.payee.holder = next.applicant.name;
+    latest.current = { ...latest.current, data: next };
+    setData(next);
     dirty.current = true;
     setSaveState("pending");
   };
@@ -178,7 +178,7 @@ export function ApplicationWizard(props: WizardProps) {
         <Field label="Name *" htmlFor="w-name"><input id="w-name" className="input" maxLength={200} autoComplete="name" value={data.applicant.name} onChange={(e) => update((d) => { d.applicant.name = e.target.value; return d; })} /></Field>
         <Field label="E-Mail-Adresse *" htmlFor="w-email" hint="Bleibt intern. Wenn aktiviert, bekommst du eine Empfangsbestätigung."><input id="w-email" type="email" className="input" maxLength={254} autoComplete="email" value={data.applicant.email} onChange={(e) => update((d) => { d.applicant.email = e.target.value; return d; })} /></Field>
         <Field label="Studiengang *" htmlFor="w-program"><input id="w-program" className="input" maxLength={200} value={data.applicant.program} onChange={(e) => update((d) => { d.applicant.program = e.target.value; return d; })} /></Field>
-        <Field label="Standort *" hint="An diesen Standort richtet sich dein Antrag."><Select ariaLabel="Standort" value={locationId ? String(locationId) : ""} onChange={(value) => { setLocationId(Number(value) || null); dirty.current = true; setSaveState("pending"); }} options={locations.map((row) => ({ value: String(row.id), label: row.name }))} /></Field>
+        <Field label="Standort *" hint="An diesen Standort richtet sich dein Antrag."><Select ariaLabel="Standort" value={locationId ? String(locationId) : ""} onChange={(value) => { const id = Number(value) || null; latest.current = { ...latest.current, locationId: id }; setLocationId(id); dirty.current = true; setSaveState("pending"); }} options={locations.map((row) => ({ value: String(row.id), label: row.name }))} /></Field>
         <Issues list={issues.person} />
         {nav(nextOf("person"))}
       </div>;

@@ -4,6 +4,7 @@
 // Prüffunktion, Pflichtspalten und Sitzungskopplung beim Rückzug.
 // Nur gegen eine isolierte, migrierte Testdatenbank mit temporärem Upload-Verzeichnis.
 import { test, after } from "node:test";
+import { withFormModule } from "./helpers/form-module";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -43,7 +44,7 @@ const data: DraftData = {
   payee: { holder: "Max Muster", iban: "DE89370400440532013000", bank: "Testbank", reason: "Einkauf im Supermarkt" },
 };
 
-test("application portal review: approved amounts, decision, lock gate, public view, verification, roles and meeting coupling", { timeout: 240_000 }, async () => {
+test("application portal review: approved amounts, decision, lock gate, public view, verification, roles and meeting coupling", { timeout: 240_000 }, () => withFormModule("finance", async () => {
   assert.match(new URL(process.env.DATABASE_URL!).pathname, /^\/gremio_workflows_test_/);
   const suffix = randomUUID();
   const [admin] = await db.insert(s.users).values({ username: `review-admin-${suffix}`, role: "admin" }).returning();
@@ -70,8 +71,6 @@ test("application portal review: approved amounts, decision, lock gate, public v
   assert.ok(applicationRoleIssues({ ...board }, (await loadRoleStatuses(boardId)).map((row) => row.id === status("Abgelehnt").id ? { ...row, isLockColumn: false } : row)).some((issue) => /Sperrspalte sein/.test(issue)));
 
   const [location] = await db.insert(s.locations).values({ name: `Review ${suffix}`, module: "finance", enabled: true, targetBoardId: boardId, targetStatusId: status("Eingegangen").id }).returning();
-  const [moduleBefore] = await db.select().from(s.applicationFormModules).where(eq(s.applicationFormModules.id, 1));
-  await db.update(s.applicationFormModules).set({ activeModule: "finance" }).where(eq(s.applicationFormModules.id, 1));
   try {
     const certificate = await generateSealCertificate(admin, "StuRa Review");
     const settings = await getApplicationSettings();
@@ -164,7 +163,6 @@ test("application portal review: approved amounts, decision, lock gate, public v
     assert.ok(secondView.withdrawn);
     assert.equal(secondView.canAmend, false);
   } finally {
-    await db.update(s.applicationFormModules).set({ activeModule: moduleBefore?.activeModule ?? "locations" }).where(eq(s.applicationFormModules.id, 1));
     await db.update(s.locations).set({ enabled: false }).where(eq(s.locations.id, location.id));
   }
-});
+}));
