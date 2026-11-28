@@ -2130,7 +2130,11 @@ Sie stammen aus dem Antrag und ändern sich nur mit einer neuen Fassung. Der Ber
 „Felder“ zeigt dort nur die internen Arbeitsfelder nach Kartenfelder-Einstellung und den
 Hinweis für den Antragsteller; Web-Speichern, Haushaltspositionen und REST/MCP-PATCH
 weisen Änderungen ab (`lib/application-portal/locked-fields.ts`). Manuell angelegte
-Karten behalten alle Felder. Kartendetails zeigen „Antragsinformationen“ mit genehmigten
+Karten behalten alle Felder. Auf jedem Antragsboard sind diese vier Kartenfelder (Antragsteller,
+E-Mail, Veranstaltungsdatum, beantragter Betrag) fest aktiv und in „Kartenfelder“ nicht
+abschaltbar (`APPLICATION_BOARD_CARD_FIELD_KEYS`, gemeinsame Sperre mit dem Standort-Routing);
+Migration 0123 hat sie auf offenen Antragsboards aktiviert. Der beantragte Betrag bleibt als
+automatische Summe für Board-Tabelle, Finanz-Unter-TOPs, Beschlussvorlage und Antragsdeckblatt. Kartendetails zeigen „Antragsinformationen“ mit genehmigten
 Beträgen je Position („Alle beantragten übernehmen“ füllt leere Felder, überschreibt
 nur nach Rückfrage), Anlagen A/B, Fassungen samt Siegelstatus und den Bereich
 „Antragsbescheid“. Die Einplanung zeigt „Genehmigt gesamt“ neben „Eingeplant gesamt“

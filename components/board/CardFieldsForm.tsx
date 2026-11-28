@@ -139,7 +139,7 @@ export function CardFieldsForm({
   return (
     <div className="space-y-5">
       {requiredFields.some(key=>visibility[key]!==true)&&<p role="alert" className="rounded-lg border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800">Folgende Pflichtfelder sind noch nicht aktiv: {requiredFields.filter(key=>visibility[key]!==true).map(key=>CARD_FIELD_LABELS[key as CardFieldKey]??key).join(", ")}. Bitte diese Einstellungen speichern, um sie zu aktivieren.</p>}
-      {requiredFields.length > 0 && <p className="text-sm text-slate-500">Pflichtfelder können nicht deaktiviert werden, solange dieses Board einem Standort, einer Umfrage oder einem Inventar zugeordnet ist.</p>}
+      {requiredFields.length > 0 && <p className="text-sm text-slate-500">Pflichtfelder können nicht deaktiviert werden: Auf Antragsboards füllt der eingereichte Antrag sie aus; sonst bleiben sie aktiv, solange das Board einem Standort, einer Umfrage oder einem Inventar zugeordnet ist.</p>}
       <div className="flex items-center gap-2">
         <button
           type="button"

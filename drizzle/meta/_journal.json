@@ -862,6 +862,13 @@
       "when": 1795788000000,
       "tag": "0122_application_portal",
       "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "7",
+      "when": 1795874400000,
+      "tag": "0123_application_board_fields",
+      "breakpoints": true
     }
   ]
 }

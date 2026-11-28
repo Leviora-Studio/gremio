@@ -493,7 +493,7 @@ export async function setCardFieldsAction(
     await lockLocationBoard(tx, boardId);
     const required = await getLocationRequiredFieldKeys(boardId, tx);
     if (required.some((key) => !(ATTACHMENT_FIELD_KEYS as readonly string[]).includes(key) && formData.get(`field_${key}`) !== "on")) {
-      return { error: "Pflichtfelder können nicht deaktiviert werden, solange dieses Board einem Standort, einer Umfrage oder einem Inventar zugeordnet ist." };
+      return { error: "Pflichtfelder können nicht deaktiviert werden: Auf Antragsboards füllt der eingereichte Antrag sie aus; sonst bleiben sie aktiv, solange das Board einem Standort, einer Umfrage oder einem Inventar zugeordnet ist." };
     }
     const [currentBoard] = await tx.select().from(boards).where(trashAnd(activeRows.boards, eq(boards.id,boardId)));
     for (const key of CARD_FIELD_KEYS) {
