@@ -57,7 +57,7 @@ const CSS = `
   .watermark{position:fixed;top:45%;left:0;right:0;text-align:center;font-size:72pt;font-weight:700;color:rgba(180,83,9,.10);transform:rotate(-30deg);z-index:-1}
   .declaration p{margin-top:6pt;font-size:9pt;line-height:1.5}
   .fingerprint{font-family:monospace;font-size:7pt;word-break:break-all}
-  .signature-line{margin-top:34pt;display:grid;grid-template-columns:1fr 1fr;gap:28pt}
+  .signature-line{margin-top:76pt;width:85mm}
   .signature-line div{border-top:.75pt solid ${PDF_COLORS.ink};padding-top:4pt;font-size:8pt;color:${PDF_COLORS.muted}}
   .decision{margin-top:14pt;padding:12pt 14pt;border-radius:4pt;font-size:13pt;font-weight:600}
   .decision.approved{background:#ecfdf5;border:.75pt solid #a7f3d0;color:#065f46}
@@ -177,7 +177,7 @@ export function decisionHtml(data: DecisionPdfData): string {
       ${a.length ? `<div class="page-break"></div><div class="section-title"><h2>Anlage A – Kauf auf Rechnung</h2></div>${annexTable(a, true)}` : ""}
       ${b.length ? `${a.length ? "" : `<div class="page-break"></div>`}<div class="section-title"><h2>Anlage B – Kauf auf Quittung</h2></div>${annexTable(b, true)}` : ""}
       <div class="section-title"><h2>Zusammenfassung</h2></div>${summary}` : ""}
-    <div class="signature-line avoid"><div>Ort, Datum</div><div>Unterschrift für das Gremium</div></div>`;
+    <div class="signature-line avoid"><div>Unterschrift für das Gremium</div></div>`;
   return htmlDocument({ title: `${approved ? "Antragsannahme" : "Antragsablehnung"} ${data.number ?? ""}`.trim(), css: CSS, body });
 }
 
