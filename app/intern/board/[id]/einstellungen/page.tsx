@@ -31,7 +31,7 @@ import { DeleteConfirm } from "@/components/DeleteConfirm";
 import { Select } from "@/components/Select";
 import { Avatar } from "@/components/Avatar";
 import { LockColumnsForm } from "@/components/board/LockColumnsForm";
-import { applicationRoleIssues } from "@/lib/application-board-roles";
+import { applicationRoleIssues, receiptsActive } from "@/lib/application-board-roles";
 import { RenameBoardForm } from "@/components/board/RenameBoardForm";
 import { BoardAccountsForm } from "@/components/board/BoardAccountsForm";
 import { yearAccountIds } from "@/lib/fiscal-years";
@@ -201,8 +201,7 @@ export default async function BoardSettingsPage({
     ] },
     { label: "Automatik", items: [
       { id: "antragsnummer", label: "Automatische Antragsnummer", hint: numbering.enabled ? "An" : "Aus" },
-      { id: "trigger", label: "Trigger-Spalten" },
-      ...(board.isApplicationBoard ? [{ id: "sperrspalten", label: "Pflichtspalten", hint: roleIssues.length ? "Fehlt" : "OK" }] : []),
+      ...(board.isApplicationBoard ? [{ id: "sperrspalten", label: "Pflichtspalten", hint: roleIssues.length ? "Fehlt" : "OK" }] : [{ id: "trigger", label: "Trigger-Spalten" }]),
       { id: "standardkonto", label: board.isApplicationBoard ? "Konten" : "Standardkonto" },
     ] },
     { label: "Zugriff", items: [
@@ -239,7 +238,14 @@ export default async function BoardSettingsPage({
         />
       </CollapsibleSection>}
 
-      {board.isApplicationBoard && <CollapsibleSection id="sperrspalten" title="Pflichtspalten"><LockColumnsForm boardId={boardId} statuses={statuses} completedStatusId={board.completedStatusId} expiredStatusId={board.expiredStatusId} rejectedStatusId={board.rejectedStatusId} withdrawnStatusId={board.withdrawnStatusId} issues={roleIssues}/></CollapsibleSection>}
+      {board.isApplicationBoard && <CollapsibleSection id="sperrspalten" title="Pflichtspalten">
+        <LockColumnsForm boardId={boardId} statuses={statuses} completedStatusId={board.completedStatusId} expiredStatusId={board.expiredStatusId} rejectedStatusId={board.rejectedStatusId} withdrawnStatusId={board.withdrawnStatusId} resubmitStatusId={board.resubmitStatusId} receiptToStatusId={board.receiptToStatusId} receipts={receiptsActive(board)} issues={roleIssues}/>
+        <div className="mt-6 space-y-4 border-t border-slate-100 pt-4">
+          <h3 className="text-sm font-semibold text-slate-700">Automatische Zuweisungen</h3>
+          <div className="space-y-1"><p className="text-sm font-medium text-slate-700">Nach einer Nachreichung</p>{assignmentForm("resubmit", "Wird ausgeführt, sobald ein Antragsteller über den Status-Link eine Nachreichung einreicht.")}</div>
+          {receiptsActive(board) && <div className="space-y-1"><p className="text-sm font-medium text-slate-700">Nach dem Einreichen der Quittungen</p>{assignmentForm("receipt", "Wird ausgeführt, sobald die Quittungen abschließend eingereicht sind und die Karte in die Quittungs-Zielspalte verschoben wird.")}</div>}
+        </div>
+      </CollapsibleSection>}
 
       <CollapsibleSection id="email" title="Email-Settings"><BoardEmailSettings boardId={boardId} /></CollapsibleSection>
 
@@ -346,7 +352,7 @@ export default async function BoardSettingsPage({
       <CollapsibleSection id="spalten" title="Spalten">
         <p className="mb-2 text-xs text-slate-500">
           Spalten anlegen, umbenennen, löschen und am Griff sortieren.
-          Trigger-Funktionen einzelner Spalten findest du unter „Trigger-Spalten".
+          {board.isApplicationBoard ? " Welche Spalte welche Aufgabe hat, legst du unter „Pflichtspalten“ fest." : " Trigger-Funktionen einzelner Spalten findest du unter „Trigger-Spalten“."}
         </p>
         <StatusList
           boardId={boardId}
@@ -397,7 +403,7 @@ export default async function BoardSettingsPage({
         />
       </CollapsibleSection>}
 
-      <CollapsibleSection id="trigger" title="Trigger-Spalten">
+      {!board.isApplicationBoard && <CollapsibleSection id="trigger" title="Trigger-Spalten">
         <p className="mb-4 text-sm text-slate-500">
           Diese Spalten lösen beim Erreichen automatische Aktionen aus oder
           schalten Funktionen frei. Ohne Auswahl ist die jeweilige Funktion
@@ -460,7 +466,7 @@ export default async function BoardSettingsPage({
         </div>
 
         {/* Done-Spalte */}
-        {!board.isApplicationBoard && <div className="mt-4 space-y-1 border-t border-slate-100 pt-4">
+        <div className="mt-4 space-y-1 border-t border-slate-100 pt-4">
           <h3 className="text-sm font-semibold text-slate-700">
             Done-Spalte (Erledigt-Archiv)
           </h3>
@@ -473,8 +479,8 @@ export default async function BoardSettingsPage({
             }}
           />
           {assignmentForm("done", "Wird ausgeführt, sobald eine Karte die Done-Spalte erreicht (nicht erst beim täglichen Archivieren).")}
-        </div>}
-      </CollapsibleSection>
+        </div>
+      </CollapsibleSection>}
 
 {board.isApplicationBoard ? (
       <CollapsibleSection id="standardkonto" title="Konten">

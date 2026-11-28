@@ -9,5 +9,5 @@ export function BoardManagementSettings({ boardId, candidates, managers }: {
   boardId: number; candidates: ManagementPerson[]; managers: (ManagementPerson & { active: boolean })[];
 }) {
   return <ManagementGrantSettings action={setBoardManagerAction.bind(null, boardId)} candidates={candidates} managers={managers}
-    description="Verwaltungsrechte erlauben das Ändern von Sperrspalten und Zahlungsabschluss, Email-Settings, Freigaben, Spalten, Kartenfeldern, automatischer Antragsnummer, Trigger-Spalten, Standard-Konto und Nextcloud-Archiv." />;
+    description="Verwaltungsrechte erlauben das Ändern von Pflichtspalten (Antragsboards) bzw. Trigger-Spalten (normale Boards), Email-Settings, Freigaben, Spalten, Kartenfeldern, automatischer Antragsnummer, Konten bzw. Standard-Konto und Nextcloud-Archiv." />;
 }

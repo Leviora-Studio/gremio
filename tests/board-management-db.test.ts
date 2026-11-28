@@ -82,7 +82,14 @@ test("limited board managers need live write access, can change only delegated s
     for (const attempt of denied) await assert.rejects(attempt, /not-found/);
     assert.ok((await api.settings.renameStatusAction(board.id, status.id, {}, form({ name: "Accepted" }))).success);
     const locks = form({ completedStatusId: String(status.id), rejectedStatusId: String(rejectedColumn.id), withdrawnStatusId: String(withdrawnColumn.id), expiredStatusId: String(expiredColumn.id) }); locks.append("statusId", String(status.id)); locks.append("statusId", String(rejectedColumn.id));
+    assert.match((await api.locks.saveLockColumnsAction(board.id, {}, locks)).error ?? "", /Quittungen/, "receipt roles are part of the mandatory columns");
+    locks.append("receiptStatusId", String(status.id)); locks.set("receiptToStatusId", String(expiredColumn.id)); locks.set("resubmitStatusId", String(withdrawnColumn.id));
+    assert.match((await api.locks.saveLockColumnsAction(board.id, {}, locks)).error ?? "", /Zurückgezogen/, "the withdrawn column can never be the resubmission column");
+    locks.set("resubmitStatusId", String(rejectedColumn.id));
     assert.ok((await api.locks.saveLockColumnsAction(board.id, {}, locks)).success);
+    const [roles] = await db.select().from(s.boards).where(eq(s.boards.id, board.id));
+    assert.deepEqual([roles.resubmitStatusId, roles.receiptToStatusId], [rejectedColumn.id, expiredColumn.id]);
+    assert.deepEqual((await db.select().from(s.boardStatuses).where(and(eq(s.boardStatuses.boardId, board.id), eq(s.boardStatuses.isReceiptTrigger, true)))).map(row => row.id), [status.id]);
     assert.ok((await api.email.saveBoardEmailRuleAction(board.id, status.id, {}, form({ recipients: "synthetic@example.org", enabled: "on" }))).success);
     await api.settings.addAccessUserAction(board.id, form({ userId: String(outsider.id), accessLevel: "read" }));
     assert.ok((await db.select().from(s.boardAccess).where(and(eq(s.boardAccess.boardId, board.id), eq(s.boardAccess.userId, outsider.id)))).length);

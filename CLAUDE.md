@@ -68,7 +68,7 @@ Drei Konzepte: **globale Rolle**, **Board-Eigentümer** und **Board-Freigabe**.
 
 Eigentümer/Admins vergeben am Ende der normalen Board-Einstellungen im Bereich **„Verwaltungsrechte vergeben“** zusätzliche personenbezogene Rechte (`board_managers`, Migration `0102_board_managers`). Auswählbar sind ausschließlich aktive Personen mit bereits bestehendem Schreibzugriff, direkt oder über eine Gruppe. Bestehende Boards erhalten beim Update keine automatischen Verwaltungsfreigaben. Eigentümer und Admins brauchen keine zusätzliche Ernennung.
 
-Die Delegation erlaubt genau **Sperrspalten und Zahlungsabschluss**, **Email-Settings**, **Freigaben**, **Spalten**, **Kartenfelder**, **Automatische Antragsnummer**, **Trigger-Spalten**, **Standard-Konto** und **Nextcloud-Archiv**. Jede zugehörige Server Action prüft `requireBoardSettingsAccess`; der Einstellungsbutton und die Seite verwenden dieselbe Live-Berechtigung. Ohne aktuellen Schreibzugriff oder bei deaktiviertem Konto ruht die Delegation sofort, auch nach Gruppenänderungen; bei erneutem Schreibzugriff wird sie wieder wirksam. Eigentümer/Admins können sie unabhängig davon vollständig entziehen.
+Die Delegation erlaubt genau **Pflichtspalten** (Antragsboards) bzw. **Trigger-Spalten** (normale Boards), **Email-Settings**, **Freigaben**, **Spalten**, **Kartenfelder**, **Automatische Antragsnummer**, **Konten/Standard-Konto** und **Nextcloud-Archiv**. Jede zugehörige Server Action prüft `requireBoardSettingsAccess`; der Einstellungsbutton und die Seite verwenden dieselbe Live-Berechtigung. Ohne aktuellen Schreibzugriff oder bei deaktiviertem Konto ruht die Delegation sofort, auch nach Gruppenänderungen; bei erneutem Schreibzugriff wird sie wieder wirksam. Eigentümer/Admins können sie unabhängig davon vollständig entziehen.
 
 `canManageBoard`/`requireBoardManage` bleiben bewusst auf vollständige Verwaltung beschränkt. **Allgemein/Umbenennen**, **Bürokraft**, **Anweisungsformular**, **Eigentümerschaft/Löschen** und die **Vergabe/der Entzug von Verwaltungsrechten** sind nicht delegiert; direkte Aufrufe der betreffenden Aktionen werden ebenfalls abgewiesen. Die Delegation gilt nur für normale Boards und Antragsboards, nicht für Leih-System-Boards, Finanzboards oder Kassenbücher. Inventare haben eine separate, auf vier Bereiche begrenzte Delegation (siehe unten). Vollständige Verwaltungsprüfungen bleiben unverändert. Delegierte Personen sind in REST/MCP weiterhin Mitglieder, keine Eigentümer. Es gibt keine neuen Bearer-/MCP-Endpunkte für Einstellungen oder die Ernennung; öffentliche API und Status-Token bleiben unverändert.
 
@@ -2083,7 +2083,12 @@ Prüfung für Einstellungen („Pflichtspalten“), Erstell-Dialog, Portal-Routi
 Rückzug, Änderung und Jahresabschluss. Ein DB-Trigger verhindert das Löschen einer
 Spalte mit Pflichtrolle; Rollen sind änderbar, aber nie leer (auch Quittungsquelle und
 -ziel). Board-Vorlagen tragen Rollen (`board_template_statuses.role`, Flags); der
-Erstell-Dialog für Antragsboards verlangt die vollständige Zuordnung. Bestandsboards
+Erstell-Dialog für Antragsboards verlangt die vollständige Zuordnung. Antragsboards
+haben keinen eigenen Bereich „Trigger-Spalten“ mehr: Quittungsquellen und -ziel, die
+optionale Nachreichungsspalte und deren automatische Zuweisungen stehen unter
+„Pflichtspalten“ und werden mit allen übrigen Rollen gemeinsam geprüft und gespeichert
+(`saveLockColumnsAction`). Normale Boards behalten „Trigger-Spalten“ (Nachreichung,
+Rückmeldung, Done-Spalte). Bestandsboards
 erhalten keine automatische Zuordnung, nur einen Hinweis. Zurückgezogen zählt wie
 Abgelehnt/Verfallen nicht in Live-Ausgaben, gilt als vierte Abschlussspalte im
 Jahresabschluss/Übertrag und ist bei Kassenbuchbuchungen als Ziel gesperrt.
