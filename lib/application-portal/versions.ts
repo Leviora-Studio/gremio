@@ -27,7 +27,8 @@ export function versionPayload(version: Pick<ApplicationVersion, "payload">): Ve
   return {
     locationId: typeof payload.locationId === "number" ? payload.locationId : null,
     locationName: typeof payload.locationName === "string" ? payload.locationName : "",
-    applicant: { ...empty.applicant, ...(payload.applicant ?? {}) },
+    // Nur bekannte Angaben übernehmen (ältere Demo-Fassungen enthielten noch einen Studiengang).
+    applicant: { name: payload.applicant?.name ?? empty.applicant.name, email: payload.applicant?.email ?? empty.applicant.email },
     event: { ...empty.event, ...(payload.event ?? {}) },
     payee: payload.payee ? { ...empty.payee, ...payload.payee } : null,
     studentCard: payload.studentCard ?? null,
