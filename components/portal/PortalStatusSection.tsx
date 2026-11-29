@@ -14,7 +14,7 @@ import { startAmendmentAction, startReplacementAction, withdrawAction } from "@/
 
 type View = {
   locked: boolean; version: number; submittedAt: string; pdfPending: boolean;
-  applicant: { name: string; email: string; program: string };
+  applicant: { name: string };
   event: { title: string; date: string; place: string; participants: number | null; description: string };
   locationName: string;
   payee: { holder: string; iban: string; bank: string; reason: string } | null;
@@ -50,7 +50,7 @@ export function PortalStatusSection({ token, view }: { token: string; view: View
     <div className="card space-y-4 p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 className="text-lg font-semibold">Deine Angaben</h2><span className="text-xs text-muted">Fassung {view.version} vom {date(view.submittedAt)}</span></div>
       <dl className="grid gap-3 text-sm sm:grid-cols-2">
-        <div><dt className="text-xs font-medium text-muted">Antragsteller/in</dt><dd>{view.applicant.name}<span className="block text-muted">{view.applicant.program}</span></dd></div>
+        <div><dt className="text-xs font-medium text-muted">Antragsteller/in</dt><dd>{view.applicant.name}</dd></div>
         <div><dt className="text-xs font-medium text-muted">Standort</dt><dd>{view.locationName}</dd></div>
         <div><dt className="text-xs font-medium text-muted">Veranstaltung</dt><dd>{view.event.title}<span className="block text-muted">{view.event.date.split("-").reverse().join(".")} · {view.event.place}</span></dd></div>
         <div><dt className="text-xs font-medium text-muted">Erwartete Teilnehmerzahl</dt><dd>{view.event.participants ?? "—"}</dd></div>

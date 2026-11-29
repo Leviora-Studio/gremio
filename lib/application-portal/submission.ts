@@ -87,7 +87,7 @@ function payloadFor(data: DraftData, location: PortalLocation, draft: Applicatio
   const hasReceipts = data.items.some((item) => !item.invoice);
   return {
     locationId: location.id, locationName: location.name,
-    applicant: { name: data.applicant.name.trim(), email: data.applicant.email.trim(), program: data.applicant.program.trim() },
+    applicant: { name: data.applicant.name.trim(), email: data.applicant.email.trim() },
     event: { ...data.event, title: data.event.title.trim(), place: data.event.place.trim(), description: data.event.description.trim() },
     payee: hasReceipts ? { holder: data.payee.holder.trim(), iban: data.payee.iban, bank: data.payee.bank.trim(), reason: data.payee.reason.trim() } : null,
     studentCard: draft.studentCardName && draft.studentCardSha256 ? { name: draft.studentCardName, sha256: draft.studentCardSha256 } : null,

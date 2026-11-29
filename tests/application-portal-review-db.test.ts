@@ -34,7 +34,7 @@ async function rejectsDb(promise: Promise<unknown>, pattern: RegExp) {
 
 const data: DraftData = {
   ...emptyDraft(),
-  applicant: { name: "Max Muster", email: "max@example.org", program: "Physik" },
+  applicant: { name: "Max Muster", email: "max@example.org" },
   event: { title: "Grillabend", date: "2027-06-01", place: "Campus", participants: 80, description: "Semesterauftakt." },
   items: [
     { id: "a", label: "Grill", amountCents: 2500, invoice: true, productName: "", productUrl: "https://shop.example.org/grill", offers: [], offerReason: "" },

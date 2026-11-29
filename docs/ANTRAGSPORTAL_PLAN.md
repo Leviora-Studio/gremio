@@ -58,7 +58,7 @@ mitzupflegen. Migrationen beginnen bei `0121`.
 |---|---|
 | **Start** | Zwei Kacheln: **Neuen Antrag stellen** / **Antragsentwurf fortsetzen** (Entwurfslink einfügen) |
 | **1. Studierendenausweis** | Upload (PDF/PNG/JPG). Erst danach entsteht der Entwurf. Anschließend erscheinen der Entwurfslink, ein Kopier-Button, das PDF „Entwurfslink speichern“ und ein Hinweistext. |
-| **2. Angaben zu dir** | Name, E-Mail, Studiengang (Freitext), Standort |
+| **2. Angaben zu dir** | Name, E-Mail, Standort (Studiengang entfällt) |
 | **3. Veranstaltung** | Veranstaltungstitel, Datum, Ort, erwartete Teilnehmerzahl, Beschreibung (großes Freitextfeld) |
 | **4. Kostenaufstellung** | Tabelle *Antragsgegenstand / Kosten*, Zeilen hinzufügen und entfernen, Live-Summe |
 | **5. Kauf auf Rechnung** | „Welche Gegenstände soll der StuRa auf Rechnung kaufen?“, Checkboxen |
@@ -230,7 +230,7 @@ Unabhängig vom Portal und Grundlage für die späteren Phasen.
 
 **PDF-Template** (`lib/pdf-render/`, eigenständig gestaltet, Logo bzw. Standort-Briefkopf)
 1. Kopf: Antragsnummer, Fassung, Eingang (nur in der Endfassung)
-2. Antragsteller (Name, E-Mail, Studiengang), Veranstaltung (Titel, Datum, Ort, Teilnehmerzahl), Beschreibung
+2. Antragsteller (Name, E-Mail), Veranstaltung (Titel, Datum, Ort, Teilnehmerzahl), Beschreibung
 3. Gesamtübersicht: Gegenstand, Betrag, Spalte Anlage A/B. Summen für A, B und gesamt.
 4. Anlage A: Gegenstand, Produktname, Preis, Produktlink, Vergleichsangebote mit Preis, gegebenenfalls Begründung, Summe
 5. Anlage B: Positionen, Summe, Kontoinhaber, IBAN, Bank, Begründung
@@ -383,7 +383,7 @@ Unabhängig vom Portal und Grundlage für die späteren Phasen.
 - Buchungseditor: **„Überweisungsdaten aus Anlage B übernehmen“** füllt Kontoinhaber, IBAN und Bank der aktuellen Fassung. Alles bleibt änderbar und erscheint im Verlauf. Rechte wie bei der Antragsauswahl im Kassenbuch.
 
 **Antragsdeckblatt** (Ausbau der bisherigen „Übersicht pro Antrag“)
-- Nummer, Fassung, Titel, Antragsteller, Studiengang, Veranstaltung mit Datum, Ort und Teilnehmerzahl
+- Nummer, Fassung, Titel, Antragsteller, Veranstaltung mit Datum, Ort und Teilnehmerzahl
 - Summen A/B/gesamt, beantragt und genehmigt
 - Entscheidung samt Datum oder „Bescheid: Entwurf, noch nicht freigegeben“
 

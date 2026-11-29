@@ -23,7 +23,7 @@ export type ReviewPanelProps = {
   canEdit: boolean;
   hasCert: boolean;
   locked: boolean;
-  payload: { locationName: string; applicant: { name: string; email: string; program: string }; event: { title: string; date: string; place: string; participants: number | null; description: string }; payee: { holder: string; iban: string; bank: string; reason: string } | null };
+  payload: { locationName: string; applicant: { name: string; email: string }; event: { title: string; date: string; place: string; participants: number | null; description: string }; payee: { holder: string; iban: string; bank: string; reason: string } | null };
   items: Item[];
   totals: Totals;
   version: { number: number; submittedAt: string; pdfState: string };
@@ -99,7 +99,7 @@ export function ApplicationReviewPanel(props: ReviewPanelProps) {
     <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 className="text-lg font-semibold text-primary">Antragsinformationen</h2><span className="text-xs text-muted">Fassung {props.version.number} · eingereicht {date(props.version.submittedAt)}</span></div>
     <details open className="group"><summary className="cursor-pointer text-sm font-semibold">Antragsteller/in und Veranstaltung</summary>
       <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-        <div><dt className="label">Antragsteller/in</dt><dd>{props.payload.applicant.name}<span className="block text-muted">{props.payload.applicant.email}</span><span className="block text-muted">{props.payload.applicant.program}</span></dd></div>
+        <div><dt className="label">Antragsteller/in</dt><dd>{props.payload.applicant.name}<span className="block text-muted">{props.payload.applicant.email}</span></dd></div>
         <div><dt className="label">Standort</dt><dd>{props.payload.locationName || "—"}</dd></div>
         <div><dt className="label">Veranstaltung</dt><dd>{props.payload.event.title}<span className="block text-muted">{day(props.payload.event.date)} · {props.payload.event.place}</span></dd></div>
         <div><dt className="label">Erwartete Teilnehmerzahl</dt><dd>{props.payload.event.participants ?? "—"}</dd></div>

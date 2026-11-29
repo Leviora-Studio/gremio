@@ -2098,8 +2098,8 @@ die Kacheln „Neuen Antrag stellen“/„Antragsentwurf fortsetzen“. Der Entw
 mit dem Ausweis-Upload (`application_drafts`, nur `token_hash`, Revision, 30 Tage ab
 letzter Änderung, höchstens 20 neue Entwürfe pro Client und Tag, Honeypot/Zeitfalle).
 `/antrag/entwurf/{token}` ist der Entwurfslink; das Entwurfslink-PDF wird nie per
-Mail verschickt. Schritte: Ausweis · Angaben zu dir (Name, E-Mail, Studiengang,
-Standort) · Veranstaltung (Titel, Datum, Ort, Teilnehmerzahl, Beschreibung) ·
+Mail verschickt. Schritte: Ausweis · Angaben zu dir (Name, E-Mail,
+Standort; kein Studiengang) · Veranstaltung (Titel, Datum, Ort, Teilnehmerzahl, Beschreibung) ·
 Kostenaufstellung (Gegenstand + Betrag, max. 50) · Kauf auf Rechnung · Anlage A
 (Produktlink Pflicht, ab `locations.offer_threshold_cents` zwei Vergleichsangebote mit
 Link und Preis, Begründung bei günstigerem Angebot) · Kauf auf Quittung · Anlage B
@@ -2149,7 +2149,9 @@ Antrags-PDF und einen aktuellen Bescheid; ohne Signatur nur mit ausdrücklicher
 Bestätigung (UI-Dialog, REST/MCP `acknowledgeUnsigned: true`). `decision_hashes`
 speichert Prüfsummen nach Erzeugen, Signatur und Sperre.
 
-**Öffentliche Sicht.** Die Statusseite zeigt eingereichte Angaben (IBAN gekürzt),
+**Öffentliche Sicht.** Die Startseite des Portals verlinkt zusätzlich auf `/antragssiegel`
+(„Antrag oder Bescheid prüfen“, auch wenn gerade keine Antragstellung möglich ist). Die
+Statusseite zeigt eingereichte Angaben (vom Antragsteller nur den Namen, keine E-Mail; IBAN gekürzt),
 Antrags-PDF und frühere Fassungen als „veraltet“; genehmigte Beträge und den Bescheid
 erst nach der Kartensperre. Die öffentliche Status-API bleibt unverändert.
 

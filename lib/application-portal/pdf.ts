@@ -18,7 +18,7 @@ export type ApplicationPdfData = {
   version: number;
   submittedAt: Date | null;
   locationName: string;
-  applicant: { name: string; email: string; program: string };
+  applicant: { name: string; email: string };
   event: { title: string; date: string; place: string; participants: number; description: string };
   items: PdfItem[];
   payee: { holder: string; iban: string; bank: string; reason: string } | null;
@@ -123,7 +123,7 @@ export function applicationHtml(data: ApplicationPdfData): string {
     <div class="top"><div><h1 style="margin-top:0">Finanzantrag</h1><p class="lede" style="margin-top:4pt">${esc(data.event.title)}</p></div>
       <dl class="info"><dt>Antragsnummer</dt><dd class="mono">${esc(data.number ?? (data.preview ? "wird bei Einreichung vergeben" : "—"))}</dd><dt>Fassung</dt><dd>${data.version}</dd><dt>Eingegangen am</dt><dd>${data.submittedAt ? esc(dateTimeDe(data.submittedAt)) : "—"}</dd><dt>Standort</dt><dd>${esc(data.locationName)}</dd></dl></div>
     <div class="section-title"><h2>Antragsteller/in</h2></div>
-    ${facts([["Name", esc(data.applicant.name)], ["E-Mail", esc(data.applicant.email)], ["Studiengang", esc(data.applicant.program)]])}
+    ${facts([["Name", esc(data.applicant.name)], ["E-Mail", esc(data.applicant.email)]])}
     <div class="section-title"><h2>Veranstaltung</h2></div>
     ${facts([["Titel", esc(data.event.title)], ["Datum", esc(dateDe(data.event.date))], ["Ort", esc(data.event.place)], ["Erwartete Teilnehmerzahl", esc(data.event.participants)]])}
     <h3 style="margin-top:10pt">Beschreibung</h3><div class="description">${esc(data.event.description)}</div>

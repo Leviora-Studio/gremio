@@ -37,7 +37,8 @@ export async function portalPublicView(statusToken: string) {
     version: version.version,
     submittedAt: version.submittedAt,
     pdfPending: version.pdfState !== "ready",
-    applicant: payload.applicant,
+    // Nur der Name: Kontaktadressen gehören nicht in öffentliche Statusansichten.
+    applicant: { name: payload.applicant.name },
     event: payload.event,
     locationName: payload.locationName,
     payee: payload.payee ? { holder: payload.payee.holder, iban: maskIban(payload.payee.iban), bank: payload.payee.bank, reason: payload.payee.reason } : null,

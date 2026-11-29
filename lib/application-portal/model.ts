@@ -32,7 +32,7 @@ export type DraftItem = {
   offerReason: string;
 };
 export type DraftData = {
-  applicant: { name: string; email: string; program: string };
+  applicant: { name: string; email: string };
   event: { title: string; date: string; place: string; participants: number | null; description: string };
   items: DraftItem[];
   /** Schritt „Kauf auf Rechnung“ wurde mindestens einmal bestätigt. */
@@ -61,7 +61,7 @@ export const STEPS: { key: StepKey; label: string }[] = [
 
 export function emptyDraft(): DraftData {
   return {
-    applicant: { name: "", email: "", program: "" },
+    applicant: { name: "", email: "" },
     event: { title: "", date: "", place: "", participants: null, description: "" },
     items: [],
     invoiceChosen: false,
@@ -94,7 +94,7 @@ export function normalizeDraft(raw: unknown): DraftData {
   }) : [];
   const participants = typeof event.participants === "number" && Number.isSafeInteger(event.participants) && event.participants >= 0 && event.participants <= MAX_PARTICIPANTS ? event.participants : null;
   return {
-    applicant: { name: str(applicant.name, MAX_TEXT), email: str(applicant.email, 254).trim(), program: str(applicant.program, MAX_TEXT) },
+    applicant: { name: str(applicant.name, MAX_TEXT), email: str(applicant.email, 254).trim() },
     event: { title: str(event.title, MAX_TEXT), date: str(event.date, 10), place: str(event.place, MAX_TEXT), participants, description: str(event.description, MAX_DESCRIPTION) },
     items,
     invoiceChosen: data.invoiceChosen === true,
@@ -141,7 +141,6 @@ export function stepIssues(data: DraftData, context: DraftContext): Record<StepK
   const { applicant, event, payee } = data;
   if (!applicant.name.trim()) issues.person.push("Bitte gib deinen Namen an.");
   if (!EMAIL.test(applicant.email)) issues.person.push("Bitte gib eine gültige E-Mail-Adresse an.");
-  if (!applicant.program.trim()) issues.person.push("Bitte gib deinen Studiengang an.");
   if (!context.locationValid) issues.person.push("Bitte wähle einen Standort.");
   if (!event.title.trim()) issues.event.push("Bitte gib einen Veranstaltungstitel an.");
   if (!validDate(event.date)) issues.event.push("Bitte gib das Datum der Veranstaltung an.");

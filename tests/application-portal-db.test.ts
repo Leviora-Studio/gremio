@@ -34,7 +34,7 @@ async function rejectsDb(promise: Promise<unknown>, pattern: RegExp) {
 function draftData(overrides: Partial<DraftData> = {}): DraftData {
   return {
     ...emptyDraft(),
-    applicant: { name: "Erika Muster", email: "erika@example.org", program: "Informatik" },
+    applicant: { name: "Erika Muster", email: "erika@example.org" },
     event: { title: "Spieleabend", date: "2027-03-12", place: "Mensa", participants: 40, description: "Ein Abend mit Brettspielen." },
     items: [
       { id: "a", label: "Brettspiel", amountCents: 4200, invoice: true, productName: "Catan", productUrl: "https://shop.example.org/catan", offers: [{ url: "https://a.example.org/catan", priceCents: 4500 }, { url: "https://b.example.org/catan", priceCents: 4400 }], offerReason: "" },
